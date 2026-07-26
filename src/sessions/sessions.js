@@ -3,6 +3,7 @@ import { leer } from "../database/crud.js"
 import { dataDiv, archivador, verificarEstadoVacio } from "../database/DB_render.js";
 import { promedios_front } from "../averages/average_render.js";
 import { menuScramble } from "../scrambler/render.js";
+import { scrambler, generador } from "../scrambler/scrambler_engine.js"; // Ajusta la ruta si es necesario
 
 // Captura de selectores HTML de categorías y sesiones de resolución
 export const select_categoria = document.querySelector(".select_categoria")
@@ -15,14 +16,17 @@ const categoriasDB = {
     "3x3 Blind": "cube3x3_blind",
     "2x2": "cube2x2",
     "4x4": "cube4x4",
+    "4x4 Blind": "cube4x4_blind",
     "5x5": "cube5x5",
+    "5x5 Blind": "cube5x5_blind",
     "6x6": "cube6x6",
     "7x7": "cube7x7",
     "Megaminx": "cubeMegaminx",
     "Clock": "cubeClock",
     "SQ1": "cubeSq1",
     "Pyraminx": "cubePiraminx",
-    "Skewb": "cubeSkewb"
+    "Skewb": "cubeSkewb",
+    "FTO": "cubeFTO"
 };
 
 // Mapeo directo y exacto de los registros de selects_db a tus Object Stores reales de tiempos
@@ -42,9 +46,15 @@ const mapaStoresCompleto = {
     "4x4 Session 1": "cube4x4",
     "4x4 Session 2": "cube4x4_session2",
     "4x4 Session 3": "cube4x4_session3",
+    "4x4 Blind Session 1": "cube4x4_blind",
+    "4x4 Blind Session 2": "cube4x4_blind_session2",
+    "4x4 Blind Session 3": "cube4x4_blind_session3",
     "5x5 Session 1": "cube5x5",
     "5x5 Session 2": "cube5x5_session2",
     "5x5 Session 3": "cube5x5_session3",
+    "5x5 Blind Session 1": "cube5x5_blind",
+    "5x5 Blind Session 2": "cube5x5_blind_session2",
+    "5x5 Blind Session 3": "cube5x5_blind_session3",
     "6x6 Session 1": "cube6x6",
     "6x6 Session 2": "cube6x6_session2",
     "6x6 Session 3": "cube6x6_session3",
@@ -65,7 +75,10 @@ const mapaStoresCompleto = {
     "Pyraminx Session 3": "cubePiraminx_session3",
     "Skewb Session 1": "cubeSkewb",
     "Skewb Session 2": "cubeSkewb_session2",
-    "Skewb Session 3": "cubeSkewb_session3"
+    "Skewb Session 3": "cubeSkewb_session3",
+    "FTO Session 1": "cubeFTO",
+    "FTO Session 2": "cubeFTO_session2",
+    "FTO Session 3": "cubeFTO_session3"
 };
 
 /*
@@ -114,6 +127,7 @@ function manejarCambioSesion() {
     
     // Pasamos ambos valores para actualizar correctamente el registro combinado en IndexedDB
     actualizarCategoriaActiva(select_categoria.value, select_sessiones.value);
+    scrambler(); // Genera un nuevo scramble basado en la categoría seleccionada
     
     obtenerStoreActivo().then((storeNombre) => {
         leer(storeNombre, (array) => {
@@ -125,9 +139,7 @@ function manejarCambioSesion() {
         });
     }).catch(err => console.error(err));
 
-    if(select_categoria.value == "3x3" || select_categoria.value == "3x3 OH" || select_categoria.value == "3x3 Blind" ){
-    menuScramble[0].click()
-    }
+  
 }
 
 // Vinculación de escuchadores de eventos change sobre los elementos selectores del DOM
@@ -220,6 +232,7 @@ export function sincronizarSelectConDB() {
                     
                 }
             }
+            scrambler(); // Genera un nuevo scramble basado en la categoría seleccionada
             resolve();
         };
 

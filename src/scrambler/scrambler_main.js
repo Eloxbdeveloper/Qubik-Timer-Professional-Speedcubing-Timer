@@ -2,7 +2,7 @@
 import { cubo } from "./cube_render.js";
 
 // Importa los componentes motores encargados de la traducción, reinicio y lectura del scramble
-import { scrambler, estadoCero, notacion } from "./scrambler_engine.js";
+import { scrambler, notacion } from "./scrambler_engine.js";
 
 // Importa la función ejecutora que mapea los estados de pulsación del teclado (Espacio) para el cronómetro
 import { eventosTimer } from "./timer.js"; 
@@ -22,13 +22,9 @@ notacion.addEventListener("input", () => {
   let value = notacion.value;
 
   // Segmenta la cadena de texto usando los espacios en blanco como delimitadores para compilar un array de movimientos
-  let array = value.split(" ");
 
-  // Devuelve de forma segura el cubo físico a su esquema resuelto original para evitar desfaces acumulativos
-  estadoCero(cubo);
 
   // Reinterpreta y procesa el nuevo vector de movimientos manuales sobre las pegatinas del DOM
-  scrambler(cubo, array);
 });
 
 

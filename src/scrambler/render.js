@@ -1,4 +1,4 @@
-import { generador, scrambler, estadoCero } from "./scrambler_engine.js";
+import { generador, scrambler } from "./scrambler_engine.js";
 import { cubo } from "./cube_render.js";
 import { select_categoria } from "../sessions/sessions.js";
 
@@ -7,37 +7,14 @@ notacion.readOnly = true;
 export let checked = false;
 export const menuScramble = document.querySelectorAll(".btn2");
 
-// Función auxiliar para verificar la categoría
-const esCategoria3x3 = () => {
-    const cat = select_categoria.value;
-    return ["3x3", "3x3 OH", "3x3 Blind"].includes(cat);
-};
-
 export function eventosScramble() {
     
-    // === Botón 1: Generación de un nuevo Scramble ===
-    menuScramble[0].addEventListener("click", () => {
-        // Validación: si no es 3x3, no hace nada
-        if (!esCategoria3x3()) return;
-
-        estadoCero(cubo);
-        notacion.value = "";
-        scrambler(cubo, generador());
+    // === Botón 1: Generación de un nuevo Scramble (Refrescar) ===
+    menuScramble[0].addEventListener("click", async () => {
+        await scrambler(); // Ejecuta el scrambler para actualizar el textarea y el twisty-player
     });
 
     // === Listener para cambios en la categoría ===
-    select_categoria.addEventListener("change", () => {
-        if (!esCategoria3x3()) {
-            estadoCero(cubo);
-            notacion.value = "";
-            // Opcional: ocultar el cubo visualmente
-            cubo.style.display = "none";
-        } else {
-            // Si vuelve a ser 3x3, mostramos el cubo y generamos scramble
-            cubo.style.display = "grid"; 
-            scrambler(cubo, generador());
-        }
-    });
 
     // === Botón 2: Activar / Conmutar modo de Edición Manual ===
     menuScramble[1].addEventListener("click", () => {

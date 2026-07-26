@@ -11,7 +11,7 @@ const contenedor = document.querySelector(".contenedor");
 export let db;
 
 let categories= ["cube3x3","cube3x3_oh","cube3x3_blind","cube2x2","cube4x4",
-    "cube5x5","cube6x6","cube7x7","cubeMegaminx","cubeClock","cubeSq1","cubePiraminx","cubeSkewb"]   
+    "cube5x5","cube6x6","cube7x7","cubeMegaminx","cubeClock","cubeSq1","cubePiraminx","cubeSkewb","cubeFTO","cube4x4_blind","cube5x5_blind"];   
 
 let categories_sessions=[];
 
@@ -19,7 +19,7 @@ let categories_sessions=[];
 export const dbReady = new Promise((resolve, reject) => {
 
     // Abre la base de datos "registros". Versión 42 (requerida para disparar onupgradeneeded si cambia la estructura)
-    const request = indexedDB.open("registros", 42);
+    const request = indexedDB.open("registros", 51);
 
     // Evento de ciclo de vida: Se ejecuta si la base de datos no existe o si se incrementa la versión
     request.onupgradeneeded = function (e) {

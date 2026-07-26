@@ -1,9 +1,11 @@
 import { notacion } from "../scrambler/scrambler_engine.js";
 // Importamos las referencias de penalización actuales del módulo del cronómetro
 import { cronometro, penalizacionMasDos, penalizacionDNF } from "../scrambler/timer.js";
+import { select_categoria } from "../sessions/sessions.js"; // Importamos la referencia al select de categoría para determinar el tipo de scramble
 
 // Referencia al campo de inserción manual de tiempos de la interfaz
 const manually_times = document.querySelector(".manually_times");
+
 
 /*
  * arrayInfo()
@@ -99,7 +101,8 @@ export const arrayInfo = () => {
 
         timeDNF: "DNF",
 
-        typeCube: "3x3"
+        // Asignación dinámica basada en el valor actual del select de categoría
+        typeCube: select_categoria ? select_categoria.value : "3x3"
     };
 
     return solve;

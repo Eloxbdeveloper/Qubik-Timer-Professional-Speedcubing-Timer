@@ -1,59 +1,99 @@
 import { movesRL, movesUD, movesFB } from "./rotations.js";
 import { colors } from "./cube_render.js";
+import { randomScrambleForEvent } from "https://cdn.cubing.net/v0/js/cubing/scramble";
+import { select_categoria } from "../sessions/sessions.js";
+import { cubo } from "./cube_render.js";
+import { checked } from "./render.js"; // Importamos el estado de edición si lo necesitas, o lo validamos con readOnly
 
 export const notacion = document.querySelector(".notacion");
-notacion.readOnly = true;
+
+// Mantenemos el readOnly en true por defecto para que respete tu lógica de edición
+notacion.readOnly = true; 
 
 export const moves = ["R","R'","R2","L","L'","L2","U","U'","U2","D","D'","D2","F","F'","F2","B","B'","B2"];
+const twistyPlayer = document.querySelector(".cubo twisty-player");
 
-export const generador = () => {
-    let moves_scramble = [20, 21, 22, 23];
-    let length = moves_scramble[Math.floor(Math.random() * moves_scramble.length)];
-    let arraySc = [];
+export async function generador() {
+    const event = select_categoria.value;
+    let algoritmoObjeto;
+    let puzzleId = "3x3x3";
 
-    for (let i = 0; i < length; i++) {
-        let move;
-        while (true) {
-            move = moves[Math.floor(Math.random() * moves.length)];
-            if (i >= 1 && move[0] === arraySc[i - 1][0]) continue;
-            if (i >= 2 && move[0] === arraySc[i - 2][0] && move[0] !== arraySc[i - 1][0]) continue;
-            break;
+    if (event == "3x3" || event == "3x3 OH") {
+        algoritmoObjeto = await randomScrambleForEvent("333");
+        puzzleId = "3x3x3";
+    }
+    else if (event == "3x3 Blind") {
+        algoritmoObjeto = await randomScrambleForEvent("333bf");
+        puzzleId = "3x3x3";
+    }
+    else if (event == "2x2") {
+        algoritmoObjeto = await randomScrambleForEvent("222");
+        puzzleId = "2x2x2";
+    }
+    else if (event == "4x4" || event == "4x4 Blind") {
+        algoritmoObjeto = await randomScrambleForEvent("444");
+        puzzleId = "4x4x4";
+    }
+    else if (event == "5x5" || event == "5x5 Blind") {
+        algoritmoObjeto = await randomScrambleForEvent("555");
+        puzzleId = "5x5x5";
+    }
+    else if (event == "6x6") {
+        algoritmoObjeto = await randomScrambleForEvent("666");
+        puzzleId = "6x6x6";
+    }
+    else if (event == "7x7") {
+        algoritmoObjeto = await randomScrambleForEvent("777");
+        puzzleId = "7x7x7";
+    }
+    else if (event == "Skewb") {
+        algoritmoObjeto = await randomScrambleForEvent("skewb");
+        puzzleId = "skewb";
+    }
+    else if (event == "Square-1") {
+        algoritmoObjeto = await randomScrambleForEvent("sq1");
+        puzzleId = "square1";
+    }
+    else if (event == "Clock") {
+        algoritmoObjeto = await randomScrambleForEvent("clock");
+        puzzleId = "clock";
+    }
+    else if (event == "Megaminx") {
+        // Corregido el error tipográfico "randomScrowaveForEvent"
+        algoritmoObjeto = await randomScrambleForEvent("minx");
+        puzzleId = "megaminx";
+    }
+    else if (event == "Pyraminx") {
+        algoritmoObjeto = await randomScrambleForEvent("pyram");
+        puzzleId = "pyraminx";
+    }
+    else if (event == "FTO") {
+        algoritmoObjeto = await randomScrambleForEvent("fto");
+        puzzleId = "fto";
+    }
+
+    if (twistyPlayer) {
+        twistyPlayer.puzzle = puzzleId;
+    }
+
+    return algoritmoObjeto ? algoritmoObjeto.toString() : "";
+}
+
+export async function scrambler() {
+    let algoritmo = await generador();
+    notacion.value = algoritmo;
+    
+    if (twistyPlayer) {
+        twistyPlayer.alg = notacion.value;
+    }
+}
+
+// ESCUCHADOR EN TIEMPO REAL: Solo actúa si el input NO está en readonly (es decir, cuando le diste a editar)
+if (notacion && twistyPlayer) {
+    notacion.addEventListener("input", () => {
+        if (!notacion.readOnly) {
+            twistyPlayer.alg = notacion.value;
         }
-        arraySc.push(move);
-    }
-    notacion.value = arraySc.join(" ");
-    return arraySc;
-};
-
-export const scrambler = (cube, comb) => {
-    if (!comb || !cube) return;
-    const faces = {
-        white: cube.querySelectorAll(".white"),
-        yellow: cube.querySelectorAll(".yellow"),
-        green: cube.querySelectorAll(".green"),
-        blue: cube.querySelectorAll(".blue"),
-        orange: cube.querySelectorAll(".orange"),
-        red: cube.querySelectorAll(".red")
-    };
-
-    for (let move of comb) {
-        const base = move[0];
-        const type = move.slice(1);
-        const map = { R: movesRL, L: movesRL, U: movesUD, D: movesUD, F: movesFB, B: movesFB };
-        const func = map[base];
-        if (!func) continue;
-
-        if (type === "2") { func(base, faces); func(base, faces); }
-        else if (type === "'") { func(base + "'", faces); }
-        else { func(base, faces); }
-    }
-};
-
-export const estadoCero = (cube) => {
-    cube.querySelectorAll(".cara").forEach((cara, i) => {
-        cara.querySelectorAll("div").forEach((ficha) => {
-            ficha.className = "";
-            ficha.classList.add(colors[i]);
-        });
     });
-};
+}
+

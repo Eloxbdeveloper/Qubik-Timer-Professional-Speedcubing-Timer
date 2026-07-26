@@ -1,10 +1,11 @@
 import { eliminar, leer } from "./crud.js";            
 import { db } from "./init_DB.js";                                         
-import { scrambler, estadoCero } from "../scrambler/scrambler_engine.js"; 
+import { scrambler} from "../scrambler/scrambler_engine.js"; 
 import { crearCaras } from "../scrambler/cube_render.js";         
 import { promedios_front } from "../averages/average_render.js";   
 import { obtenerStoreActivo } from "../sessions/sessions.js";
 import { archivador, contenedor, dataDiv, verificarEstadoVacio } from "./DB_render.js";
+import { select_categoria } from "../sessions/sessions.js";
 
 /*
   datoCard(index)
@@ -272,11 +273,61 @@ export const crearCard = (dato, index, modificable) => {
     const mini_cubo = document.createElement("div")
     mini_cubo.classList.add("mini_cubo")
 
-    // Inicializa y dibuja gráficamente el cubo en 2D/3D a partir del scramble guardado
-    crearCaras(mini_cubo) // Crea los elementos de las caras
-    estadoCero(mini_cubo) // Resetea el cubo al estado resuelto
-    scrambler(mini_cubo, dato.scramble.split(" ")) // Aplica los movimientos del algoritmo secuencialmente
+    const twistyplayer = document.createElement("twisty-player")
+    twistyplayer.classList.add("cube_image")
+   
+        let event = select_categoria.value;
+        let puzzleId = "3x3x3";
+    
+        if (event == "3x3" || event == "3x3 OH") {
+            puzzleId = "3x3x3";
+        }
+        else if (event == "3x3 Blind") {
+            puzzleId = "3x3x3";
+        }
+        else if (event == "2x2") {
+            puzzleId = "2x2x2";
+        }
+        else if (event == "4x4" || event == "4x4 Blind") {
+            puzzleId = "4x4x4";
+        }
+        else if (event == "5x5" || event == "5x5 Blind") {
+            puzzleId = "5x5x5";
+        }
+        else if (event == "6x6") {
+            puzzleId = "6x6x6";
+        }
+        else if (event == "7x7") {
 
+            puzzleId = "7x7x7";
+        }
+        else if (event == "Skewb") {
+            puzzleId = "skewb";
+        }
+        else if (event == "Square-1") {
+            puzzleId = "square1";
+        }
+        else if (event == "Clock") {
+            puzzleId = "clock";
+        }
+        else if (event == "Megaminx") {
+            puzzleId = "megaminx";
+        }
+        else if (event == "Pyraminx") {
+            puzzleId = "pyraminx";
+        }
+        else if (event == "FTO") {
+            puzzleId = "fto";
+        }
+
+    twistyplayer.puzzle= puzzleId
+    twistyplayer.visualization="2D"
+    twistyplayer.alg=dato.scramble
+    twistyplayer.background="none"
+    twistyplayer.controlPanel="none"
+    twistyplayer.hintFacelets="none"
+
+    mini_cubo.appendChild(twistyplayer)
     cuboCard.appendChild(mini_cubo)
 
     // Texto plano que muestra la secuencia de movimientos (scramble)
