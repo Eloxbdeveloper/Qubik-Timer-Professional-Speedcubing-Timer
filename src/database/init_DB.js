@@ -10,50 +10,59 @@ const contenedor = document.querySelector(".contenedor");
 // export seguro basado en promesa: Variable global que almacenará la instancia de la base de datos
 export let db;
 
-let categories= ["cube3x3","cube3x3_oh","cube3x3_blind","cube2x2","cube4x4",
-    "cube5x5","cube6x6","cube7x7","cubeMegaminx","cubeClock","cubeSq1","cubePiraminx","cubeSkewb","cubeFTO","cube4x4_blind","cube5x5_blind"];   
+let categories = [
+    "cube2x2", "cube3x3", "cube4x4", "cube5x5", "cube6x6", "cube7x7",
+    "cubeMegaminx", "cubeClock", "cubeSq1", "cubePiraminx", "cubeSkewb",
+    "cube3x3_oh", "cube3x3_blind", "cube4x4_blind", "cube5x5_blind", "cubeFTO"
+];   
 
-let categories_sessions=[];
+let categories_sessions = [];
+
+// Generamos los nombres limpios que coinciden exactamente con los values del HTML y las sesiones
+categories.forEach(cat => {
+    let nombreLimpia = cat.replace("cube", "");
+    // Mapeo inverso temporal para alinear nombres internos con las etiquetas bonitas del HTML
+    if (nombreLimpia === "Sq1") nombreLimpia = "Square-1";
+    if (nombreLimpia === "Piraminx") nombreLimpia = "Pyraminx";
+    if (nombreLimpia === "3x3_oh") nombreLimpia = "3x3 OH";
+    if (nombreLimpia === "3x3_blind") nombreLimpia = "3x3 Blind";
+    if (nombreLimpia === "4x4_blind") nombreLimpia = "4x4 Blind";
+    if (nombreLimpia === "5x5_blind") nombreLimpia = "5x5 Blind";
+
+    for (let session = 1; session <= 3; session++) {
+        categories_sessions.push(`${nombreLimpia} Session ${session}`);
+    }
+});
 
 // Promesa global para controlar la asincronía y asegurar que la base de datos esté lista antes de operar
 export const dbReady = new Promise((resolve, reject) => {
 
-    // Abre la base de datos "registros". Versión 42 (requerida para disparar onupgradeneeded si cambia la estructura)
+    // Abre la base de datos "registros". Versión incrementada para forzar actualización
     const request = indexedDB.open("registros", 51);
 
     // Evento de ciclo de vida: Se ejecuta si la base de datos no existe o si se incrementa la versión
     request.onupgradeneeded = function (e) {
+        db = e.target.result;
 
-          db = e.target.result;
-
-        for(let i=0;i<categories.length;i++){
-
-            for(let session=0;session<3;session++){
-
-                if(session==0){
+        for (let i = 0; i < categories.length; i++) {
+            for (let session = 0; session < 3; session++) {
+                if (session == 0) {
                     if (!db.objectStoreNames.contains(categories[i])) {
-                    db.createObjectStore(categories[i], { keyPath: "id", autoIncrement: true });
+                        db.createObjectStore(categories[i], { keyPath: "id", autoIncrement: true });
                     }  
-
-                    categories_sessions.push(categories[i]);
                 }
-                else if(session==1){
+                else if (session == 1) {
                     if (!db.objectStoreNames.contains(`${categories[i]}_session2`)) {
-                    db.createObjectStore(`${categories[i]}_session2`, { keyPath: "id", autoIncrement: true });
+                        db.createObjectStore(`${categories[i]}_session2`, { keyPath: "id", autoIncrement: true });
                     }
-                    categories_sessions.push(`${categories[i]}_session2`); 
                 }
-
-                else if(session==2){
+                else if (session == 2) {
                     if (!db.objectStoreNames.contains(`${categories[i]}_session3`)) {
-                    db.createObjectStore(`${categories[i]}_session3`, { keyPath: "id", autoIncrement: true });
+                        db.createObjectStore(`${categories[i]}_session3`, { keyPath: "id", autoIncrement: true });
                     } 
-                    categories_sessions.push(`${categories[i]}_session3`);
                 }
             }
-            
         }
-
 
         // --- Almacén para Historial de Promedios y Estadísticas (Mo3, Ao5, Ao12...) ---
         if (!db.objectStoreNames.contains("promDB")) {
@@ -69,14 +78,11 @@ export const dbReady = new Promise((resolve, reject) => {
         if (!db.objectStoreNames.contains("selects_db")) {
             db.createObjectStore("selects_db", { keyPath: "id", autoIncrement: true });
         }
-
     };
 
     // Evento de éxito: Se ejecuta cuando la conexión y estructura están completamente establecidas
     request.onsuccess = function (e) {
         db = e.target.result;
-
-
 
         // ===== CARGA INICIAL Y POBLADO POR DEFECTO =====
         
@@ -99,13 +105,11 @@ export const dbReady = new Promise((resolve, reject) => {
             let datos = req.result;
             let medias = ["Mo3", "Ao12", "Ao25", "Ao50", "Ao5", "Ao100"];
 
-            // Si tiene elementos pero es menor al array maestro, limpia y re-escribe
             if (datos.length > 0 && datos.length < medias.length) {
                 store.clear();
                 datos = [];
             }
 
-            // Si el almacén está vacío, inyecta la estructura completa
             if (datos.length === 0) {
                 for (let i = 0; i < medias.length; i++) {
                     añadir_JSON(
@@ -115,7 +119,6 @@ export const dbReady = new Promise((resolve, reject) => {
                 }
             }
 
-            // Consulta los valores numéricos actuales de los promedios y los renderiza en la UI
             checkDBProm((datosActualizados) => {
                 crearPromedios(datosActualizados);
             });
@@ -128,15 +131,13 @@ export const dbReady = new Promise((resolve, reject) => {
 
         req_config.onsuccess = () => {
             let datos = req_config.result;
-            let configurations = ["inspeccion", "ocultarTiempo", "ingresoManual"];
+            let configurations = ["inspeccion", "ocultarTiempo", "ingresoManual", "visualizacion"];
 
-            // Validación de limpieza si faltan configuraciones
             if (datos.length > 0 && datos.length < configurations.length) {
                 store_config.clear();
                 datos = [];
             }
 
-            // Si no existen configuraciones previas o fue limpiado, inicializa flags en false
             if (datos.length === 0) {
                 for (let i = 0; i < configurations.length; i++) {
                     añadir_JSON(
@@ -158,22 +159,19 @@ export const dbReady = new Promise((resolve, reject) => {
         req_selects.onsuccess = () => {
             let datos = req_selects.result;
 
-            // Listado secuencial de categorías y subsesiones del temporizador
-            
-
-            // Validación de limpieza si faltan sesiones en el historial
-            if (datos.length > 0 && datos.length < categories_sessions.length) {
+            // Validación estricta: Si la cantidad de registros no coincide con el total actual, limpia y regenera
+            if (datos.length !== categories_sessions.length) {
                 store_selects.clear();
                 datos = [];
             }
 
-            // Si el almacén está limpio o incompleto, re-setea "3x3 Session 1" como activa por defecto
             if (datos.length === 0) {
                 for (let i = 0; i < categories_sessions.length; i++) {
                     añadir_JSON(
                         {
                             categoria: categories_sessions[i],
-                            state: i === 0
+                            state: i === 0,
+                            visualization: true // true para 3D, false para 2D
                         },
                         "selects_db"
                     );
@@ -182,13 +180,12 @@ export const dbReady = new Promise((resolve, reject) => {
         };
 
         // Sincroniza visualmente los menús desplegables (<select>) basándose en el estado guardado
-        sincronizarSelectConDB()
+        sincronizarSelectConDB();
 
         // Resuelve exitosamente la promesa general entregando la instancia de la base de datos lista
         resolve(db);
     };
 
-    // Manejador en caso de fallos críticos en la apertura (bloqueos del navegador, permisos denegados)
     request.onerror = function (e) {
         reject(e.target.error);
     };

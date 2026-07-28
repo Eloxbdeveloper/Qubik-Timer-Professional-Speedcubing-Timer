@@ -109,6 +109,25 @@ export const crearCard = (dato, index, modificable) => {
 
     btnsBottom.append(btn3x3)
 
+    // Declaramos el select fuera del bloque `if` para que esté disponible al configurar el twisty-player
+    const select_visualitation_card = document.createElement("select")
+    select_visualitation_card.classList.add("btn_card_start", "select_visualitation_card")
+
+    const select_option_2D = document.createElement("option")
+    const select_option_3D = document.createElement("option")
+    select_option_2D.classList.add("option_select")
+    select_option_3D.classList.add("option_select")
+    select_option_2D.value = "2D"
+    select_option_2D.textContent = "2D"
+    select_option_3D.value = "3D"
+    select_option_3D.textContent = "3D"
+
+    select_visualitation_card.append(select_option_2D, select_option_3D)
+
+    // Recupera la preferencia global de localStorage (si no existe ninguna, por defecto será "2D")
+    const preferenciaGlobal = localStorage.getItem("qubik_global_visualization") || "2D";
+    select_visualitation_card.value = preferenciaGlobal;
+
     // Si la tarjeta permite modificaciones (por defecto sí), se inyectan opciones de edición y borrado
     if(modificable!=false){
         btnClose.style.padding="20px"
@@ -126,7 +145,7 @@ export const crearCard = (dato, index, modificable) => {
         btnDelete.textContent = "Delete"
 
         btnsTop.append(btnDelete)
-        btnsBottom.append(btnMas2, btnDNF)
+        btnsBottom.append(btnMas2, btnDNF, select_visualitation_card)
         
         // Evento para eliminar definitivamente el solve de la interfaz y de la base de datos
         btnDelete.addEventListener("click", (e) => {
@@ -250,6 +269,9 @@ export const crearCard = (dato, index, modificable) => {
         // Mantiene los colores de estado correctos si el registro ya contaba con penalizaciones activas al abrirse
         if (dato.masDos) btnMas2.style.backgroundColor = "orange"
         if (dato.dnf) btnDNF.style.backgroundColor = "red"
+    } else {
+        // Si no es modificable, agregamos el select directamente a btnsBottom para que se vea igual
+        btnsBottom.append(select_visualitation_card)
     }
     
     btnsTop.append(btnClose)
@@ -276,56 +298,72 @@ export const crearCard = (dato, index, modificable) => {
     const twistyplayer = document.createElement("twisty-player")
     twistyplayer.classList.add("cube_image")
    
-        let event = select_categoria.value;
-        let puzzleId = "3x3x3";
-    
-        if (event == "3x3" || event == "3x3 OH") {
-            puzzleId = "3x3x3";
-        }
-        else if (event == "3x3 Blind") {
-            puzzleId = "3x3x3";
-        }
-        else if (event == "2x2") {
-            puzzleId = "2x2x2";
-        }
-        else if (event == "4x4" || event == "4x4 Blind") {
-            puzzleId = "4x4x4";
-        }
-        else if (event == "5x5" || event == "5x5 Blind") {
-            puzzleId = "5x5x5";
-        }
-        else if (event == "6x6") {
-            puzzleId = "6x6x6";
-        }
-        else if (event == "7x7") {
+    let event = select_categoria.value;
+    let puzzleId = "3x3x3";
 
-            puzzleId = "7x7x7";
-        }
-        else if (event == "Skewb") {
-            puzzleId = "skewb";
-        }
-        else if (event == "Square-1") {
-            puzzleId = "square1";
-        }
-        else if (event == "Clock") {
-            puzzleId = "clock";
-        }
-        else if (event == "Megaminx") {
-            puzzleId = "megaminx";
-        }
-        else if (event == "Pyraminx") {
-            puzzleId = "pyraminx";
-        }
-        else if (event == "FTO") {
-            puzzleId = "fto";
-        }
+    if (event == "3x3" || event == "3x3 OH") {
+        puzzleId = "3x3x3";
+    }
+    else if (event == "3x3 Blind") {
+        puzzleId = "3x3x3";
+    }
+    else if (event == "2x2") {
+        puzzleId = "2x2x2";
+    }
+    else if (event == "4x4" || event == "4x4 Blind") {
+        puzzleId = "4x4x4";
+    }
+    else if (event == "5x5" || event == "5x5 Blind") {
+        puzzleId = "5x5x5";
+    }
+    else if (event == "6x6") {
+        puzzleId = "6x6x6";
+    }
+    else if (event == "7x7") {
+        puzzleId = "7x7x7";
+    }
+    else if (event == "Skewb") {
+        puzzleId = "skewb";
+    }
+    else if (event == "Square-1") {
+        puzzleId = "square1";
+    }
+    else if (event == "Clock") {
+        puzzleId = "clock";
+    }
+    else if (event == "Megaminx") {
+        puzzleId = "megaminx";
+    }
+    else if (event == "Pyraminx") {
+        puzzleId = "pyraminx";
+    }
+    else if (event == "FTO") {
+        puzzleId = "fto";
+    }
 
-    twistyplayer.puzzle= puzzleId
-    twistyplayer.visualization="2D"
-    twistyplayer.alg=dato.scramble
-    twistyplayer.background="none"
-    twistyplayer.controlPanel="none"
-    twistyplayer.hintFacelets="none"
+    twistyplayer.puzzle = puzzleId
+    // Aplica la preferencia global recuperada directamente al reproductor de esta carta
+    twistyplayer.visualization = preferenciaGlobal;
+    twistyplayer.alg = dato.scramble
+    twistyplayer.background = "none"
+    twistyplayer.controlPanel = "none"
+    twistyplayer.hintFacelets = "none"
+
+    // Evento para actualizar y guardar la preferencia global en localStorage y sincronizar las cartas abiertas
+    select_visualitation_card.addEventListener("change", (e) => {
+        const nuevoValor = e.target.value; // "2D" o "3D"
+        
+        // Guarda la preferencia general en el navegador
+        localStorage.setItem("qubik_global_visualization", nuevoValor);
+
+        // Sincroniza únicamente los selectores y visualizadores de las cartas abiertas actualmente
+        document.querySelectorAll(".select_visualitation_card").forEach(sel => {
+            sel.value = nuevoValor;
+        });
+        document.querySelectorAll(".overlay_card twisty-player").forEach(tp => {
+            tp.visualization = nuevoValor;
+        });
+    });
 
     mini_cubo.appendChild(twistyplayer)
     cuboCard.appendChild(mini_cubo)

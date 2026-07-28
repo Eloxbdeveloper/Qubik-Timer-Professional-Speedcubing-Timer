@@ -5,6 +5,7 @@ import { cronometro, refreshManualState  } from "../scrambler/timer.js";
 // Referencias a los contenedores interactivos globales del DOM para alternar interfaces
 const manually_times = document.querySelector(".manually_times");
 const label_settings = document.querySelector(".label_settings");
+const select_visualization = document.querySelector(".select_visualization");
 
 /**
  * Genera de manera dinámica el panel de configuración (Overlay) inyectando elementos en el DOM.

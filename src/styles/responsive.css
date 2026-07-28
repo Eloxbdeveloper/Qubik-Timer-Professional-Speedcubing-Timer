@@ -1,12 +1,15 @@
+
+
 /* ==========================================================================
    SECCIÓN: MEDIA QUERY - RESOLUCIÓN CRÍTICA & REESCALADO (LAPTOPS / PC)
    Soporta entornos compactos (Entorno objetivo de hasta 1128px x 634px)
    ========================================================================== */
+
 @media screen and (max-width: 1250px), screen and (max-height: 600px) {
 
     /* ----------------------------------------------------------------------
-       1. AJUSTES DEL LAYOUT PRINCIPAL (HOME / DASHBOARD)
-       ---------------------------------------------------------------------- */
+        1. AJUSTES DEL LAYOUT PRINCIPAL (HOME / DASHBOARD)
+        ---------------------------------------------------------------------- */
     
     /**
      * Ajuste elástico de la fila derecha del frontend.
@@ -64,8 +67,8 @@
     }
 
     /* ----------------------------------------------------------------------
-       2. ELEMENTOS DEL CRONÓMETRO Y ESCRAMBLE (TIMER & VIEWPORT)
-       ---------------------------------------------------------------------- */
+        2. ELEMENTOS DEL CRONÓMETRO Y ESCRAMBLE (TIMER & VIEWPORT)
+        ---------------------------------------------------------------------- */
 
     .scramble-menu {
         right: 120px !important;
@@ -94,18 +97,11 @@
     }
 
     /* ----------------------------------------------------------------------
-       3. RESPONSIVIDAD DE COMPONENTES FLOTANTES (MODALES CORREGIDOS)
-       ---------------------------------------------------------------------- */
+        3. RESPONSIVIDAD DE COMPONENTES FLOTANTES (MODALES CORREGIDOS)
+        ---------------------------------------------------------------------- */
     
     /* --- TARJETA DE SOLVE INDIVIDUAL (.card) --- */
-    .card {
-        width: 35% !important;   
-        height: 88% !important;  
-        padding-bottom: 10px !important;
-        display: flex !important;
-        flex-direction: column !important;
-        justify-content: space-between !important; /* Distribución elástica vertical */
-    }
+    
 
     .time_card {
         font-size: 48px !important; 
@@ -137,6 +133,45 @@
 
     .btn_card_bottom {
         margin: 5px auto !important;
+    }
+
+    /* --- TARJETA DE ESTADÍSTICAS / STATS (.card_stats) --- */
+    .card_stats {
+        width: 35% !important;
+        height: 88% !important;
+        padding: 0 20px !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: space-between !important;
+        padding-bottom: 15px !important;
+    }
+
+    .card_stats .text_card {
+        margin-top: 40px !important;
+        padding-bottom: 5px !important;
+    }
+
+    .card_stats .avgtext_card,
+    .card_stats .avg_stats,
+    .card_stats .actual_stats {
+        font-size: 22px !important;
+    }
+
+    .card_stats .list_stats {
+        margin-top: 15px !important;
+        height: 50% !important;
+    }
+
+    .card_stats .index_stats,
+    .card_stats .time_stats,
+    .card_stats .view_solve {
+        font-size: 16px !important;
+    }
+
+    .card_stats .close_stats {
+        height: 35px !important;
+        padding: 15px !important;
+        font-size: 22px !important;
     }
 
     /* --- TARJETA DE CONFIGURACIÓN (.config-card) --- */
@@ -184,7 +219,8 @@
     }
 
     /* Compactación geométrica de los contenedores QR */
-    .qr_cards {
+    .qr_national,
+    .qr_international {
         width: 130px !important; 
         height: 130px !important;
         border-radius: 16px !important;
@@ -435,6 +471,35 @@
         width: 90%;
     }
 
+    /* --- MODAL DE ESTADÍSTICAS / STATS (.card_stats) --- */
+    .card_stats {
+        width: 38%;
+        height: 90%;
+        padding: 0 28px;
+    }
+
+    .card_stats .text_card {
+        margin-top: 60px;
+        padding-bottom: 7px;
+    }
+
+    .card_stats .avgtext_card,
+    .card_stats .avg_stats,
+    .card_stats .actual_stats {
+        font-size: 32px;
+    }
+
+    .card_stats .list_stats {
+        margin-top: 35px;
+        height: 55%;
+    }
+
+    .card_stats .index_stats,
+    .card_stats .time_stats,
+    .card_stats .view_solve {
+        font-size: 20px;
+    }
+
     /* --- MODAL DE DONACIONES (.donate-card) --- */
     .donate-card {
         width: 720px;
@@ -462,7 +527,7 @@
         max-width: 90%;
     }
 
-    .donate-qr-container {
+    .qr_container {
         display: flex;
         justify-content: space-evenly;
         align-items: center;
@@ -476,12 +541,9 @@
         height: 180px;
     }
 
-    .qr-label {
+    .donate_method span {
         font-size: 14px;
     }
-
-    .donate-button {
-        font-size: 16px;
-        padding: 10px 18px;
-    }
 }
+
+
