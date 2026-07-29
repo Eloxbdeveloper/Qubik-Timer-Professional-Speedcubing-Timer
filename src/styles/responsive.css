@@ -70,15 +70,12 @@
         2. ELEMENTOS DEL CRONÓMETRO Y ESCRAMBLE (TIMER & VIEWPORT)
         ---------------------------------------------------------------------- */
 
+    
     .scramble-menu {
-        right: 120px !important;
-        bottom: 80px !important;
-        width: 40%;
+        bottom: 85px;
     }
-
     .notacion {
-        font-size: 19px;
-        width: 420px;
+       font-size: 14px;
     }
 
     /* Reducción tipográfica del contador principal del Timer */
@@ -416,9 +413,9 @@
     }
 
     .notacion {
-        width: 720px;
-        font-size: 30px;
-        letter-spacing: 1.5px;
+
+        font-size: 20px;
+
     }
 
     /* --- ESCALADO INTEGRAL DE CUBOS TRIDIMENSIONALES / 2D --- */

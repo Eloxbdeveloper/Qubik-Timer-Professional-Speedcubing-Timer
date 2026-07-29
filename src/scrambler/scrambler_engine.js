@@ -82,6 +82,7 @@ export async function generador() {
 export async function scrambler() {
     let algoritmo = await generador();
     notacion.value = algoritmo;
+    notacion.value = algoritmo.replace(/[\r\n]+/g, " ").replace(/\s+/g, " ").trim();
     
     if (twistyPlayer) {
         twistyPlayer.alg = notacion.value;
@@ -97,3 +98,18 @@ if (notacion && twistyPlayer) {
     });
 }
 
+// ESCUCHADOR EN TIEMPO REAL: Solo actúa si el input NO está en readonly (es decir, cuando le diste a editar)
+if (notacion && twistyPlayer) {
+    notacion.addEventListener("input", () => {
+        if (!notacion.readOnly) {
+            twistyPlayer.alg = notacion.value;
+        }
+    });
+
+    // Bloquea el salto de línea al presionar Enter en el campo de notación
+    notacion.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+            event.preventDefault();
+        }
+    });
+}

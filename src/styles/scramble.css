@@ -15,10 +15,10 @@
 
     position: relative;
     right: 170px;
-    bottom: 90px;
+    bottom: 105px;
     
-    width: 80%;
-    height: 39%;
+    width: 70%;
+    height: 41%;
 }
 
 /**
@@ -30,10 +30,11 @@
  * complejas (como 4x4 o megaminx) rompan el layout, forzando un salto de línea limpio al llegar al límite del contenedor.
  */
 .notacion {
+    display: flex;
     user-select: none;
 
-    width: 575px;
-    min-height: 24%;
+    min-width: 65%;
+    min-height: 55%;
 
     border: none;
     outline: none;
@@ -43,10 +44,9 @@
 
     background-color: transparent;
 
-    font-size: 24px;
+    font-size: 17px;
     font-family: monospace;
     font-weight: 600;
-    letter-spacing: 1px;
 
     color: #cfcfcf;
 
@@ -69,4 +69,4 @@
     border: 1px solid #cfcfcf;
     padding: 10px;
     border-radius: 10px;
-}
+} 
