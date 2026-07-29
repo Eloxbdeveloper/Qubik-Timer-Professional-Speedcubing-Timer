@@ -1,4 +1,4 @@
-import { menuScramble, checked } from "./render.js";
+import { menuScramble, isEditable } from "./render.js";
 import { añadir } from "../database/crud.js";
 import { arrayInfo } from "../solves/solve_factory.js";
 import { dbReady } from "../database/init_DB.js";
@@ -25,34 +25,41 @@ export let penalizacionDNF = false;
    y refrescar continuamente el texto del cronómetro con formato adaptativo (ss.ss, mm:ss.ss, hh:mm:ss.ss).
 ========================================================= */
 function actualizar() {
-  if (!inicio) return;
+    if (!inicio) return;
 
-  const ahora = new Date();
-  const tiempoTranscurrido = ahora - inicio;
-  const totalSegundos = tiempoTranscurrido / 1000;
+    const ahora = new Date();
+    const tiempoTranscurrido = ahora - inicio;
+    const totalSegundos = tiempoTranscurrido / 1000;
 
-  // Lógica de privacidad: Si ocultarTiempo está activo, congela la pantalla con un texto plano
-  if (hideTimeState) {
-    cronometro.textContent = "solving";
-    return;
-  }
+    // Lógica de privacidad: Si ocultarTiempo está activo, congela la pantalla con un texto plano
+    if (hideTimeState) {
+        cronometro.textContent = "solving";
+        return;
+    }
 
-  // Formateo dinámico según la magnitud del tiempo transcurrido
-  if (totalSegundos < 60) {
-    cronometro.textContent = totalSegundos.toFixed(2);
-  } else if (totalSegundos < 3600) {
-    const minutos = Math.floor(totalSegundos / 60);
-    const segundosRestantes = totalSegundos % 60;
-    const segundosStr = segundosRestantes < 10 ? "0" + segundosRestantes.toFixed(2) : segundosRestantes.toFixed(2);
-    cronometro.textContent = `${minutos}:${segundosStr}`;
-  } else {
-    const horas = Math.floor(totalSegundos / 3600);
-    const minutosRestantes = Math.floor((totalSegundos % 3600) / 60);
-    const segundosRestantes = totalSegundos % 60;
-    const minutosStr = minutosRestantes < 10 ? "0" + minutosRestantes : minutosRestantes;
-    const segundosStr = segundosRestantes < 10 ? "0" + segundosRestantes.toFixed(2) : segundosRestantes.toFixed(2);
-    cronometro.textContent = `${horas}:${minutosStr}:${segundosStr}`;
-  }
+    // Formateo dinámico según la magnitud del tiempo transcurrido
+    if (totalSegundos < 60) {
+        cronometro.textContent = totalSegundos.toFixed(2);
+    } else if (totalSegundos < 3600) {
+        const minutos = Math.floor(totalSegundos / 60);
+        const segundosRestantes = totalSegundos % 60;
+        const segundosStr =
+            segundosRestantes < 10
+                ? "0" + segundosRestantes.toFixed(2)
+                : segundosRestantes.toFixed(2);
+        cronometro.textContent = `${minutos}:${segundosStr}`;
+    } else {
+        const horas = Math.floor(totalSegundos / 3600);
+        const minutosRestantes = Math.floor((totalSegundos % 3600) / 60);
+        const segundosRestantes = totalSegundos % 60;
+        const minutosStr =
+            minutosRestantes < 10 ? "0" + minutosRestantes : minutosRestantes;
+        const segundosStr =
+            segundosRestantes < 10
+                ? "0" + segundosRestantes.toFixed(2)
+                : segundosRestantes.toFixed(2);
+        cronometro.textContent = `${horas}:${minutosStr}:${segundosStr}`;
+    }
 }
 
 /* =========================================================
@@ -61,55 +68,55 @@ function actualizar() {
    sincronizar en memoria las preferencias de uso del cronómetro.
 ========================================================= */
 export async function refreshManualState() {
-  const db = await dbReady;
+    const db = await dbReady;
 
-  const tx = db.transaction("configDB", "readonly");
-  const store = tx.objectStore("configDB");
-  const req = store.getAll();
+    const tx = db.transaction("configDB", "readonly");
+    const store = tx.objectStore("configDB");
+    const req = store.getAll();
 
-  req.onsuccess = () => {
-    const datos = req.result;
+    req.onsuccess = () => {
+        const datos = req.result;
 
-    // Preserva estados previos para evaluar mutaciones visuales reactivas
-    const prevManual = manualState;
-    const prevHide = hideTimeState;
+        // Preserva estados previos para evaluar mutaciones visuales reactivas
+        const prevManual = manualState;
+        const prevHide = hideTimeState;
 
-    // Busca de forma selectiva cada bandera de configuración guardada por el usuario
-    const manualConfig = datos.find(
-      item => item.configuration === "ingresoManual"
-    );
+        // Busca de forma selectiva cada bandera de configuración guardada por el usuario
+        const manualConfig = datos.find(
+            (item) => item.configuration === "ingresoManual",
+        );
 
-    const hideConfig = datos.find(
-      item => item.configuration === "ocultarTiempo"
-    );
+        const hideConfig = datos.find(
+            (item) => item.configuration === "ocultarTiempo",
+        );
 
-    const inspectionConfig = datos.find(
-      item => item.configuration === "inspeccion"
-    );
+        const inspectionConfig = datos.find(
+            (item) => item.configuration === "inspeccion",
+        );
 
-    // Mapea valores recuperados o fallback por defecto en falso
-    manualState = manualConfig ? manualConfig.state : false;
-    hideTimeState = hideConfig ? hideConfig.state : false;
-    useInspection = inspectionConfig ? inspectionConfig.state : false;
+        // Mapea valores recuperados o fallback por defecto en falso
+        manualState = manualConfig ? manualConfig.state : false;
+        hideTimeState = hideConfig ? hideConfig.state : false;
+        useInspection = inspectionConfig ? inspectionConfig.state : false;
 
-    /* =========================================================
+        /* =========================================================
         RESET VISUAL STATES
         Alinea el texto del cronómetro de forma limpia si las flags mutaron en plena ejecución
     ========================================================= */
-    if (prevManual === true && manualState === false) {
-      cronometro.textContent = "0.00";
-      cronometro.style.color = "#f5f5f5";
-      inicio = null;
-    }
+        if (prevManual === true && manualState === false) {
+            cronometro.textContent = "0.00";
+            cronometro.style.color = "#f5f5f5";
+            inicio = null;
+        }
 
-    if (prevHide === true && hideTimeState === false) {
-      if (cronometro.textContent === "--") {
-        cronometro.textContent = "0.00";
-        inicio = null;
-      }
-      cronometro.style.color = "#f5f5f5";
-    }
-  };
+        if (prevHide === true && hideTimeState === false) {
+            if (cronometro.textContent === "--") {
+                cronometro.textContent = "0.00";
+                inicio = null;
+            }
+            cronometro.style.color = "#f5f5f5";
+        }
+    };
 }
 
 /* =========================================================
@@ -117,8 +124,8 @@ export async function refreshManualState() {
    Limpia las banderas de infracción reglamentaria antes de procesar una nueva solve
 ========================================================= */
 function resetPenalties() {
-  penalizacionMasDos = false;
-  penalizacionDNF = false;
+    penalizacionMasDos = false;
+    penalizacionDNF = false;
 }
 
 /* =========================================================
@@ -126,286 +133,318 @@ function resetPenalties() {
    Gestor neurálgico que controla la máquina de estados del cronómetro por teclado.
 ========================================================= */
 export function eventosTimer() {
-  let intervalo = null;
-  let intervaloInspeccion = null; 
-  let presionInicio = null;
-  let presionado = false;
-  let corriendo = false;
-  let enInspeccion = false; 
-  let preparandoDesdeInspeccion = false;
-  let bloqueoInicio = false;
-  let isArmed = false;
+    let intervalo = null;
+    let intervaloInspeccion = null;
+    let presionInicio = null;
+    let presionado = false;
+    let corriendo = false;
+    let enInspeccion = false;
+    let preparandoDesdeInspeccion = false;
+    let bloqueoInicio = false;
+    let isArmed = false;
 
-  // CONTROL DE DUPLICADOS: Evita la fuga de memoria y la sobreposición destructiva de listeners globales
-  if (window.__timerInitialized) {
-    console.log("Control preventivo: El Timer ya cuenta con listeners activos.");
-    return;
-  }
-  window.__timerInitialized = true;
-
-  // Carga inicial del estado de IndexedDB al inicializar la sesión del script
-  refreshManualState();
-
-  // Intercepta de raíz el comportamiento nativo de desplazamiento en la pantalla al pulsar la barra espaciadora
-  document.addEventListener("keydown", (e) => {
-    if (e.code === "Space") {
-      // Si el panel de edición de texto manual está activo, ignora este filtro preventivo por completo
-      if (checked) return;
-
-      if (
-        document.activeElement.tagName === "INPUT" || 
-        document.activeElement.tagName === "TEXTAREA" ||
-        document.activeElement.isContentEditable
-      ) {
+    // CONTROL DE DUPLICADOS: Evita la fuga de memoria y la sobreposición destructiva de listeners globales
+    if (window.__timerInitialized) {
+        console.log(
+            "Control preventivo: El Timer ya cuenta con listeners activos.",
+        );
         return;
-      }
-      e.preventDefault();
     }
-  }, { passive: false });
+    window.__timerInitialized = true;
 
-  /* -------------------------------------------------------
+    // Carga inicial del estado de IndexedDB al inicializar la sesión del script
+    refreshManualState();
+
+    // Intercepta de raíz el comportamiento nativo de desplazamiento en la pantalla al pulsar la barra espaciadora
+    document.addEventListener(
+        "keydown",
+        (e) => {
+            if (e.code === "Space") {
+                // Si el panel de edición de texto manual está activo, ignora este filtro preventivo por completo
+                if (isEditable) return;
+
+                if (
+                    document.activeElement.tagName === "INPUT" ||
+                    document.activeElement.tagName === "TEXTAREA" ||
+                    document.activeElement.isContentEditable
+                ) {
+                    return;
+                }
+                e.preventDefault();
+            }
+        },
+        { passive: false },
+    );
+
+    /* -------------------------------------------------------
      MANEJO DEL KEYDOWN (Captura de presiones / Detención e Inspección)
   ------------------------------------------------------- */
-  document.addEventListener("keydown", (e) => {
-    // Si la edición manual externa está activa en el menú superior, cancela la lógica de arranque
-    if (checked) return;
+    document.addEventListener("keydown", (e) => {
+        // Si la edición manual externa está activa en el menú superior, cancela la lógica de arranque
+        if (isEditable) return;
 
-    // Cortafuegos secundario para campos editables ajenos a la lógica del cronómetro
-    const esInput = 
-      document.activeElement.tagName === "INPUT" || 
-      document.activeElement.tagName === "TEXTAREA" ||
-      document.activeElement.isContentEditable ||
-      document.activeElement === notacion;
+        // Cortafuegos secundario para campos editables ajenos a la lógica del cronómetro
+        const esInput =
+            document.activeElement.tagName === "INPUT" ||
+            document.activeElement.tagName === "TEXTAREA" ||
+            document.activeElement.isContentEditable ||
+            document.activeElement === notacion;
 
-    if (esInput) {
-      // Si está enfocado en un input de guardado manual, la única tecla admitida para guardar es Enter
-      if (!(manualState && e.code === "Enter")) {
-        return;
-      }
-    }
-
-    // Si la inserción manual está encendida, se bloquea el uso de la barra espaciadora para cronometrar
-    if (manualState && e.code === "Space") return;
-
-    if (e.code === "Space" || e.code === "Enter") {
-      e.preventDefault();
-
-      // CASO 1: El cronómetro está corriendo -> SE DETIENE EL SOLVE DE FORMA INMEDIATA Y SE ARCHIVA
-      if (corriendo) {
-        clearInterval(intervalo);
-        corriendo = false;
-        presionado = false;
-
-        // Captura matemática de precisión temporal absoluta
-        const totalSegundos = ((new Date() - inicio) / 1000);
-        
-        // Asigna el formato correcto al detener el cronómetro de forma definitiva
-        if (totalSegundos < 60) {
-          cronometro.textContent = totalSegundos.toFixed(2);
-        } else if (totalSegundos < 3600) {
-          const minutos = Math.floor(totalSegundos / 60);
-          const segundosRestantes = totalSegundos % 60;
-          const segundosStr = segundosRestantes < 10 ? "0" + segundosRestantes.toFixed(2) : segundosRestantes.toFixed(2);
-          cronometro.textContent = `${minutos}:${segundosStr}`;
-        } else {
-          const horas = Math.floor(totalSegundos / 3600);
-          const minutosRestantes = Math.floor((totalSegundos % 3600) / 60);
-          const segundosRestantes = totalSegundos % 60;
-          const minutosStr = minutosRestantes < 10 ? "0" + minutosRestantes : minutosRestantes;
-          const segundosStr = segundosRestantes < 10 ? "0" + segundosRestantes.toFixed(2) : segundosRestantes.toFixed(2);
-          cronometro.textContent = `${horas}:${minutosStr}:${segundosStr}`;
+        if (esInput) {
+            // Si está enfocado en un input de guardado manual, la única tecla admitida para guardar es Enter
+            if (!(manualState && e.code === "Enter")) {
+                return;
+            }
         }
 
-        inicio = null;
+        // Si la inserción manual está encendida, se bloquea el uso de la barra espaciadora para cronometrar
+        if (manualState && e.code === "Space") return;
 
-        // Re-despliega de vuelta los elementos difuminados de la UI
-        if (ocultar_elementos) ocultar_elementos.classList.remove("activo");
+        if (e.code === "Space" || e.code === "Enter") {
+            e.preventDefault();
 
-        // Empaqueta y despacha el solve construido hacia el módulo CRUD de IndexedDB
-        const data = arrayInfo();
-        if (data) añadir(data);
+            // CASO 1: El cronómetro está corriendo -> SE DETIENE EL SOLVE DE FORMA INMEDIATA Y SE ARCHIVA
+            if (corriendo) {
+                clearInterval(intervalo);
+                corriendo = false;
+                presionado = false;
 
-        resetPenalties(); 
-        menuScramble[0].click(); // Genera automáticamente el nuevo scramble consecutivo
+                // Captura matemática de precisión temporal absoluta
+                const totalSegundos = (new Date() - inicio) / 1000;
 
-        // Bloqueo técnico de retardo (950ms) para neutralizar arranques accidentales al soltar bruscamente
-        bloqueoInicio = true;
-        setTimeout(() => { bloqueoInicio = false; }, 950);
-        return;
-      }
+                // Asigna el formato correcto al detener el cronómetro de forma definitiva
+                if (totalSegundos < 60) {
+                    cronometro.textContent = totalSegundos.toFixed(2);
+                } else if (totalSegundos < 3600) {
+                    const minutos = Math.floor(totalSegundos / 60);
+                    const segundosRestantes = totalSegundos % 60;
+                    const segundosStr =
+                        segundosRestantes < 10
+                            ? "0" + segundosRestantes.toFixed(2)
+                            : segundosRestantes.toFixed(2);
+                    cronometro.textContent = `${minutos}:${segundosStr}`;
+                } else {
+                    const horas = Math.floor(totalSegundos / 3600);
+                    const minutosRestantes = Math.floor(
+                        (totalSegundos % 3600) / 60,
+                    );
+                    const segundosRestantes = totalSegundos % 60;
+                    const minutosStr =
+                        minutosRestantes < 10
+                            ? "0" + minutosRestantes
+                            : minutosRestantes;
+                    const segundosStr =
+                        segundosRestantes < 10
+                            ? "0" + segundosRestantes.toFixed(2)
+                            : segundosRestantes.toFixed(2);
+                    cronometro.textContent = `${horas}:${minutosStr}:${segundosStr}`;
+                }
 
-      // CASO 2: Cuenta regresiva de Inspección en progreso -> El usuario presiona espacio preparándose para salir
-      if (enInspeccion && e.code === "Space" && !preparandoDesdeInspeccion) {
-        preparandoDesdeInspeccion = true;
-        // Transiciona instantáneamente a color verde: Informa que el timer está listo para dispararse sin demoras
-        cronometro.style.color = "green";
-        return;
-      }
+                inicio = null;
 
-      // CASO 3: Modo de inserción por teclado de tiempos (Manual Mode) activo
-      if (manualState && e.code === "Enter") {
-        const data = arrayInfo();
-        if (data) añadir(data);
+                // Re-despliega de vuelta los elementos difuminados de la UI
+                if (ocultar_elementos)
+                    ocultar_elementos.classList.remove("activo");
 
-        menuScramble[0].click(); // Fuerza la renovación del scramble actual
-        manually_times.value = ""; // Formatea de vuelta la caja de texto numérico
-        return;
-      }
+                // Empaqueta y despacha el solve construido hacia el módulo CRUD de IndexedDB
+                const data = arrayInfo();
+                if (data) añadir(data);
 
-      // CASO 4: Estado estacionario en reposo -> Preparando el arranque directo (Cambio cromático de advertencia a Rojo)
-      if (!enInspeccion && !corriendo && !presionado && !bloqueoInicio && e.code === "Space") {
-        presionado = true;
-        presionInicio = Date.now();
-        isArmed = true;
-        
-        cronometro.style.color = "red";
-        if (ocultar_elementos) ocultar_elementos.classList.add("activo"); // Aplica difuminado cinematográfico en el fondo
+                resetPenalties();
+                menuScramble[0].click(); // Genera automáticamente el nuevo scramble consecutivo
 
-        // Bucle asíncrono de microtemporización encargado de verificar el delay técnico de seguridad (250ms)
-        const verificar = setInterval(() => {
-          const duracion = Date.now() - presionInicio;
+                // Bloqueo técnico de retardo (950ms) para neutralizar arranques accidentales al soltar bruscamente
+                bloqueoInicio = true;
+                setTimeout(() => {
+                    bloqueoInicio = false;
+                }, 950);
+                return;
+            }
 
-          // Si el estado interno colapsó o se interrumpió la pulsación en plena verificación, liquida el intervalo
-          if (!presionado || corriendo || enInspeccion) {
-            clearInterval(verificar);
-            isArmed = false;
-            return;
-          }
+            // CASO 2: Cuenta regresiva de Inspección en progreso -> El usuario presiona espacio preparándose para salir
+            if (
+                enInspeccion &&
+                e.code === "Space" &&
+                !preparandoDesdeInspeccion
+            ) {
+                preparandoDesdeInspeccion = true;
+                // Transiciona instantáneamente a color verde: Informa que el timer está listo para dispararse sin demoras
+                cronometro.style.color = "green";
+                return;
+            }
 
-          // Si supera el umbral oficial (250ms), el timer se considera "armado de forma válida" y cambia a Verde
-          if (duracion >= 250) {
-            cronometro.style.color = "green";
-            clearInterval(verificar);
-            isArmed = false;
-          }
-        }, 10);
-      }
-    }
+            // CASO 3: Modo de inserción por teclado de tiempos (Manual Mode) activo
+            if (manualState && e.code === "Enter") {
+                const data = arrayInfo();
+                if (data) añadir(data);
 
-    // Botón de escape de emergencia (Escape): Interrumpe y aborta de cuajo penalizaciones de inspección o solves accidentales
-    if (e.code === "Escape" && (corriendo || enInspeccion)) {
-      clearInterval(intervalo);
-      clearInterval(intervaloInspeccion);
+                menuScramble[0].click(); // Fuerza la renovación del scramble actual
+                manually_times.value = ""; // Formatea de vuelta la caja de texto numérico
+                return;
+            }
 
-      corriendo = false;
-      enInspeccion = false;
-      preparandoDesdeInspeccion = false;
-      presionado = false;
-      presionInicio = null;
+            // CASO 4: Estado estacionario en reposo -> Preparando el arranque directo (Cambio cromático de advertencia a Rojo)
+            if (
+                !enInspeccion &&
+                !corriendo &&
+                !presionado &&
+                !bloqueoInicio &&
+                e.code === "Space"
+            ) {
+                presionado = true;
+                presionInicio = Date.now();
+                isArmed = true;
 
-      resetPenalties();
-      cronometro.textContent = "0.00";
-      cronometro.style.color = "#f5f5f5";
-      
-      if (ocultar_elementos) ocultar_elementos.classList.remove("activo");
-    }
-  });
+                cronometro.style.color = "red";
+                if (ocultar_elementos)
+                    ocultar_elementos.classList.add("activo"); // Aplica difuminado cinematográfico en el fondo
 
-  /* -------------------------------------------------------
+                // Bucle asíncrono de microtemporización encargado de verificar el delay técnico de seguridad (250ms)
+                const verificar = setInterval(() => {
+                    const duracion = Date.now() - presionInicio;
+
+                    // Si el estado interno colapsó o se interrumpió la pulsación en plena verificación, liquida el intervalo
+                    if (!presionado || corriendo || enInspeccion) {
+                        clearInterval(verificar);
+                        isArmed = false;
+                        return;
+                    }
+
+                    // Si supera el umbral oficial (250ms), el timer se considera "armado de forma válida" y cambia a Verde
+                    if (duracion >= 250) {
+                        cronometro.style.color = "green";
+                        clearInterval(verificar);
+                        isArmed = false;
+                    }
+                }, 10);
+            }
+        }
+
+        // Botón de escape de emergencia (Escape): Interrumpe y aborta de cuajo penalizaciones de inspección o solves accidentales
+        if (e.code === "Escape" && (corriendo || enInspeccion)) {
+            clearInterval(intervalo);
+            clearInterval(intervaloInspeccion);
+
+            corriendo = false;
+            enInspeccion = false;
+            preparandoDesdeInspeccion = false;
+            presionado = false;
+            presionInicio = null;
+
+            resetPenalties();
+            cronometro.textContent = "0.00";
+            cronometro.style.color = "#f5f5f5";
+
+            if (ocultar_elementos) ocultar_elementos.classList.remove("activo");
+        }
+    });
+
+    /* -------------------------------------------------------
      MANEJO DEL KEYUP (Liberación de teclas / Disparo de Inspección o Solve Oficial)
   ------------------------------------------------------- */
-  document.addEventListener("keyup", (e) => {
-    // Si editar está encendido, cancela de raíz cualquier alteración en la UI
-    if (checked) return;
+    document.addEventListener("keyup", (e) => {
+        // Si editar está encendido, cancela de raíz cualquier alteración en la UI
+        if (isEditable) return;
 
-    if (
-      document.activeElement.tagName === "INPUT" || 
-      document.activeElement.tagName === "TEXTAREA" ||
-      document.activeElement.isContentEditable ||
-      document.activeElement === notacion
-    ) {
-      return;
-    }
-
-    if (e.code === "Space") {
-      // Si el cerrojo post-solve sigue retenido por tiempo, resetea la estética y detiene el flujo
-      if (bloqueoInicio) {
-        presionado = false;
-        cronometro.style.color = "#f5f5f5";
-        return;
-      }
-
-      // Filtro de redundancia: si el solve ya arrancó, ignora impulsos remanentes
-      if (corriendo) {
-        presionado = false;
-        presionInicio = null;
-        return;
-      }
-
-      // === SUB-MÁQUINA: LANZAMIENTO INSTANTÁNEO DESDE ESTADO DE INSPECCIÓN WCA ===
-      if (enInspeccion && preparandoDesdeInspeccion) {
-        preparandoDesdeInspeccion = false;
-
-        // Rompe de raíz el reloj de cuenta regresiva de los 15 segundos reglamentarios
-        clearInterval(intervaloInspeccion);
-        enInspeccion = false;
-
-        // Conmuta e inicia el cronómetro oficial de la resolución al soltar la barra espaciadora
-        corriendo = true;
-        inicio = new Date();
-        cronometro.textContent = hideTimeState ? "--" : "0.00";
-        intervalo = setInterval(actualizar, 10);
-        cronometro.style.color = "#f5f5f5";
-        return;
-      }
-
-      const duracion = presionInicio ? (Date.now() - presionInicio) : 0;
-
-      // === SUB-MÁQUINA: DISPARAR ETAPA DE INSPECCIÓN O ARRANQUE DIRECTO (Desde Reposo Válido) ===
-      if (!corriendo && !enInspeccion && duracion >= 250) {
-        if (manualState) return;
-
-        // Opción A: Inicializa la cuenta regresiva estricta de 15 segundos de la WCA
-        if (useInspection) {
-          enInspeccion = true;
-          resetPenalties(); 
-          let transcurrido = 0; 
-          cronometro.textContent = "15";
-          cronometro.style.color = "#ffa500"; // Naranja corporativo de inspección activa
-
-          intervaloInspeccion = setInterval(() => {
-            transcurrido++;
-            let restante = 15 - transcurrido;
-
-            if (restante > 0) {
-              cronometro.textContent = restante;
-            } else if (restante === 0) {
-              // Ventana crítica: Excedió los 15 segundos -> Aplica penalización reglamentaria +2 segundos
-              penalizacionMasDos = true;
-              cronometro.textContent = "+2";
-              cronometro.style.color = "#ff6347"; 
-            } else if (restante === -1) {
-              cronometro.textContent = "+2";
-            } else {
-              // Superó el umbral límite de la ventana límite de inspección de 17s total -> El solve se declara DNF
-              penalizacionMasDos = false;
-              penalizacionDNF = true;
-              cronometro.textContent = "DNF";
-              cronometro.style.color = "red";
-            }
-          }, 1000);
-
-        // Opción B: Disparo limpio directo tradicional (Arranque instantáneo sin inspección previa)
-        } else {
-          corriendo = true;
-          inicio = new Date();
-          cronometro.textContent = hideTimeState ? "--" : "0.00";
-          intervalo = setInterval(actualizar, 10);
-          cronometro.style.color = "#f5f5f5";
+        if (
+            document.activeElement.tagName === "INPUT" ||
+            document.activeElement.tagName === "TEXTAREA" ||
+            document.activeElement.isContentEditable ||
+            document.activeElement === notacion
+        ) {
+            return;
         }
-        isArmed = false;
-      }
 
-      // Caso Borde: El usuario soltó la barra de espacio antes de cumplir el requisito mínimo de 250ms (Falso arranque)
-      if (isArmed && !corriendo) {
-        cronometro.style.color = "#f5f5f5";
-        isArmed = false;
-        if (ocultar_elementos) ocultar_elementos.classList.remove("activo");
-      }
+        if (e.code === "Space") {
+            // Si el cerrojo post-solve sigue retenido por tiempo, resetea la estética y detiene el flujo
+            if (bloqueoInicio) {
+                presionado = false;
+                cronometro.style.color = "#f5f5f5";
+                return;
+            }
 
-      // Vacía el buffer de variables temporales de pulsación tras procesar con éxito el levantamiento de tecla
-      presionado = false;
-      presionInicio = null;
-    }
-  });
+            // Filtro de redundancia: si el solve ya arrancó, ignora impulsos remanentes
+            if (corriendo) {
+                presionado = false;
+                presionInicio = null;
+                return;
+            }
+
+            // === SUB-MÁQUINA: LANZAMIENTO INSTANTÁNEO DESDE ESTADO DE INSPECCIÓN WCA ===
+            if (enInspeccion && preparandoDesdeInspeccion) {
+                preparandoDesdeInspeccion = false;
+
+                // Rompe de raíz el reloj de cuenta regresiva de los 15 segundos reglamentarios
+                clearInterval(intervaloInspeccion);
+                enInspeccion = false;
+
+                // Conmuta e inicia el cronómetro oficial de la resolución al soltar la barra espaciadora
+                corriendo = true;
+                inicio = new Date();
+                cronometro.textContent = hideTimeState ? "--" : "0.00";
+                intervalo = setInterval(actualizar, 10);
+                cronometro.style.color = "#f5f5f5";
+                return;
+            }
+
+            const duracion = presionInicio ? Date.now() - presionInicio : 0;
+
+            // === SUB-MÁQUINA: DISPARAR ETAPA DE INSPECCIÓN O ARRANQUE DIRECTO (Desde Reposo Válido) ===
+            if (!corriendo && !enInspeccion && duracion >= 250) {
+                if (manualState) return;
+
+                // Opción A: Inicializa la cuenta regresiva estricta de 15 segundos de la WCA
+                if (useInspection) {
+                    enInspeccion = true;
+                    resetPenalties();
+                    let transcurrido = 0;
+                    cronometro.textContent = "15";
+                    cronometro.style.color = "#ffa500"; // Naranja corporativo de inspección activa
+
+                    intervaloInspeccion = setInterval(() => {
+                        transcurrido++;
+                        let restante = 15 - transcurrido;
+
+                        if (restante > 0) {
+                            cronometro.textContent = restante;
+                        } else if (restante === 0) {
+                            // Ventana crítica: Excedió los 15 segundos -> Aplica penalización reglamentaria +2 segundos
+                            penalizacionMasDos = true;
+                            cronometro.textContent = "+2";
+                            cronometro.style.color = "#ff6347";
+                        } else if (restante === -1) {
+                            cronometro.textContent = "+2";
+                        } else {
+                            // Superó el umbral límite de la ventana límite de inspección de 17s total -> El solve se declara DNF
+                            penalizacionMasDos = false;
+                            penalizacionDNF = true;
+                            cronometro.textContent = "DNF";
+                            cronometro.style.color = "red";
+                        }
+                    }, 1000);
+
+                    // Opción B: Disparo limpio directo tradicional (Arranque instantáneo sin inspección previa)
+                } else {
+                    corriendo = true;
+                    inicio = new Date();
+                    cronometro.textContent = hideTimeState ? "--" : "0.00";
+                    intervalo = setInterval(actualizar, 10);
+                    cronometro.style.color = "#f5f5f5";
+                }
+                isArmed = false;
+            }
+
+            // Caso Borde: El usuario soltó la barra de espacio antes de cumplir el requisito mínimo de 250ms (Falso arranque)
+            if (isArmed && !corriendo) {
+                cronometro.style.color = "#f5f5f5";
+                isArmed = false;
+                if (ocultar_elementos)
+                    ocultar_elementos.classList.remove("activo");
+            }
+
+            // Vacía el buffer de variables temporales de pulsación tras procesar con éxito el levantamiento de tecla
+            presionado = false;
+            presionInicio = null;
+        }
+    });
 }
