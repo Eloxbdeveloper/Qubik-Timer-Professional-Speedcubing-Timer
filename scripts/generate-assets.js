@@ -15,7 +15,9 @@ function walkDir(dir, relativePath = "") {
     const fullPath = path.join(dir, entry.name);
     const relPath = relativePath ? `${relativePath}/${entry.name}` : entry.name;
 
-    if (EXCLUDE_DIRS.some((ex) => relPath === ex || relPath.startsWith(ex + "/"))) {
+    if (
+      EXCLUDE_DIRS.some((ex) => relPath === ex || relPath.startsWith(ex + "/"))
+    ) {
       continue;
     }
     if (relPath === ".git" || relPath.startsWith(".git/")) {
