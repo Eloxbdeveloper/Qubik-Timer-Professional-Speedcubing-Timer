@@ -40,7 +40,7 @@
  */
 .manually_times {
     display: none;
-    width: 70%;
+    width: 50%;
 
     margin: 20px auto;
     padding: 0 10px;
@@ -119,10 +119,6 @@
  * para enriquecer la experiencia interactiva del speedcuber.
  */
 .btn2 {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
     background: rgba(255, 255, 255, 0.03);
     color: #999;
     outline: none;
@@ -130,6 +126,7 @@
     border: 1px solid rgba(255, 255, 255, .08);
     border-radius: 14px;
 
+    text-align: center;
     padding: 5px;
 
     height: 42px;
