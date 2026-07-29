@@ -368,20 +368,27 @@
 
         <script>
             if ("serviceWorker" in navigator) {
-                window.addEventListener("load", async () => {
-                    try {
-                        await navigator.serviceWorker.register("/sw.js", {
-                            scope: "/",
-                            updateViaCache: "none",
-                        });
-                        console.log("Service Worker registrado.");
-                    } catch (error) {
-                        console.error(
-                            "Error registrando el Service Worker:",
-                            error,
-                        );
-                    }
-                });
+                const isLocalDev =
+                    location.hostname === "localhost" ||
+                    location.hostname === "127.0.0.1" ||
+                    location.hostname === "[::1]";
+
+                if (!isLocalDev) {
+                    window.addEventListener("load", async () => {
+                        try {
+                            await navigator.serviceWorker.register("/sw.js", {
+                                scope: "/",
+                                updateViaCache: "none",
+                            });
+                            console.log("Service Worker registrado.");
+                        } catch (error) {
+                            console.error(
+                                "Error registrando el Service Worker:",
+                                error,
+                            );
+                        }
+                    });
+                }
             }
         </script>
         <script

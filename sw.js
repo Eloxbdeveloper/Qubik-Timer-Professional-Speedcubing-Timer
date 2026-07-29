@@ -76,15 +76,26 @@ self.addEventListener("message", (event) => {
 
 self.addEventListener("fetch", (event) => {
     event.respondWith(
-        caches.match(event.request).then((cachedResponse) => {
-            if (cachedResponse) return cachedResponse;
-
-            return fetch(event.request).catch(() => {
-                return new Response("", {
-                    status: 408,
-                    statusText: "Request Timeout",
+        fetch(event.request)
+            .then((response) => {
+                if (event.request.method === "GET") {
+                    const clone = response.clone();
+                    caches.open(CACHE_NAME).then((cache) => {
+                        cache.put(event.request, clone);
+                    });
+                }
+                return response;
+            })
+            .catch(() => {
+                return caches.match(event.request).then((cached) => {
+                    return (
+                        cached ||
+                        new Response("", {
+                            status: 408,
+                            statusText: "Request Timeout",
+                        })
+                    );
                 });
-            });
-        }),
+            }),
     );
 });
