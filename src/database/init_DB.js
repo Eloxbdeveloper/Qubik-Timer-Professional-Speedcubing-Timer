@@ -2,8 +2,8 @@ import { leer, añadir_JSON } from "./crud.js";
 import { dataDiv } from "./DB_render.js";
 import { checkDBProm } from "./average_DB.js";
 import { crearPromedios } from "../averages/average_render.js";
-import { checkManualInput } from "../configuration/configuration_render.js";
-import { sincronizarSelectConDB } from "../sessions/sessions.js"
+import { checkManualInput } from "../configuration/create_config_overlay.js";
+import { sincronizarSelectConDB } from "../sessions/sessions.js";
 
 const contenedor = document.querySelector(".contenedor");
 
@@ -11,15 +11,28 @@ const contenedor = document.querySelector(".contenedor");
 export let db;
 
 let categories = [
-    "cube2x2", "cube3x3", "cube4x4", "cube5x5", "cube6x6", "cube7x7",
-    "cubeMegaminx", "cubeClock", "cubeSq1", "cubePiraminx", "cubeSkewb",
-    "cube3x3_oh", "cube3x3_blind", "cube4x4_blind", "cube5x5_blind", "cubeFTO"
-];   
+    "cube2x2",
+    "cube3x3",
+    "cube4x4",
+    "cube5x5",
+    "cube6x6",
+    "cube7x7",
+    "cubeMegaminx",
+    "cubeClock",
+    "cubeSq1",
+    "cubePiraminx",
+    "cubeSkewb",
+    "cube3x3_oh",
+    "cube3x3_blind",
+    "cube4x4_blind",
+    "cube5x5_blind",
+    "cubeFTO",
+];
 
 let categories_sessions = [];
 
 // Generamos los nombres limpios que coinciden exactamente con los values del HTML y las sesiones
-categories.forEach(cat => {
+categories.forEach((cat) => {
     let nombreLimpia = cat.replace("cube", "");
     // Mapeo inverso temporal para alinear nombres internos con las etiquetas bonitas del HTML
     if (nombreLimpia === "Sq1") nombreLimpia = "Square-1";
@@ -36,7 +49,6 @@ categories.forEach(cat => {
 
 // Promesa global para controlar la asincronía y asegurar que la base de datos esté lista antes de operar
 export const dbReady = new Promise((resolve, reject) => {
-
     // Abre la base de datos "registros". Versión incrementada para forzar actualización
     const request = indexedDB.open("registros", 51);
 
@@ -48,35 +60,59 @@ export const dbReady = new Promise((resolve, reject) => {
             for (let session = 0; session < 3; session++) {
                 if (session == 0) {
                     if (!db.objectStoreNames.contains(categories[i])) {
-                        db.createObjectStore(categories[i], { keyPath: "id", autoIncrement: true });
-                    }  
-                }
-                else if (session == 1) {
-                    if (!db.objectStoreNames.contains(`${categories[i]}_session2`)) {
-                        db.createObjectStore(`${categories[i]}_session2`, { keyPath: "id", autoIncrement: true });
+                        db.createObjectStore(categories[i], {
+                            keyPath: "id",
+                            autoIncrement: true,
+                        });
                     }
-                }
-                else if (session == 2) {
-                    if (!db.objectStoreNames.contains(`${categories[i]}_session3`)) {
-                        db.createObjectStore(`${categories[i]}_session3`, { keyPath: "id", autoIncrement: true });
-                    } 
+                } else if (session == 1) {
+                    if (
+                        !db.objectStoreNames.contains(
+                            `${categories[i]}_session2`,
+                        )
+                    ) {
+                        db.createObjectStore(`${categories[i]}_session2`, {
+                            keyPath: "id",
+                            autoIncrement: true,
+                        });
+                    }
+                } else if (session == 2) {
+                    if (
+                        !db.objectStoreNames.contains(
+                            `${categories[i]}_session3`,
+                        )
+                    ) {
+                        db.createObjectStore(`${categories[i]}_session3`, {
+                            keyPath: "id",
+                            autoIncrement: true,
+                        });
+                    }
                 }
             }
         }
 
         // --- Almacén para Historial de Promedios y Estadísticas (Mo3, Ao5, Ao12...) ---
         if (!db.objectStoreNames.contains("promDB")) {
-            db.createObjectStore("promDB", { keyPath: "id", autoIncrement: true });
+            db.createObjectStore("promDB", {
+                keyPath: "id",
+                autoIncrement: true,
+            });
         }
 
         // --- Almacén para Configuraciones de la App (Inspección, Ocultar Tiempos...) ---
         if (!db.objectStoreNames.contains("configDB")) {
-            db.createObjectStore("configDB", { keyPath: "id", autoIncrement: true });
+            db.createObjectStore("configDB", {
+                keyPath: "id",
+                autoIncrement: true,
+            });
         }
 
         // --- Almacén para el Estado Activo de las Categorías/Sesiones en los selectores ---
         if (!db.objectStoreNames.contains("selects_db")) {
-            db.createObjectStore("selects_db", { keyPath: "id", autoIncrement: true });
+            db.createObjectStore("selects_db", {
+                keyPath: "id",
+                autoIncrement: true,
+            });
         }
     };
 
@@ -85,7 +121,7 @@ export const dbReady = new Promise((resolve, reject) => {
         db = e.target.result;
 
         // ===== CARGA INICIAL Y POBLADO POR DEFECTO =====
-        
+
         // Verifica si la propiedad de ingreso manual de tiempos está activa en los ajustes
         checkManualInput();
 
@@ -112,10 +148,7 @@ export const dbReady = new Promise((resolve, reject) => {
 
             if (datos.length === 0) {
                 for (let i = 0; i < medias.length; i++) {
-                    añadir_JSON(
-                        { actual: true, stats: medias[i] },
-                        "promDB"
-                    );
+                    añadir_JSON({ actual: true, stats: medias[i] }, "promDB");
                 }
             }
 
@@ -131,7 +164,12 @@ export const dbReady = new Promise((resolve, reject) => {
 
         req_config.onsuccess = () => {
             let datos = req_config.result;
-            let configurations = ["inspeccion", "ocultarTiempo", "ingresoManual", "visualizacion"];
+            let configurations = [
+                "inspeccion",
+                "ocultarTiempo",
+                "ingresoManual",
+                "visualizacion",
+            ];
 
             if (datos.length > 0 && datos.length < configurations.length) {
                 store_config.clear();
@@ -143,9 +181,9 @@ export const dbReady = new Promise((resolve, reject) => {
                     añadir_JSON(
                         {
                             configuration: configurations[i],
-                            state: false
+                            state: false,
                         },
-                        "configDB"
+                        "configDB",
                     );
                 }
             }
@@ -171,9 +209,9 @@ export const dbReady = new Promise((resolve, reject) => {
                         {
                             categoria: categories_sessions[i],
                             state: i === 0,
-                            visualization: true // true para 3D, false para 2D
+                            visualization: true, // true para 3D, false para 2D
                         },
-                        "selects_db"
+                        "selects_db",
                     );
                 }
             }
