@@ -1,5 +1,30 @@
 import { arrayDB } from "../database/average_DB.js"
 
+// Función auxiliar interna para convertir formato m:ss.ss o mm:ss.ss a segundos totales
+function parseTimeToSeconds(timeStr) {
+    if (typeof timeStr !== "string") return Number(timeStr);
+    if (timeStr.includes(":")) {
+        const partes = timeStr.split(":");
+        const minutos = Number(partes[0]);
+        const segundos = Number(partes[1]);
+        return (minutos * 60) + segundos;
+    }
+    return Number(timeStr);
+}
+
+// Función auxiliar interna para volver a formatear segundos a formato minutos si supera o es igual a 60 segundos
+function formatSecondsToTime(seconds) {
+    const numSec = Number(seconds);
+    if (isNaN(numSec)) return seconds;
+    if (numSec >= 60) {
+        const minutos = Math.floor(numSec / 60);
+        const segundosRestantes = numSec % 60;
+        const segundosStr = segundosRestantes < 10 ? "0" + segundosRestantes.toFixed(2) : segundosRestantes.toFixed(2);
+        return `${minutos}:${segundosStr}`;
+    }
+    return numSec.toFixed(2);
+}
+
 /*
  Mo3 (Mean of 3)
  Calcula la media de los primeros 3 tiempos.
@@ -34,8 +59,13 @@ export async function Mo3(arr){
     }
     // Si la ventana tiene datos suficientes y está limpia de DNFs, calcula la media aritmética
     else if(db.length>=3){
-        operacion= (Number(promedio[0])+Number(promedio[1])+Number(promedio[2]))/3;
-        resultado= operacion.toFixed(2)
+        // Convertimos a segundos antes de operar
+        const s0 = parseTimeToSeconds(promedio[0]);
+        const s1 = parseTimeToSeconds(promedio[1]);
+        const s2 = parseTimeToSeconds(promedio[2]);
+
+        operacion= (s0 + s1 + s2)/3;
+        resultado= formatSecondsToTime(operacion);
     }
 
     return resultado
@@ -72,9 +102,14 @@ export async function funcGeneral(num,arr){
         }
 
         else{
-            // Segmentación: Se extraen los primeros N elementos requeridos por la firma del promedio
+            // Segmentación y conversión previa a segundos para todas las operaciones aritméticas
             for(let i=0;i<num;i++){
-                promedio.push(db[i])
+                const val = db[i];
+                if (val === "DNF") {
+                    promedio.push("DNF");
+                } else {
+                    promedio.push(parseTimeToSeconds(val));
+                }
             }
 
             // Mapeo de penalizaciones: Cuenta cuántas resoluciones fallidas (DNF) existen en la ventana actual
@@ -261,7 +296,7 @@ export async function funcGeneral(num,arr){
                     media= operacion/90 // 100 - 10 extremos = 90
                 }
 
-                resultado= media.toFixed(2)
+                resultado= formatSecondsToTime(media);
             }
         }
 
@@ -308,11 +343,11 @@ export async function singleAndMedia(dato,obj){
         // Reconstrucción y normalización del array: Aplica penalizaciones guardadas (+2 segundos o DNF)
         for(let i=0;i<db.length;i++){
             if(db[i].masDos==true){
-                promedio.push(db[i].timeMasDos) // Inserta tiempo con la penalización de +2s ya sumada
+                promedio.push(parseTimeToSeconds(db[i].timeMasDos)) // Inserta tiempo con la penalización de +2s ya sumada convertida a segundos
             }else if(db[i].dnf==true){
                 promedio.push("DNF")
             }else{
-                promedio.push(db[i].time) // Inserta tiempo limpio
+                promedio.push(parseTimeToSeconds(db[i].time)) // Inserta tiempo limpio convertido a segundos
             }
         }
 
@@ -320,12 +355,14 @@ export async function singleAndMedia(dato,obj){
         if(dato=="single"){
             promedio = promedio.filter(x => x !== "DNF") // Se ignoran los DNFs para buscar récords de velocidad
             promedio.sort((a, b) => a - b)  
-            let time= promedio[0] // El índice 0 representa el menor tiempo conseguido
+            let timeSec= promedio[0] // El índice 0 representa el menor tiempo conseguido en segundos
             let objeto
 
             // Escaneo de vinculación: Busca en la base de datos el objeto original que coincide con ese tiempo
             for (let item of db) {
-                if (Number(item.time) === Number(time) || Number(item.timeMasDos) === Number(time)) {
+                const itemTimeSec = parseTimeToSeconds(item.time);
+                const itemTimeMasDosSec = parseTimeToSeconds(item.timeMasDos);
+                if (Math.abs(itemTimeSec - timeSec) < 0.001 || Math.abs(itemTimeMasDosSec - timeSec) < 0.001) {
                     objeto = item
                     break
                 }
@@ -333,7 +370,7 @@ export async function singleAndMedia(dato,obj){
             
             // Retorna estructura combinada (el valor numérico y toda su metadata asociada)
             resultado= {
-                time: time,
+                time: formatSecondsToTime(timeSec),
                 object: objeto
             } 
 
@@ -426,7 +463,7 @@ export async function singleAndMedia(dato,obj){
                 }
 
                 // Promedio directo sobre los elementos procesados en la cola
-                resultado= (operacion/promedio.length).toFixed(2);
+                resultado= formatSecondsToTime(operacion/promedio.length);
             }
         }
     }
@@ -440,9 +477,9 @@ export async function singleAndMedia(dato,obj){
 
         // Retorna solo el string del tiempo numérico del single, validando si lleva incremento de +2
         if (resultado.object.masDos) {
-            return Number(resultado.object.timeMasDos).toFixed(2)
+            return formatSecondsToTime(parseTimeToSeconds(resultado.object.timeMasDos))
         } else {
-            return Number(resultado.object.time).toFixed(2)
+            return formatSecondsToTime(parseTimeToSeconds(resultado.object.time))
         }
     }else{
         return resultado // Retorna el valor string directo ("DNF", "--" o el promedio calculado)

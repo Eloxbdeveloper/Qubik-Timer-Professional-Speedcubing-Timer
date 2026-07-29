@@ -2,6 +2,31 @@ import { db } from "../database/init_DB.js";
 import { promedios_front } from "../averages/average_render.js";
 import { obtenerStoreActivo } from "../sessions/sessions.js";
 
+// Función auxiliar interna para convertir formato m:ss.ss o mm:ss.ss a segundos totales
+function parseTimeToSeconds(timeStr) {
+    if (typeof timeStr !== "string") return Number(timeStr);
+    if (timeStr.includes(":")) {
+        const partes = timeStr.split(":");
+        const minutos = Number(partes[0]);
+        const segundos = Number(partes[1]);
+        return (minutos * 60) + segundos;
+    }
+    return Number(timeStr);
+}
+
+// Función auxiliar interna para volver a formatear segundos a formato minutos si supera o es igual a 60 segundos
+function formatSecondsToTime(seconds) {
+    const numSec = Number(seconds);
+    if (isNaN(numSec)) return seconds;
+    if (numSec >= 60) {
+        const minutos = Math.floor(numSec / 60);
+        const segundosRestantes = numSec % 60;
+        const segundosStr = segundosRestantes < 10 ? "0" + segundosRestantes.toFixed(2) : segundosRestantes.toFixed(2);
+        return `${minutos}:${segundosStr}`;
+    }
+    return numSec.toFixed(2);
+}
+
 /*
  * marcarDNF(index, elementoTime)
  * Alterna el estado de la penalización DNF (Did Not Finish) para un solve específico.
@@ -40,10 +65,10 @@ export async function marcarDNF (index, elementoTime){
                     registro.dnf = false
 
                     if (registro.masDos === false) {
-                        elementoTime.textContent = Number(registro.time).toFixed(2)
+                        elementoTime.textContent = formatSecondsToTime(parseTimeToSeconds(registro.time))
                         elementoTime.style.color = "#00b85c"
                     } else {
-                        elementoTime.textContent = Number(registro.timeMasDos).toFixed(2)
+                        elementoTime.textContent = formatSecondsToTime(parseTimeToSeconds(registro.timeMasDos))
                         elementoTime.style.color = "orange"
                     }
 
@@ -92,7 +117,7 @@ export async function marcarDos (index, elementoTime){
                     registro.masDos = true
                     registro.dnf = false
 
-                    elementoTime.textContent = Number(registro.timeMasDos).toFixed(2)
+                    elementoTime.textContent = formatSecondsToTime(parseTimeToSeconds(registro.timeMasDos))
                     elementoTime.style.color = "orange"
 
                     const dataDiv = elementoTime.closest(".data")
@@ -106,7 +131,7 @@ export async function marcarDos (index, elementoTime){
                         elementoTime.textContent = registro.timeDNF
                         elementoTime.style.color = "red"
                     } else {
-                        elementoTime.textContent = Number(registro.time).toFixed(2)
+                        elementoTime.textContent = formatSecondsToTime(parseTimeToSeconds(registro.time))
                         elementoTime.style.color = "#00b85c"
                     }
 

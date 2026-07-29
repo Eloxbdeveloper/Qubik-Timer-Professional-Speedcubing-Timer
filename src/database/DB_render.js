@@ -2,6 +2,31 @@ import { eliminar, leer } from "./crud.js";
 import { marcarDNF, marcarDos } from "../solves/solve_state.js"; 
 import { datoCard } from "./cards_render.js"; // Nueva dependencia interna
 
+// Función auxiliar interna para convertir formato m:ss.ss o mm:ss.ss a segundos totales
+function parseTimeToSeconds(timeStr) {
+    if (typeof timeStr !== "string") return Number(timeStr);
+    if (timeStr.includes(":")) {
+        const partes = timeStr.split(":");
+        const minutos = Number(partes[0]);
+        const segundos = Number(partes[1]);
+        return (minutos * 60) + segundos;
+    }
+    return Number(timeStr);
+}
+
+// Función auxiliar interna para volver a formatear segundos a formato minutos si supera o es igual a 60 segundos
+function formatSecondsToTime(seconds) {
+    const numSec = Number(seconds);
+    if (isNaN(numSec)) return seconds;
+    if (numSec >= 60) {
+        const minutos = Math.floor(numSec / 60);
+        const segundosRestantes = numSec % 60;
+        const segundosStr = segundosRestantes < 10 ? "0" + segundosRestantes.toFixed(2) : segundosRestantes.toFixed(2);
+        return `${minutos}:${segundosStr}`;
+    }
+    return numSec.toFixed(2);
+}
+
 /*
   Referencias principales del DOM:
   - archivador: contenedor lateral o sección donde se listan de forma secuencial los solves.
@@ -71,13 +96,14 @@ export const dataDiv = (idx, t, dnf, masDos, timeMasDos, timeDNF) => {
         time.style.color = "red"
         btn2.style.color = "red"
     } else if (masDos === true) {
-        // Estado +2: Evalúa si existe el cálculo almacenado, si no, le suma matemáticamente 2 segundos al valor original
-        time.textContent = timeMasDos ? Number(timeMasDos).toFixed(2) : (Number(t) + 2).toFixed(2)
+        // Estado +2: Muestra el tiempo penalizado formateado correctamente con soporte para minutos
+        let baseTiempo = timeMasDos ? timeMasDos : (parseTimeToSeconds(t) + 2);
+        time.textContent = formatSecondsToTime(parseTimeToSeconds(baseTiempo));
         time.style.color = "orange"
         btn1.style.color = "orange"
     } else {
-        // Estado Normal: Formatea el tiempo flotante del cronómetro a dos posiciones decimales estrictas
-        time.textContent = Number(t).toFixed(2)
+        // Estado Normal: Muestra el tiempo tal cual viene guardado (compatible tanto con segundos como con formato de minutos m:ss.ss)
+        time.textContent = formatSecondsToTime(parseTimeToSeconds(t));
     }
 
     // Evento de eliminación directa desde la lista (resta 1 al índice visual para calzar con la base 0 del cursor)
