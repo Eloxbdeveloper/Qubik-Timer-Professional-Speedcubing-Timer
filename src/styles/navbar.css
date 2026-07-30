@@ -234,7 +234,7 @@
 .selects_category {
     position: absolute;
     left: 8%;
-    top: 5%;
+    top: 3%;
 
     display: flex;
     gap: 12px;

@@ -14,15 +14,17 @@
     display: contents;
 }
 
-.scramble-header {
-    display: contents;
+@media screen and (max-width: 1024px) {
+    .scramble-header {
+        display: contents;
+    }
 }
 
 /* ==========================================================================
    SECCION: ADAPTACION RESPONSIVE — TABLETS (1024px)
    Compacta el layout desktop sin reestructurar. Mantiene sidebar visible.
    ========================================================================== */
-@media screen and (max-width: 1024px) {
+@media screen and (max-width: 1000px) {
     /* ----------------------------------------------------------------------
        0. DESBLOQUEO DE LA INTERFAZ (anula el bloqueo mobile de 1000px)
        ---------------------------------------------------------------------- */
@@ -185,8 +187,8 @@
        ---------------------------------------------------------------------- */
 
     .scramble-menu {
-        right: 35px !important;
-        bottom: 55px !important;
+        right: 150px !important;
+        bottom: 120px !important;
         width: 42% !important;
         padding-right: 6em;
     }
@@ -206,6 +208,8 @@
     }
 
     .manually_times {
+        top:0;
+        width: 80%;
         font-size: 48px;
     }
 
@@ -214,9 +218,9 @@
        ---------------------------------------------------------------------- */
 
     .cubo {
-        transform: scale(0.65);
+        transform: scale(0.85);
         transform-origin: bottom left;
-        left: 5%;
+        left: 1%;
     }
 
     /* ----------------------------------------------------------------------
@@ -224,7 +228,7 @@
        ---------------------------------------------------------------------- */
 
     .fila_front {
-        width: 34% !important;
+        width: 45% !important;
         right: 2px;
         height: 96vh;
         gap: 6px;
@@ -457,7 +461,7 @@
    SECCION: ADAPTACION RESPONSIVE — MOVILES (520px)
    Reestructuracion completa: flex column, off-canvas sidebar, bottom sheets.
    ========================================================================== */
-@media screen and (max-width: 520px) {
+@media screen and (max-width: 950px) {
     /* ----------------------------------------------------------------------
        0. ROOT — FLEX COLUMN, SCROLL HABILITADO
        ---------------------------------------------------------------------- */

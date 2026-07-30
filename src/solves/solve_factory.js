@@ -11,22 +11,24 @@ const manually_times = document.querySelector(".manually_times");
  * arrayInfo()
  * Factoría encargada de construir, formatear y tipar el objeto de la resolución actual.
  * Procesa tanto el flujo del cronómetro en tiempo real como la entrada manual por teclado,
- * incluyendo el parseo inteligente de enteros para simular temporizadores físicos (Stackmat).
+ * incluyendo formatos de minutos/horas con dos puntos (:), DNF, +2 y Stackmat.
  */
 export const arrayInfo = () => {
 
     let currentTime = "";
+    let manualDnf = false;
+    let manualMasDos = false;
 
     // --- SECCIÓN 1: CAPTURA Y EXTRACCIÓN DEL TIEMPO RAW ---
     if (manually_times.style.display === "flex") {
-        currentTime = manually_times.value.trim();
+        currentTime = manually_times.value.trim().toUpperCase();
     } else {
         // Si el string incluye (+2) o es DNF lo limpiamos para extraer solo la base numérica del tiempo
         let rawText = cronometro.textContent.trim();
         if (rawText.includes("(+2)")) {
             currentTime = rawText.replace("(+2)", "").trim();
         } else if (rawText === "DNF") {
-            currentTime = "0.00"; // Tiempo base de fallback si es DNF directo de inspección
+            currentTime = "0.00"; 
         } else {
             currentTime = rawText;
         }
@@ -35,6 +37,37 @@ export const arrayInfo = () => {
     // Limpieza reactiva del input manual una vez extraído su valor en memoria
     if (manually_times.style.display === "flex") {
         manually_times.value = "";
+    }
+
+    // --- SECCIÓN 1.1: DETECCIÓN DE LETRAS ESPECIALES (DNF o +2 manual) ---
+    if (currentTime === "DNF") {
+        manualDnf = true;
+        currentTime = "0.00";
+    } else if (currentTime === "+2" || currentTime.endsWith("+2")) {
+        manualMasDos = true;
+        currentTime = currentTime.replace("+2", "").trim();
+        if (currentTime === "") currentTime = "0.00";
+    }
+
+    // --- SECCIÓN 1.2: CONVERSIÓN DE FORMATO MM:SS.SS o HH:MM:SS.SS ---
+    if (currentTime.includes(":")) {
+        const partes = currentTime.split(":");
+        let totalSegundosCalculados = 0;
+
+        if (partes.length === 2) {
+            // Formato MM:SS.SS (ej: 1:32.69 -> 1 minuto, 32.69 segundos)
+            const minutos = Number(partes[0]) || 0;
+            const segundos = Number(partes[1]) || 0;
+            totalSegundosCalculados = (minutos * 60) + segundos;
+            currentTime = totalSegundosCalculados.toString();
+        } else if (partes.length === 3) {
+            // Formato HH:MM:SS.SS (ej: 1:05:32.10 -> 1 hora, 5 minutos, 32.10 segundos)
+            const horas = Number(partes[0]) || 0;
+            const minutos = Number(partes[1]) || 0;
+            const segundos = Number(partes[2]) || 0;
+            totalSegundosCalculados = (horas * 3600) + (minutos * 60) + segundos;
+            currentTime = totalSegundosCalculados.toString();
+        }
     }
 
     // --- SECCIÓN 2: PARSEO INTELIGENTE DE ENTEROS PUROS (ESTILO STACKMAT) ---
@@ -53,11 +86,9 @@ export const arrayInfo = () => {
             // Caso 3 o 4 dígitos: centisegundos sin punto (ej: 178 -> 1.78, 2666 -> 26.66)
             currentTime = (Number(currentTime) / 100).toString();
         } 
-        // Caso 1 o 2 dígitos (ej: 9 o 25): Se quedan igual, abajo se convertirán en 9.00 o 25.00
     }
 
     // --- SECCIÓN 3: VALIDACIÓN SINTÁCTICA NUMÉRICA Y NORMALIZACIÓN ---
-    // Expresión regular para validar formatos aceptados: enteros, decimales y punto inicial (ej: 12, 12.3, .58)
     const validNumber = /^(\d+(\.\d+)?|\.\d+)$/;
 
     if (!validNumber.test(currentTime)) {
@@ -77,7 +108,7 @@ export const arrayInfo = () => {
     // --- SECCIÓN 4: CONSTRUCCIÓN DEL OBJETO DE PERSISTENCIA ---
     let solve = {
 
-        // Guardamos como string formateado a 2 decimales para conservar los ceros a la derecha (ej: "2.30", "25.00")
+        // Guardamos como string formateado a 2 decimales para conservar los ceros a la derecha
         time: formattedTime,
 
         scramble: notacion.value,
@@ -92,9 +123,9 @@ export const arrayInfo = () => {
             hour12: true 
         }),
 
-        // Sincronización automática con los estados generados en la inspección de la WCA
-        dnf: penalizacionDNF,
-        masDos: penalizacionMasDos,
+        // Sincronización automática con los estados generados en la inspección o input manual
+        dnf: manualDnf || penalizacionDNF,
+        masDos: manualMasDos || penalizacionMasDos,
 
         // Pre-cálculo alternativo de marcas de tiempo penalizadas para lectura rápida en la UI
         timeMasDos: (timeNumber + 2).toFixed(2),

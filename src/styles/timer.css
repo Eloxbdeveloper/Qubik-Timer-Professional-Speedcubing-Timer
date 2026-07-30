@@ -41,6 +41,8 @@
 .manually_times {
     display: none;
     width: 50%;
+    position: relative;
+    top: 80%;
 
     margin: 20px auto;
     padding: 0 10px;

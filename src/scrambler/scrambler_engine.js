@@ -10,6 +10,15 @@ export const notacion = document.querySelector(".notacion");
 // Mantenemos el readOnly en true por defecto para que respete tu lógica de edición
 notacion.readOnly = true;
 
+/** Ajusta el alto del textarea al número de líneas visibles de la notación. */
+function ajustarAlturaNotacion() {
+    notacion.style.height = "auto";
+    notacion.style.height = `${notacion.scrollHeight}px`;
+}
+
+ajustarAlturaNotacion();
+window.addEventListener("resize", ajustarAlturaNotacion);
+
 export const moves = [
     "R",
     "R'",
@@ -79,6 +88,16 @@ export async function generador() {
         puzzleId = "fto";
     }
 
+    if(event == "7x7"){
+        notacion.style.fontSize = "16px";
+    }
+    else if(event == "6x6" || event == "Megaminx"){
+        notacion.style.fontSize = "17px";
+    }
+    else{
+        notacion.style.fontSize = "20px";
+    }
+
     if (twistyPlayer) {
         twistyPlayer.puzzle = puzzleId;
     }
@@ -94,30 +113,29 @@ export async function scrambler() {
         .replace(/\s+/g, " ")
         .trim();
 
-    const len = notacion.value.length;
-    let fontSize;
-    if (len < 25) fontSize = 22;
-    else if (len < 55) fontSize = 18;
-    else if (len < 100) fontSize = 15;
-    else if (len < 160) fontSize = 13;
-    else fontSize = 11;
-    notacion.style.fontSize = `${fontSize}px`;
-
-    notacion.style.height = 'auto';
-    notacion.style.height = `${Math.max(notacion.scrollHeight, 40)}px`;
+    ajustarAlturaNotacion();
 
     if (twistyPlayer) {
         twistyPlayer.alg = notacion.value;
     }
 }
 
-// ESCUCHADOR EN TIEMPO REAL + AUTO-RESIZE: Solo actúa si el input NO está en readonly
+// ESCUCHADOR EN TIEMPO REAL: Solo actúa si el input NO está en readonly (es decir, cuando le diste a editar)
+if (notacion && twistyPlayer) {
+    notacion.addEventListener("input", () => {
+        ajustarAlturaNotacion();
+
+        if (!notacion.readOnly) {
+            twistyPlayer.alg = notacion.value;
+        }
+    });
+}
+
+// ESCUCHADOR EN TIEMPO REAL: Solo actúa si el input NO está en readonly (es decir, cuando le diste a editar)
 if (notacion && twistyPlayer) {
     notacion.addEventListener("input", () => {
         if (!notacion.readOnly) {
             twistyPlayer.alg = notacion.value;
-            notacion.style.height = 'auto';
-            notacion.style.height = `${Math.max(notacion.scrollHeight, 40)}px`;
         }
     });
 
