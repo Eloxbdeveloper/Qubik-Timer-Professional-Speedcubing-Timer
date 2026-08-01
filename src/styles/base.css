@@ -3,6 +3,61 @@
    ========================================================================== */
 
 /**
+ * Fuentes autohospedadas (self-hosted).
+ * - "Oxanium": tipografía temática de velocidad/gaming (pesos 200-700).
+ * - "Inter": tipografía general de la interfaz (peso 400).
+ * - font-display: swap replica el comportamiento de `display=swap` de Google Fonts.
+ */
+@font-face {
+    font-family: "Oxanium";
+    font-style: normal;
+    font-weight: 200;
+    src: url("../fonts/Oxanium-200.woff2") format("woff2");
+}
+
+@font-face {
+    font-family: "Oxanium";
+    font-style: normal;
+    font-weight: 300;
+    src: url("../fonts/Oxanium-300.woff2") format("woff2");
+}
+
+@font-face {
+    font-family: "Oxanium";
+    font-style: normal;
+    font-weight: 400;
+    src: url("../fonts/Oxanium-400.woff2") format("woff2");
+}
+
+@font-face {
+    font-family: "Oxanium";
+    font-style: normal;
+    font-weight: 500;
+    src: url("../fonts/Oxanium-500.woff2") format("woff2");
+}
+
+@font-face {
+    font-family: "Oxanium";
+    font-style: normal;
+    font-weight: 600;
+    src: url("../fonts/Oxanium-600.woff2") format("woff2");
+}
+
+@font-face {
+    font-family: "Oxanium";
+    font-style: normal;
+    font-weight: 700;
+    src: url("../fonts/Oxanium-700.woff2") format("woff2");
+}
+
+@font-face {
+    font-family: "Inter";
+    font-style: normal;
+    font-weight: 400;
+    src: url("../fonts/Inter-400.woff2") format("woff2");
+}
+
+/**
  * Limitación del entorno de la aplicación a la altura total de la ventana gráfica (Viewport).
  */
 html {
