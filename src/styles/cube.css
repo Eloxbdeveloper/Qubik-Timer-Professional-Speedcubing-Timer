@@ -75,6 +75,27 @@
     border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
+.aviso-local {
+    max-width: 100%;
+    padding: 8px;
+    border-radius: 8px;
+    text-align: center;
+    font-size: 12px;
+    color: rgba(255, 183, 77, 0.95);
+    background: rgba(255, 152, 0, 0.08);
+    border: 1px solid rgba(255, 183, 77, 0.35);
+}
+
+.aviso-local-link {
+    color: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+}
+
+.aviso-local-link:hover {
+    color: #ffb74d;
+}
+
 
 /*
  * `twisty-player` renderiza su SVG dentro de su Shadow DOM, por lo que el

@@ -109,6 +109,36 @@ function ocultarAvisoVisor() {
     twistyPlayer?.parentElement?.querySelector(".aviso-visor")?.remove();
 }
 
+/** Canal de soporte oficial al que se reportan los errores (igual que el botón REPORT). */
+const URL_REPORTE = "https://www.instagram.com/direct/t/17845540569665882/";
+
+/** Muestra un aviso junto al scramble cuando el generador del vendor falla. */
+function mostrarAvisoLocal() {
+    if (!notacion) return;
+    let aviso = notacion.parentElement?.querySelector(".aviso-local");
+    if (!aviso) {
+        aviso = document.createElement("div");
+        aviso.className = "aviso-local";
+        const texto = document.createElement("span");
+        texto.textContent =
+            "El generador oficial no está disponible y se usó un scramble de respaldo local. ";
+        const enlace = document.createElement("a");
+        enlace.className = "aviso-local-link";
+        enlace.href = URL_REPORTE;
+        enlace.target = "_blank";
+        enlace.rel = "noopener";
+        enlace.textContent = "Reportar error";
+        aviso.appendChild(texto);
+        aviso.appendChild(enlace);
+        notacion.insertAdjacentElement("afterend", aviso);
+    }
+}
+
+/** Elimina el aviso del scramble cuando el vendor vuelve a generar correctamente. */
+function ocultarAvisoLocal() {
+    notacion?.parentElement?.querySelector(".aviso-local")?.remove();
+}
+
 /**
  * Intenta generar el scramble con el módulo bundleado y, si falla la descarga
  * del módulo o de los chunks dinámicos, reintenta y acaba devolviendo ""
@@ -156,6 +186,9 @@ export async function generador() {
                 `[scramble] Módulo cubing no disponible, usando scramble local para "${event}".`,
             );
             algoritmo = scrambleLocal(event);
+            mostrarAvisoLocal();
+        } else {
+            ocultarAvisoLocal();
         }
     }
 
@@ -177,6 +210,7 @@ export async function scrambler() {
     } catch (err) {
         console.error("[scramble] Error inesperado generando scramble:", err);
         algoritmo = scrambleLocal(select_categoria.value);
+        mostrarAvisoLocal();
     }
 
     if (!algoritmo) {
