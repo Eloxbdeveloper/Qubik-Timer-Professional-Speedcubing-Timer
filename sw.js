@@ -33,6 +33,7 @@ const ASSETS = [
     "/src/scrambler/rotations.js",
     "/src/scrambler/scrambler_engine.js",
     "/src/scrambler/scrambler_main.js",
+    "/src/scrambler/scramble_local.js",
     "/src/scrambler/timer.js",
     "/src/sessions/sessions.js",
     "/src/solves/solve_factory.js",
