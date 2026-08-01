@@ -366,13 +366,13 @@ export const crearCard = (dato, index, modificable) => {
         puzzleId = "fto";
     }
 
-    twistyplayer.puzzle = puzzleId
+    twistyplayer.setAttribute("puzzle", puzzleId)
     // Aplica la preferencia global recuperada directamente al reproductor de esta carta
-    twistyplayer.visualization = preferenciaGlobal;
-    twistyplayer.alg = dato.scramble
-    twistyplayer.background = "none"
-    twistyplayer.controlPanel = "none"
-    twistyplayer.hintFacelets = "none"
+    twistyplayer.setAttribute("visualization", preferenciaGlobal);
+    twistyplayer.setAttribute("alg", dato.scramble)
+    twistyplayer.setAttribute("background", "none")
+    twistyplayer.setAttribute("control-panel", "none")
+    twistyplayer.setAttribute("hint-facelets", "none")
 
     // Evento para actualizar y guardar la preferencia global en localStorage y sincronizar las cartas abiertas
     select_visualitation_card.addEventListener("change", (e) => {

@@ -1,6 +1,13 @@
 {
   "private": true,
   "scripts": {
-    "generate-assets": "node scripts/generate-assets.js"
+    "generate-assets": "node scripts/generate-assets.js",
+    "build:vendor": "node scripts/build-vendor.mjs"
+  },
+  "dependencies": {
+    "cubing": "^0.63.3"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.1"
   }
 }

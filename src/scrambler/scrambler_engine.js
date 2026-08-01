@@ -60,14 +60,58 @@ const EVENTOS_CUBING = {
     "FTO": { id: "fto", puzzleId: "fto" },
 };
 
-const URL_MODULO_CUBING = "https://cdn.cubing.net/v0/js/cubing/scramble";
+// Módulo bundleado localmente (scripts/build-vendor.mjs) para no depender de cdn.cubing.net.
+const URL_MODULO_CUBING = new URL(
+    "../vendor/scramble.js",
+    import.meta.url,
+).href;
 
 // Promesa cacheada del import dinámico: si falla se reinicia a null para reintentar de verdad.
 let modCubingPromise = null;
 
+/** Tiempo máximo de espera a que el visor (twisty-player) esté definido. */
+const TIMEOUT_VISOR_MS = 5000;
+
 /**
- * Intenta generar el scramble con cdn.cubing.net y, si falla la descarga del
- * módulo o de los chunks dinámicos, reintenta y acaba devolviendo ""
+ * Espera a que el custom element <twisty-player> esté registrado, con timeout,
+ * para no bloquear el scramble si el módulo del visor no cargó.
+ */
+async function esperarTwistyDefinido() {
+    if (customElements.get("twisty-player")) return true;
+    try {
+        await Promise.race([
+            customElements.whenDefined("twisty-player"),
+            new Promise((_, reject) =>
+                setTimeout(() => reject(new Error("timeout")), TIMEOUT_VISOR_MS),
+            ),
+        ]);
+        return true;
+    } catch {
+        return false;
+    }
+}
+
+/** Muestra un aviso en el área del cubo si el visor no está disponible. */
+function mostrarAvisoVisor() {
+    if (!twistyPlayer) return;
+    let aviso = twistyPlayer.parentElement?.querySelector(".aviso-visor");
+    if (!aviso) {
+        aviso = document.createElement("div");
+        aviso.className = "aviso-visor";
+        aviso.textContent =
+            "El visor no está disponible. Consulta el scramble en texto.";
+        twistyPlayer.insertAdjacentElement("beforebegin", aviso);
+    }
+}
+
+/** Elimina el aviso del área del cubo cuando el visor vuelve a estar operativo. */
+function ocultarAvisoVisor() {
+    twistyPlayer?.parentElement?.querySelector(".aviso-visor")?.remove();
+}
+
+/**
+ * Intenta generar el scramble con el módulo bundleado y, si falla la descarga
+ * del módulo o de los chunks dinámicos, reintenta y acaba devolviendo ""
  * para usar el respaldo local.
  */
 async function randomScrambleConRespaldo(idEvento) {
@@ -100,14 +144,16 @@ export async function generador() {
 
     if (config) {
         if (twistyPlayer) {
-            twistyPlayer.puzzle = config.puzzleId;
+            // Atributo: sobrevive a la actualización del custom element y se
+            // aplica aunque el módulo del visor aún no haya terminado de cargar.
+            twistyPlayer.setAttribute("puzzle", config.puzzleId);
         }
 
         algoritmo = await randomScrambleConRespaldo(config.id);
 
         if (!algoritmo) {
             console.warn(
-                `[scramble] cdn.cubing.net no disponible, usando scramble local para "${event}".`,
+                `[scramble] Módulo cubing no disponible, usando scramble local para "${event}".`,
             );
             algoritmo = scrambleLocal(event);
         }
@@ -145,7 +191,14 @@ export async function scrambler() {
     ajustarAlturaNotacion();
 
     if (twistyPlayer) {
-        twistyPlayer.alg = notacion.value;
+        twistyPlayer.setAttribute("alg", notacion.value);
+        if (await esperarTwistyDefinido()) {
+            ocultarAvisoVisor();
+            twistyPlayer.puzzle = twistyPlayer.getAttribute("puzzle");
+            twistyPlayer.alg = notacion.value;
+        } else {
+            mostrarAvisoVisor();
+        }
     }
 }
 
@@ -154,15 +207,6 @@ if (notacion && twistyPlayer) {
     notacion.addEventListener("input", () => {
         ajustarAlturaNotacion();
 
-        if (!notacion.readOnly) {
-            twistyPlayer.alg = notacion.value;
-        }
-    });
-}
-
-// ESCUCHADOR EN TIEMPO REAL: Solo actúa si el input NO está en readonly (es decir, cuando le diste a editar)
-if (notacion && twistyPlayer) {
-    notacion.addEventListener("input", () => {
         if (!notacion.readOnly) {
             twistyPlayer.alg = notacion.value;
         }
