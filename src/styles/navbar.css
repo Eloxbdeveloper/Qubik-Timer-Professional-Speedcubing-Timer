@@ -122,28 +122,13 @@
 }
 
 /* --------------------------------------------------------------------------
-   LIBRERÍAS DE ÍCONOS (IONICONS & MATERIAL ICONS)
+   ÍCONOS SVG
    -------------------------------------------------------------------------- */
 
 /**
- * Estilos compartidos por los íconos de la suite Ionicons.
- * - Asegura un ancho mínimo fijo para que no se deformen ni pierdan su eje en el colapso.
- */
-.navbar__item ion-icon {
-    min-width: 24px;
-    font-size: 24px;
-    color: #a5a5a5;
-    transition: 0.18s ease;
-}
-
-.navbar__item:hover ion-icon {
-    color: #ffffff;
-}
-
-/**
- * Estilos para los iconos SVG del sprite.
+ * Estilos para los iconos SVG inline.
  * - Hereda color del padre vía currentColor.
- * - Tamaño controlado por font-size (1em = font-size del padre).
+ * - Tamaño controlado por la clase base .icon (base.css).
  */
 .navbar__item .icon {
     background: transparent;

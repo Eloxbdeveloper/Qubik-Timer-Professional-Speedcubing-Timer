@@ -139,9 +139,9 @@
         width: calc(100% - 16px);
     }
 
-    .navbar__item ion-icon,
     .navbar__item .icon {
-        font-size: 22px;
+        width: 22px;
+        height: 22px;
         min-width: 22px;
     }
 
