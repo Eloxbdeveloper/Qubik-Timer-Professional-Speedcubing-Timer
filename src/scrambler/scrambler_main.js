@@ -127,6 +127,19 @@ window.addEventListener("DOMContentLoaded", () => {
         }
     });
 
+    // --- Limpieza al salir del modo mobile (resize) ---
+    const mobileMQ = window.matchMedia("(max-width: 950px)");
+    const resetMobileSheets = (e) => {
+        if (e.matches) return;
+        if (promedios?.classList.contains("expanded")) {
+            promedios.classList.remove("expanded");
+            filaFront?.appendChild(promedios);
+        }
+    };
+    if (mobileMQ.addEventListener)
+        mobileMQ.addEventListener("change", resetMobileSheets);
+    else mobileMQ.addListener(resetMobileSheets); // fallback Safari < 14
+
     // --- Quick Stats: sincronizar stats-inline con los promedios renderizados ---
     function updateQuickStats() {
         const singleH2 = document.querySelector(".dates h2:first-child");

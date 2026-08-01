@@ -214,13 +214,91 @@
     }
 
     /* ----------------------------------------------------------------------
-       5. VISOR DEL CUBO 2D
+       5. VISOR DEL CUBO 2D + QUICK STATS — BARRA FIJA INFERIOR
+       Ancla el cubo y los promedios al área libre inferior (entre la navbar
+       colapsada y el sidebar derecho), aprovechando el espacio desaprovechado.
        ---------------------------------------------------------------------- */
 
-    .cubo {
-        transform: scale(0.85);
-        transform-origin: bottom left;
-        left: 1%;
+    .cube-stats-row {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        position: fixed;
+        left: 5%;
+        right: 47%;
+        bottom: 16px;
+        z-index: 30;
+        box-sizing: border-box;
+        padding: 12px 18px;
+    }
+
+    .cube-stats-row .cubo {
+        flex: 0 0 auto;
+        width: min(30vw, 26vh);
+        min-width: 0;
+        height: auto;
+        transform: none;
+        transform-origin: initial;
+        position: relative !important;
+        left: auto !important;
+        bottom: auto !important;
+        margin: 0;
+        background: none !important;
+        backdrop-filter: none !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0;
+    }
+
+    .select_visualization {
+        position: absolute;
+        top: 25px;
+        right: 0;
+    }
+
+    .cube-stats-row .cubo twisty-player {
+        width: 100%;
+        height: clamp(180px, 30vh, 280px);
+    }
+
+    .cube-stats-row .stats-inline {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 6px;
+        flex: 1 1 0;
+        min-width: 0;
+        box-sizing: border-box;
+        padding: 8px 10px;
+    }
+
+    .quick-stat {
+        display: flex;
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        padding: 0 4px;
+    }
+
+    .quick-stat-label {
+        font-size: clamp(10px, 1.6vw, 12px);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: #8f8f8f;
+        font-family: "Oxanium", sans-serif;
+        flex-shrink: 0;
+    }
+
+    .quick-stat-value {
+        font-family: "Oxanium", sans-serif;
+        font-size: clamp(15px, 2.6vw, 22px);
+        font-weight: 600;
+        color: #f5f5f5;
+        text-align: right;
     }
 
     /* ----------------------------------------------------------------------
@@ -529,7 +607,7 @@
         display: flex;
         flex-direction: column;
         align-items: center;
-        justify-content: center;
+        justify-content: flex-start;
         flex: 1;
         min-height: 0;
     }
@@ -540,7 +618,7 @@
         align-items: center;
         width: 90%;
         flex-shrink: 0;
-        margin-top: 6em;
+        margin-top: 2em;
     }
 
     .notacion {
@@ -553,6 +631,7 @@
 
     .time {
         font-size: clamp(56px, 14vw, 90px) !important;
+        margin: 0 auto !important;
     }
 
     .manually_times {
@@ -581,42 +660,54 @@
         flex-direction: row;
         align-items: center;
         justify-content: center;
-        width: 100%; /* antes: auto */
-        gap: 12px; /* espacio entre cubo y stats */
-        flex-shrink: 0;
+        gap: 14px;
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: calc(48px + env(safe-area-inset-bottom, 0px) + 8px);
+        z-index: 30;
         box-sizing: border-box;
-        padding: 0 16px; /* espacio lateral del contenedor */
+        padding: 0 16px;
+        pointer-events: none;
     }
 
     .cube-stats-row .cubo {
-        flex: 1 1 0; /* reparto igualitario, ignora width fijo */
+        flex: 0 0 auto;
+        width: min(46vw, 38vh);
         max-width: 50%;
-        min-width: 0; /* evita overflow por el transform:scale */
-        background-color: 0;
-        transform: scale(0.5);
-        transform-origin: center;
+        min-width: 0;
+        height: auto;
+        transform: none;
+        transform-origin: initial;
         margin: 0;
         position: relative !important;
         left: auto !important;
         bottom: auto !important;
+        pointer-events: auto;
 
         background: none !important;
         backdrop-filter: none !important;
         border: none !important;
         box-shadow: none !important;
+        padding: 0;
+    }
+
+    .cube-stats-row .cubo twisty-player {
+        width: 100%;
+        height: clamp(170px, 36vh, 300px);
     }
 
     .cube-stats-row .stats-inline {
-        flex: 1 1 0; /* mismo reparto que .cubo */
+        flex: 1 1 0;
         max-width: 50%;
         min-width: 0;
         box-sizing: border-box;
-        padding: 8px 20px; /* espacio interno de las stats */
+        padding: 8px 10px;
         display: flex;
         flex-direction: column;
         justify-content: center;
-        align-items: center;
-        gap: 6px; /* un poco más de aire entre filas de stats */
+        gap: 6px;
+        pointer-events: auto;
     }
 
     .quick-stat {
@@ -630,7 +721,7 @@
     }
 
     .quick-stat-label {
-        font-size: 9px;
+        font-size: clamp(10px, 2.5vw, 13px);
         text-transform: uppercase;
         letter-spacing: 0.5px;
         color: #8f8f8f;
@@ -640,7 +731,7 @@
 
     .quick-stat-value {
         font-family: "Oxanium", sans-serif;
-        font-size: clamp(13px, 3.8vw, 20px);
+        font-size: clamp(16px, 4.5vw, 26px);
         font-weight: 600;
         color: #f5f5f5;
         text-align: right;
@@ -747,11 +838,12 @@
     }
 
     .promedios.expanded .box_promedios {
+        box-sizing: border-box;
         display: grid;
         grid-template-columns: repeat(3, 1fr);
         grid-template-rows: auto;
         gap: 6px;
-        padding: 4px 10px;
+        padding: 4px 10px 10px;
         height: calc(100% - 32px);
         width: 100%;
     }
