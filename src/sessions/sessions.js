@@ -11,6 +11,21 @@ export const select_sessiones = document.querySelector(".select_sesiones")
 export const select_visualization = document.querySelector(".select_visualization")
 export const cube_image = document.querySelector(".cube_image")
 
+// Categorías que cubing.js fuerza a visualización 2D (el selector 3D/2D no tiene efecto)
+const CATEGORIAS_VISUALIZACION_2D = new Set(["Square-1", "Clock"])
+
+/**
+ * Muestra u oculta el selector de visualización (2D/3D) según la categoría activa.
+ * Las categorías forzadas a 2D por cubing.js no deben ofrecer un control inútil.
+ */
+function actualizarVisibilidadSelectorVisualizacion() {
+    if (!select_visualization) return;
+    const esVisualizacion2DPura = CATEGORIAS_VISUALIZACION_2D.has(
+        select_categoria?.value,
+    );
+    select_visualization.style.display = esVisualizacion2DPura ? "none" : "";
+}
+
 // Diccionario interno para mapear nombres de categoría a raíces de base de datos
 // Diccionario interno para mapear nombres de categoría del HTML a raíces de base de datos
 const categoriasDB = {
@@ -185,7 +200,9 @@ export function actualizarCategoriaActiva(categoriaSeleccionada, sesionSeleccion
 
 async function manejarCambioSesion() {
     if (!select_categoria || !select_sessiones) return;
-    
+
+    actualizarVisibilidadSelectorVisualizacion();
+
     archivador.innerHTML = "";
     
     await actualizarCategoriaActiva(select_categoria.value, select_sessiones.value);
@@ -250,6 +267,8 @@ export function sincronizarSelectConDB() {
             return;
         }
 
+        actualizarVisibilidadSelectorVisualizacion();
+
         const tx = db.transaction("selects_db", "readonly");
         const store = tx.objectStore("selects_db");
         const req = store.getAll();
@@ -307,6 +326,7 @@ export function sincronizarSelectConDB() {
                     }
                 }
             }
+            actualizarVisibilidadSelectorVisualizacion();
             scrambler(); 
             resolve();
         };
