@@ -582,3 +582,24 @@ twisty-alg-viewer {
 \u2022 ${Z} count as 1 turn per quantum (e.g. R2 counts as 2)
 \u2022 rotations (e.g. x) count as 0 turns`,ETM:`ETM ("Execution Turn Metric"):
 \u2022 all moves (including rotations) count as 1 turn`},Ui={OBTM:"OB",OBQTM:"OBQ",RBTM:"RB",RBQTM:"RBQ",ETM:"E"},qi=class extends T{constructor(e){super({mode:"open"}),this.options=e}twistyPlayer=null;a=null;#e(){if(this.contentWrapper.textContent="",this.a){let t=this.contentWrapper.appendChild(document.createElement("span"));t.textContent="\u2757\uFE0F",t.title="Could not show a player for link",this.addElement(this.a)}this.removeCSS(J);let e=this.shadow.adoptedStyleSheets.indexOf(J);typeof e<"u"&&this.shadow.adoptedStyleSheets.splice(e,e+1),this.#t?.remove()}#t;#r;#n;#s;async connectedCallback(){if(this.#n=this.addElement(document.createElement("div")),this.#n.classList.add("responsive-wrapper"),this.options?.colorScheme==="dark"&&this.contentWrapper.classList.add("dark-mode"),this.addCSS(J),this.options?.cdnForumTweaks&&this.addCSS(kt),this.a=this.querySelector("a"),!this.a)return;let e=Bi("",this.a.href),t=this.a?.href,{hostname:r,pathname:i}=new URL(t);if(r!=="alpha.twizzle.net"){this.#e();return}if(["/edit/","/explore/"].includes(i)){let n=i==="/explore/";if(e.puzzle&&!(e.puzzle in se)){let l=(await import("./puzzle-geometry-5XR5XHPQ.js")).getPuzzleDescriptionString(e.puzzle);delete e.puzzle,e.experimentalPuzzleDescription=l}if(this.twistyPlayer=this.#n.appendChild(new te({background:this.options?.cdnForumTweaks?"checkered-transparent":"checkered",colorScheme:this.options?.colorScheme==="dark"?"dark":"light",...e,viewerLink:n?"experimental-twizzle-explorer":"auto"})),this.twistyPlayer.fullscreenElement=this.contentWrapper,e.experimentalTitle&&(this.twistyPlayer.experimentalTitle=e.experimentalTitle),this.#r=this.#n.appendChild(document.createElement("div")),this.#r.classList.add("scrollable-region"),e.experimentalTitle&&this.#i(e.experimentalTitle).classList.add("title"),e.experimentalSetupAlg){this.#i("Setup",async()=>(await this.twistyPlayer?.experimentalModel.setupAlg.get())?.alg.toString()??null);let l=this.#r.appendChild(document.createElement("div"));l.classList.add("setup-alg"),l.textContent=new v(e.experimentalSetupAlg).toString()}let s=this.#i("Moves",async()=>(await this.twistyPlayer?.experimentalModel.alg.get())?.alg.toString()??null);this.#s=s.appendChild(Wi(this.twistyPlayer.experimentalModel)),this.#s.classList.add("move-count"),this.#r.appendChild(new It({twistyPlayer:this.twistyPlayer})).part.add("twisty-alg-viewer")}else this.#e()}#i(e,t){let r=this.#r.appendChild(document.createElement("div"));r.classList.add("heading");let i=r.appendChild(document.createElement("span"));if(i.textContent=e,t){i.textContent+=" ";let n=i.appendChild(document.createElement("a"));n.textContent="\u{1F4CB}",n.href="#",n.title="Copy to clipboard";async function s(a){n.textContent=a,await new Promise(l=>setTimeout(l,2e3)),n.textContent===a&&(n.textContent="\u{1F4CB}")}n.addEventListener("click",async a=>{a.preventDefault(),n.textContent="\u{1F4CB}\u2026";let l=await t();if(l)try{await navigator.clipboard.writeText(l),s("\u{1F4CB}\u2705")}catch(c){throw s("\u{1F4CB}\u274C"),c}else s("\u{1F4CB}\u274C")})}return r}};y.define("twizzle-link",qi);function Wi(e,t=document.createElement("span")){async function r(){let[i,n]=await Promise.all([e.puzzleAlg.get(),e.puzzleLoader.get()]);if(i.issues.errors.length!==0){t.textContent="";return}let s=!0;function a(l){s?s=!1:t.append(")(");let c=t.appendChild(document.createElement("span")),o=Oe(n,l,i.alg);c.append(`${Ui[l]}: `);let p=c.appendChild(document.createElement("span"));p.textContent=o.toString(),p.classList.add("move-number"),c.setAttribute("data-before",it[l]??""),c.setAttribute("title",it[l]??"")}t.textContent="(",n.id==="3x3x3"?(a("OBTM"),a("OBQTM"),a("RBTM")):n.pg&&(a("RBTM"),a("RBQTM")),a("ETM"),t.append(")")}return e.puzzleAlg.addFreshListener(r),e.puzzleID.addFreshListener(r),t}export{N as EXPERIMENTAL_PROP_NO_VALUE,qt as ExperimentalSVGAnimator,Et as SimpleAlgIndexer,je as TreeAlgIndexer,Ei as TwistyAlgEditor,It as TwistyAlgViewer,te as TwistyPlayer,qi as TwizzleLink,$i as backViewLayouts,Ct as setTwistyDebug};
+
+(() => {
+  const Cls = customElements.get("twisty-2d-scene-wrapper");
+  if (!Cls || Cls.prototype.__qubik2dPatched) return;
+  Cls.prototype.__qubik2dPatched = true;
+  Cls.prototype.setCurrentTwisty2DPuzzleWrapper = async function (wrapper) {
+    const prev = this.__qubikLatestWrapper;
+    this.__qubikLatestWrapper = wrapper;
+    prev?.disconnect?.();
+    const puzzle = await wrapper.twisty2DPuzzle();
+    if (this.__qubikLatestWrapper !== wrapper) {
+      puzzle?.disconnect?.();
+      return;
+    }
+    this.contentWrapper.textContent = "";
+    this.addElement(puzzle);
+  };
+  Cls.prototype.currentTwisty2DPuzzleWrapper = function () {
+    return this.__qubikLatestWrapper;
+  };
+})();
