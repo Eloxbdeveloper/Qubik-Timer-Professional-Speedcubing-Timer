@@ -8,6 +8,9 @@ import { contenedor } from "../database/DB_render.js";
 export const cronometro = document.querySelector(".time");
 const notacion = document.querySelector(".notacion");
 const manually_times = document.querySelector(".manually_times");
+const manually_quick = document.querySelector(".manually-quick");
+const manually_hint = document.querySelector(".manually_hint");
+const toast = document.querySelector(".toast");
 const ocultar_elementos = document.querySelector(".ocultar");
 
 // Estados de temporización globales
@@ -128,6 +131,87 @@ function resetPenalties() {
     penalizacionMasDos = false;
     penalizacionDNF = false;
 }
+
+/* =========================================================
+   TOGGLE MANUAL UI
+   Alterna la interfaz del modo de entrada manual (Stackmat): cronómetro oculto,
+   input visible + botones rápidos + pista de formato. Enfoca el input únicamente
+   en la transición oculto -> visible para no robar foco en el polling de main.js.
+========================================================= */
+export function toggleManualUI(show) {
+    const wasVisible = manually_times.style.display === "flex";
+
+    cronometro.style.display = show ? "none" : "flex";
+    manually_times.style.display = show ? "flex" : "none";
+    if (manually_quick) manually_quick.style.display = show ? "flex" : "none";
+    if (manually_hint) manually_hint.style.display = show ? "block" : "none";
+
+    if (show && !wasVisible) {
+        requestAnimationFrame(() => manually_times.focus());
+    }
+}
+
+/* =========================================================
+   SHOW TOAST
+   Notificación transitoria de bajo perfil para feedback de guardado (Stackmat).
+========================================================= */
+let toastTimer = null;
+function showToast(message, type = "") {
+    if (!toast) return;
+
+    toast.textContent = message;
+    toast.className = `toast show${type ? ` toast-${type}` : ""}`;
+
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+        toast.classList.remove("show");
+    }, 1800);
+}
+
+/* =========================================================
+   FLASH MANUAL
+   Feedback visual breve sobre la caja de entrada manual (éxito verde / error rojo).
+========================================================= */
+let manualFlashTimer = null;
+function flashManual(state) {
+    if (!manually_times) return;
+
+    manually_times.classList.remove("success", "error");
+    // Fuerza el reinicio de la animación si se repite el mismo estado
+    void manually_times.offsetWidth;
+    manually_times.classList.add(state);
+
+    clearTimeout(manualFlashTimer);
+    manualFlashTimer = setTimeout(() => {
+        manually_times.classList.remove("success", "error");
+    }, 500);
+}
+
+/* =========================================================
+   MANUAL QUICK BUTTONS (DNF / +2)
+   Rellenan la caja de entrada sin guardar: el usuario confirma con Enter.
+========================================================= */
+manually_quick?.addEventListener("click", (e) => {
+    const btn = e.target.closest(".manually-quick-btn");
+    if (!btn) return;
+
+    const value = btn.dataset.quick;
+    const current = manually_times.value.trim();
+
+    if (value === "DNF") {
+        manually_times.value = "DNF";
+    } else if (value === "+2") {
+        // Evita duplicados y colisiones con DNF
+        if (current.endsWith("+2")) return;
+        manually_times.value = current === "DNF" ? "+2" : `${current}+2`;
+    }
+
+    manually_times.focus();
+    manually_times.setSelectionRange(
+        manually_times.value.length,
+        manually_times.value.length,
+    );
+});
 
 /* =========================================================
    MAIN TIMER EVENTS
@@ -312,11 +396,20 @@ export function eventosTimer() {
 
         // Modo de inserción por teclado de tiempos (Manual Mode) activo
         if (manualState && e.code === "Enter") {
+            // Preserva el valor por si la entrada es inválida (arrayInfo lo limpia internamente)
+            const prevValue = manually_times.value;
             const data = arrayInfo();
-            if (data) añadir(data);
 
-            menuScramble[0].click(); // Fuerza la renovación del scramble actual
-            manually_times.value = ""; // Formatea de vuelta la caja de texto numérico
+            if (data) {
+                añadir(data);
+                menuScramble[0].click(); // Fuerza la renovación del scramble actual
+                showToast("Solve saved", "success");
+                flashManual("success");
+            } else {
+                manually_times.value = prevValue; // Conserva el texto para corregirlo
+                showToast("Invalid time", "error");
+                flashManual("error");
+            }
             return;
         }
 

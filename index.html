@@ -304,7 +304,33 @@
                     type="text"
                     class="manually_times"
                     aria-label="Input time manually"
+                    placeholder="0.00"
+                    inputmode="decimal"
+                    autocomplete="off"
+                    enterkeyhint="done"
                 />
+                <div class="manually-quick">
+                    <button
+                        type="button"
+                        class="manually-quick-btn"
+                        data-quick="DNF"
+                        aria-label="Enter DNF"
+                    >
+                        DNF
+                    </button>
+                    <button
+                        type="button"
+                        class="manually-quick-btn"
+                        data-quick="+2"
+                        aria-label="Add +2 penalty"
+                    >
+                        +2
+                    </button>
+                </div>
+                <p class="manually_hint">
+                    Type the time and press Enter — formats: 12.34 ·
+                    1:02.45 · 1245 (stackmat) · DNF · +2
+                </p>
             </div>
 
             <div class="cube-stats-row">
@@ -440,5 +466,12 @@
                 }
             }
         </script>
+
+        <div
+            class="toast"
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
+        ></div>
     </body>
 </html>
