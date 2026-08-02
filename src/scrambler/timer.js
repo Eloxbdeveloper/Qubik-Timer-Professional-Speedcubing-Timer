@@ -391,10 +391,13 @@ export function eventosTimer() {
             document.activeElement.isContentEditable ||
             document.activeElement === notacion;
 
+        // Enter admite teclado físico (Enter), numérico 3x3 (NumpadEnter) y móvil (key === "Enter", code vacío)
+        const esEnter =
+            e.key === "Enter" || e.code === "Enter" || e.code === "NumpadEnter";
+
         if (esInput) {
             // Si está enfocado en un input de guardado manual, la única tecla admitida para guardar es Enter
-            // (incluye la variante NumpadEnter del teclado numérico 3x3)
-            if (!(manualState && (e.code === "Enter" || e.code === "NumpadEnter"))) {
+            if (!(manualState && esEnter)) {
                 return;
             }
         }
@@ -408,8 +411,7 @@ export function eventosTimer() {
         }
 
         // Modo de inserción por teclado de tiempos (Manual Mode) activo
-        // NumpadEnter cubre el Enter del teclado numérico 3x3
-        if (manualState && (e.code === "Enter" || e.code === "NumpadEnter")) {
+        if (manualState && esEnter) {
             // Preserva el valor por si la entrada es inválida (arrayInfo lo limpia internamente)
             const prevValue = manually_times.value;
             const data = arrayInfo();
