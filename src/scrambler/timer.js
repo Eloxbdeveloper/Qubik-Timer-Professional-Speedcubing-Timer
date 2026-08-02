@@ -8,8 +8,8 @@ import { contenedor } from "../database/DB_render.js";
 export const cronometro = document.querySelector(".time");
 const notacion = document.querySelector(".notacion");
 const manually_times = document.querySelector(".manually_times");
+const manually_group = document.querySelector(".manually-group");
 const manually_quick = document.querySelector(".manually-quick");
-const manually_hint = document.querySelector(".manually_hint");
 const toast = document.querySelector(".toast");
 const ocultar_elementos = document.querySelector(".ocultar");
 
@@ -143,8 +143,7 @@ export function toggleManualUI(show) {
 
     cronometro.style.display = show ? "none" : "flex";
     manually_times.style.display = show ? "flex" : "none";
-    if (manually_quick) manually_quick.style.display = show ? "flex" : "none";
-    if (manually_hint) manually_hint.style.display = show ? "block" : "none";
+    if (manually_group) manually_group.style.display = show ? "flex" : "none";
 
     if (show && !wasVisible) {
         requestAnimationFrame(() => manually_times.focus());
@@ -154,9 +153,10 @@ export function toggleManualUI(show) {
 /* =========================================================
    SHOW TOAST
    Notificación transitoria de bajo perfil para feedback de guardado (Stackmat).
+   duration en ms; por defecto 1800.
 ========================================================= */
 let toastTimer = null;
-function showToast(message, type = "") {
+function showToast(message, type = "", duration = 1800) {
     if (!toast) return;
 
     toast.textContent = message;
@@ -165,7 +165,19 @@ function showToast(message, type = "") {
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {
         toast.classList.remove("show");
-    }, 1800);
+    }, duration);
+}
+
+/* =========================================================
+   NOTIFY MANUAL ACTIVE
+   Recuerda los formatos aceptados del modo manual mediante el toast
+   cada vez que el usuario activa la opción en configuración (3 s).
+========================================================= */
+const MANUAL_HINT_MSG =
+    "Type the time and press Enter — formats: 12.34 · 1:02.45 · 1245 (stackmat) · DNF · +2";
+
+export function notifyManualActive() {
+    showToast(MANUAL_HINT_MSG, "", 3000);
 }
 
 /* =========================================================

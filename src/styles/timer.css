@@ -33,16 +33,28 @@
    ========================================================================== */
 
 /**
- * Input de inserción manual para tiempos o sesiones externas.
+ * Contenedor del modo manual: agrupa input + botones rápidos.
  * - Estado Base: Oculto por defecto (`display: none`), activable mediante el menú de configuración.
+ * - Ocupa el mismo espacio que el cronómetro: en escritorio hereda su posicionamiento
+ * absoluto (scramble.css) y en tablet/móvil queda en flujo reemplazando al contador.
+ */
+.manually-group {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+
+    width: 100%;
+    z-index: 2;
+}
+
+/**
+ * Input de inserción manual para tiempos o sesiones externas.
  * - Estética: Diseño futurista traslúcido con desenfoque de fondo (Glassmorphism) y sombras triples 
  * (externa oscura, resplandor perimetral claro y sombra interna de profundidad).
  */
 .manually_times {
     display: none;
     width: 50%;
-    position: relative;
-    top: 80%;
 
     margin: 20px auto;
     padding: 0 10px;
@@ -85,29 +97,9 @@
         inset 0 0 10px rgba(255, 255, 255, 0.02);
 }
 
-/* Texto guía del modo manual (Stackmat): ayuda contextual de formato */
-.manually_hint {
-    display: none;
-    margin: -8px auto 0;
-    max-width: 480px;
-
-    color: rgba(255, 255, 255, 0.45);
-    font-family: "Oxanium", sans-serif;
-    font-size: 14px;
-    font-weight: 400;
-    letter-spacing: 0.04em;
-
-    text-align: center;
-    line-height: 1.5;
-    user-select: none;
-
-    position: relative;
-    z-index: 2;
-}
-
-/* Botones rápidos (DNF / +2): Ocultos por defecto, visibles en modo manual */
+/* Botones rápidos (DNF / +2): visibles únicamente dentro del grupo manual */
 .manually-quick {
-    display: none;
+    display: flex;
     justify-content: center;
     gap: 12px;
 
@@ -202,6 +194,9 @@
     border-radius: 12px;
 
     padding: 12px 22px;
+
+    max-width: 90vw;
+    text-align: center;
 
     font-family: "Oxanium", sans-serif;
     font-size: 15px;

@@ -1,6 +1,10 @@
 import { contenedor } from "../database/DB_render.js";
 import { db } from "../database/init_DB.js";
-import { toggleManualUI, refreshManualState } from "../scrambler/timer.js";
+import {
+    toggleManualUI,
+    refreshManualState,
+    notifyManualActive,
+} from "../scrambler/timer.js";
 
 // Referencias a los contenedores interactivos globales del DOM para alternar interfaces
 const manually_times = document.querySelector(".manually_times");
@@ -151,6 +155,7 @@ export function createConfigOverlay() {
                     // Alterna reactivamente la visibilidad de los elementos del front según la opción modificada
                     if (config.configuration === "ingresoManual") {
                         toggleManualUI(config.state);
+                        if (config.state) notifyManualActive();
                     }
 
                     // Notifica asíncronamente al motor central del timer para reconfigurar los listeners del teclado

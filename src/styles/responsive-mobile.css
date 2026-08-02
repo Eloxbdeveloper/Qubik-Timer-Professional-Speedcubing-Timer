@@ -208,15 +208,8 @@
     }
 
     .manually_times {
-        top:0;
         width: 80%;
         font-size: 48px;
-    }
-
-    .manually_hint {
-        font-size: 12px;
-        max-width: 90%;
-        padding: 0 12px;
     }
 
     .manually-quick-btn {
@@ -228,7 +221,7 @@
         top: 16px;
         font-size: 13px;
         padding: 10px 16px;
-        white-space: nowrap;
+        white-space: normal;
     }
 
     /* ----------------------------------------------------------------------
@@ -655,10 +648,6 @@
     .manually_times {
         font-size: clamp(32px, 8vw, 48px);
         width: 85%;
-    }
-
-    .manually_hint {
-        font-size: clamp(10px, 3vw, 13px);
     }
 
     .toast {
