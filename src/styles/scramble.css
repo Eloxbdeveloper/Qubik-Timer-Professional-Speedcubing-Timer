@@ -79,10 +79,12 @@
 }
 
 /* En escritorio la caja se centra verticalmente y el contenido fluye en columna,
-   adaptándose a la altura del viewport (ni muy arriba ni muy abajo). */
-@media screen and (min-width: 1025px) {
+   adaptándose a la altura del viewport (ni muy arriba ni muy abajo).
+   bottom: 8vh sube ligeramente la caja centrada para que el cronómetro (el
+   último elemento de la pila) quede protagonista en el centro del viewport. */
+@media screen and (min-width: 1001px) {
     .scramble-menu {
-        bottom: auto !important;
+        bottom: 8vh !important;
         justify-content: center;
     }
 
