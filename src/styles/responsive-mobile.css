@@ -403,7 +403,7 @@
     .cubo_card {
         transform: scale(0.7);
         transform-origin: center;
-        margin: 5px auto !important;
+        margin: 5px 0 !important;
     }
 
     .combination_card {

@@ -213,13 +213,14 @@
 .scramble_card {
     display: flex;
     flex-direction: column;
+    align-items: center !important;
     margin-top: 10px;
 }
 
 .cubo_card {
     display: flex;
     flex-direction: column;
-    margin: 20px auto;
+    margin: 20px 0;
 }
 
 .cubo_card .mini_cubo {
