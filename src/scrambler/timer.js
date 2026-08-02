@@ -23,6 +23,15 @@ let useInspection = false;
 export let penalizacionMasDos = false;
 export let penalizacionDNF = false;
 
+// Bandera global que avisa si hay una solve/inspección en curso para bloquear recargas accidentales
+let timerActivo = false;
+
+window.addEventListener("beforeunload", (event) => {
+    if (!timerActivo) return;
+    event.preventDefault();
+    event.returnValue = "";
+});
+
 /* =========================================================
    ACTUALIZAR TIMER
    Callback recurrente encargado de calcular la diferencia exacta en milisegundos
@@ -285,6 +294,7 @@ export function eventosTimer() {
         if (corriendo) {
             clearInterval(intervalo);
             corriendo = false;
+            timerActivo = false;
             presionado = false;
 
             // Captura matemática de precisión temporal absoluta
@@ -436,6 +446,7 @@ export function eventosTimer() {
 
             corriendo = false;
             enInspeccion = false;
+            timerActivo = false;
             preparandoDesdeInspeccion = false;
             presionado = false;
             presionInicio = null;
@@ -478,6 +489,7 @@ export function eventosTimer() {
 
             // Conmuta e inicia el cronómetro oficial de la resolución al soltar la barra espaciadora
             corriendo = true;
+            timerActivo = true;
             inicio = new Date();
             cronometro.textContent = hideTimeState ? "--" : "0.00";
             intervalo = setInterval(actualizar, 10);
@@ -494,6 +506,7 @@ export function eventosTimer() {
             // Opción A: Inicializa la cuenta regresiva estricta de 15 segundos de la WCA
             if (useInspection) {
                 enInspeccion = true;
+                timerActivo = true;
                 resetPenalties();
                 let transcurrido = 0;
                 cronometro.textContent = "15";
@@ -524,6 +537,7 @@ export function eventosTimer() {
                 // Opción B: Disparo limpio directo tradicional (Arranque instantáneo sin inspección previa)
             } else {
                 corriendo = true;
+                timerActivo = true;
                 inicio = new Date();
                 cronometro.textContent = hideTimeState ? "--" : "0.00";
                 intervalo = setInterval(actualizar, 10);
