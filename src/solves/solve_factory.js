@@ -6,6 +6,9 @@ import { select_categoria } from "../sessions/sessions.js"; // Importamos la ref
 // Referencia al campo de inserción manual de tiempos de la interfaz
 const manually_times = document.querySelector(".manually_times");
 
+// Límite máximo permitido en el ingreso manual (2 horas)
+const MAX_MANUAL_SECONDS = 7200;
+
 
 /*
  * arrayInfo()
@@ -98,10 +101,10 @@ export const arrayInfo = () => {
             return null;
         }
 
-        // Solo en modo manual: rechaza tiempos superiores a 10 horas (36000 s)
+        // Solo en modo manual: rechaza tiempos superiores a 2 horas (MAX_MANUAL_SECONDS s)
         if (
             manually_times.style.display === "flex" &&
-            totalSegundosCalculados > 36000
+            totalSegundosCalculados > MAX_MANUAL_SECONDS
         ) {
             return null;
         }
@@ -124,8 +127,8 @@ export const arrayInfo = () => {
         timeNumber = Number("0" + currentTime);
     }
 
-    // Solo en modo manual: rechaza tiempos superiores a 10 horas (36000 s)
-    if (manually_times.style.display === "flex" && timeNumber > 36000) {
+    // Solo en modo manual: rechaza tiempos superiores a 2 horas (MAX_MANUAL_SECONDS s)
+    if (manually_times.style.display === "flex" && timeNumber > MAX_MANUAL_SECONDS) {
         return null;
     }
 
