@@ -93,6 +93,7 @@ export function createDonateOverlay() {
         if (e.target === overlay) {
             overlay.remove();
         }
+        e.stopPropagation();
     });
     // Despachador de evento de cierre: Remueve por completo el overlay del árbol de nodos para liberar memoria
     btnClose.addEventListener("click", () => {

@@ -410,6 +410,13 @@ export const crearCard = (dato, index, modificable) => {
         e.target.closest(".overlay_card").remove()
     })
 
+    // Cierre al hacer click fuera de la tarjeta (sobre el fondo del overlay)
+    // stopPropagation evita que el clic cierre capas inferiores (.fila_front.open, .promedios.expanded)
+    overlayCard.addEventListener("click", (e) => {
+        if (e.target === overlayCard) overlayCard.remove();
+        e.stopPropagation();
+    })
+
     // Evento para copiar el texto del scramble y disparar una animación de confirmación temporal
     btnCopy.addEventListener("click",()=>{
         navigator.clipboard.writeText(dato.scramble);

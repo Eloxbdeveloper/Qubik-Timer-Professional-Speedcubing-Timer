@@ -139,8 +139,8 @@
 
     .navbar__item {
         min-height: 48px;
-        padding: 0 12px;
-        width: calc(100% - 16px);
+        padding: 0;
+        width: 100%;
     }
 
     .navbar__item .icon {
@@ -479,40 +479,40 @@
 
     /* Modal de donaciones */
     .donate-card {
-        width: 90% !important;
-        max-width: 520px;
-        height: 88% !important;
+        width: 60% !important;
+        max-width: 440px;
+        height: 62% !important;
         border-radius: 24px;
     }
 
     .banner {
-        height: 70px !important;
+        height: 50px !important;
     }
 
     .donate-title {
-        font-size: 24px !important;
-        margin: 12px auto 20px !important;
+        font-size: 18px !important;
+        margin: 8px auto 12px !important;
     }
 
     .text_donate {
-        font-size: 13px !important;
-        line-height: 1.5 !important;
+        font-size: 12px !important;
+        line-height: 1.4 !important;
         width: 85% !important;
     }
 
     .qr_container {
-        gap: 25px !important;
-        padding: 12px 20px !important;
+        gap: 20px !important;
+        padding: 8px 16px 12px !important;
     }
 
     .qr_national,
     .qr_international {
-        width: 140px !important;
-        height: 140px !important;
+        width: 120px !important;
+        height: 120px !important;
     }
 
     .donate_method span {
-        font-size: 12px !important;
+        font-size: 11px !important;
     }
 
     .donate_counter {
@@ -910,16 +910,16 @@
     }
 
     .config-card {
-        width: 94% !important;
+        width: 85% !important;
         height: 60% !important;
         border-radius: 20px;
         padding: 18px 14px;
     }
 
     .donate-card {
-        width: 96% !important;
+        width: 85% !important;
         max-width: 100% !important;
-        height: 94% !important;
+        height: 70% !important;
         border-radius: 20px;
     }
 
@@ -962,30 +962,30 @@
     }
 
     .banner {
-        height: 55px !important;
+        height: 45px !important;
     }
 
     .donate-title {
-        font-size: 20px !important;
-        margin: 10px auto 14px !important;
+        font-size: 17px !important;
+        margin: 6px auto 10px !important;
     }
 
     .text_donate {
-        font-size: 12px !important;
+        font-size: 11px !important;
         line-height: 1.4 !important;
         width: 90% !important;
     }
 
     .qr_container {
         flex-direction: column;
-        gap: 16px !important;
-        padding: 8px 16px !important;
+        gap: 12px !important;
+        padding: 6px 12px 10px !important;
     }
 
     .qr_national,
     .qr_international {
-        width: 120px !important;
-        height: 120px !important;
+        width: 100px !important;
+        height: 100px !important;
     }
 
     /* ----------------------------------------------------------------------

@@ -205,7 +205,11 @@ export async function crearCardStats(stats, actual) {
 
     // Evento para remover el nodo completo del DOM al cerrar la modal
     btnClose.addEventListener("click", () => overlayCard.remove());
-    document.addEventListener("click", (e) => {
+
+    // Cierre al hacer click fuera de la tarjeta (sobre el fondo del overlay)
+    // stopPropagation evita que el clic cierre capas inferiores (.fila_front.open, .promedios.expanded)
+    overlayCard.addEventListener("click", (e) => {
         if (e.target === overlayCard) overlayCard.remove();
+        e.stopPropagation();
     });
 }

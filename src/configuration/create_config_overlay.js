@@ -181,6 +181,7 @@ export function createConfigOverlay() {
         if (e.target === overlay) {
             overlay.remove();
         }
+        e.stopPropagation();
     });
     // Destructor del modal: Remueve el árbol de nodos completo para evitar fugas de memoria (Memory Leaks)
     btnClose.addEventListener("click", () => {
