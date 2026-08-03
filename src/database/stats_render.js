@@ -7,6 +7,7 @@ import { funcBest } from "../averages/average_Best.js";
 import { arrayDB } from "./average_DB.js";
 import { contenedor } from "./DB_render.js";
 import { crearCard } from "./cards_render.js";
+import { formatSecondsToTime } from "../utils/time_format.js";
 
 /*
   crearCardStats(stats, actual)
@@ -127,10 +128,10 @@ export async function crearCardStats(stats, actual) {
 
             // Asigna estilos cromáticos y textos basados en las penalizaciones de cada solve interno
             if (data[i].masDos == false && data[i].dnf == false) {
-                timeStats.textContent = data[i].time;
+                timeStats.textContent = formatSecondsToTime(data[i].time);
                 timeStats.style.color = "#00b85c"; // Verde para solves válidos sin penalizaciones
             } else if (data[i].masDos == true) {
-                timeStats.textContent = data[i].timeMasDos;
+                timeStats.textContent = formatSecondsToTime(data[i].timeMasDos);
                 timeStats.style.color = "orange"; // Naranja indicativo de penalización +2 segundos
             } else if (data[i].dnf == true) {
                 timeStats.textContent = data[i].timeDNF;

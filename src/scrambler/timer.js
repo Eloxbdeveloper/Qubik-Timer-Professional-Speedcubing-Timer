@@ -183,7 +183,7 @@ function showToast(message, type = "", duration = 1800) {
    cada vez que el usuario activa la opción en configuración (3 s).
 ========================================================= */
 const MANUAL_HINT_MSG =
-    "Type the time and press Enter — formats: 12.34 · 1:02.45 · 1245 (stackmat) · DNF · +2";
+    "Type the time and press Enter — formats: 12.34 · 1:02.45 · 1:05:32.10 · DNF · +2";
 
 export function notifyManualActive() {
     showToast(MANUAL_HINT_MSG, "", 3000);

@@ -11,7 +11,8 @@ const manually_times = document.querySelector(".manually_times");
  * arrayInfo()
  * Factoría encargada de construir, formatear y tipar el objeto de la resolución actual.
  * Procesa tanto el flujo del cronómetro en tiempo real como la entrada manual por teclado,
- * incluyendo formatos de minutos/horas con dos puntos (:), DNF, +2 y Stackmat.
+ * aceptando formatos de segundos puros (12.34), MM:SS (1:02.45), HH:MM:SS (1:05:32.10), DNF y +2.
+ * El tiempo se persiste en segundos (número) en IndexedDB.
  */
 export const arrayInfo = () => {
 
@@ -59,36 +60,29 @@ export const arrayInfo = () => {
             const minutos = Number(partes[0]) || 0;
             const segundos = Number(partes[1]) || 0;
             totalSegundosCalculados = (minutos * 60) + segundos;
-            currentTime = totalSegundosCalculados.toString();
         } else if (partes.length === 3) {
             // Formato HH:MM:SS.SS (ej: 1:05:32.10 -> 1 hora, 5 minutos, 32.10 segundos)
             const horas = Number(partes[0]) || 0;
             const minutos = Number(partes[1]) || 0;
             const segundos = Number(partes[2]) || 0;
             totalSegundosCalculados = (horas * 3600) + (minutos * 60) + segundos;
-            currentTime = totalSegundosCalculados.toString();
+        } else {
+            return null;
         }
+
+        // Solo en modo manual: rechaza tiempos superiores a 10 horas (36000 s)
+        if (
+            manually_times.style.display === "flex" &&
+            totalSegundosCalculados > 36000
+        ) {
+            return null;
+        }
+
+        currentTime = totalSegundosCalculados.toString();
     }
 
-    // --- SECCIÓN 2: PARSEO INTELIGENTE DE ENTEROS PUROS (ESTILO STACKMAT) ---
-    const isPureInteger = /^\d+$/;
-    if (isPureInteger.test(currentTime)) {
-        
-        if (currentTime.length >= 5) {
-            // Caso 5+ dígitos: formato Stackmat con minutos (ej: 101266 -> 1:01.66 -> 61.66)
-            const centisegundos = currentTime.slice(-2);
-            const segundos = currentTime.slice(-4, -2);
-            const minutos = currentTime.slice(0, -4);
-
-            const totalSegundos = (Number(minutos) * 60) + Number(segundos) + (Number(centisegundos) / 100);
-            currentTime = totalSegundos.toString();
-        } else if (currentTime.length === 3 || currentTime.length === 4) {
-            // Caso 3 o 4 dígitos: centisegundos sin punto (ej: 178 -> 1.78, 2666 -> 26.66)
-            currentTime = (Number(currentTime) / 100).toString();
-        } 
-    }
-
-    // --- SECCIÓN 3: VALIDACIÓN SINTÁCTICA NUMÉRICA Y NORMALIZACIÓN ---
+    // --- SECCIÓN 2: VALIDACIÓN SINTÁCTICA NUMÉRICA Y NORMALIZACIÓN ---
+    // Los números sin ":" se interpretan como segundos puros (ej: 1245 -> 1245 s)
     const validNumber = /^(\d+(\.\d+)?|\.\d+)$/;
 
     if (!validNumber.test(currentTime)) {
@@ -102,14 +96,16 @@ export const arrayInfo = () => {
         timeNumber = Number("0" + currentTime);
     }
 
-    // Formateo estricto a dos posiciones decimales para mantener consistencia visual
-    const formattedTime = timeNumber.toFixed(2);
+    // Solo en modo manual: rechaza tiempos superiores a 10 horas (36000 s)
+    if (manually_times.style.display === "flex" && timeNumber > 36000) {
+        return null;
+    }
 
     // --- SECCIÓN 4: CONSTRUCCIÓN DEL OBJETO DE PERSISTENCIA ---
     let solve = {
 
-        // Guardamos como string formateado a 2 decimales para conservar los ceros a la derecha
-        time: formattedTime,
+        // Guardamos como segundos (número) en IndexedDB
+        time: timeNumber,
 
         scramble: notacion.value,
 
@@ -128,7 +124,7 @@ export const arrayInfo = () => {
         masDos: manualMasDos || penalizacionMasDos,
 
         // Pre-cálculo alternativo de marcas de tiempo penalizadas para lectura rápida en la UI
-        timeMasDos: (timeNumber + 2).toFixed(2),
+        timeMasDos: timeNumber + 2,
 
         timeDNF: "DNF",
 
