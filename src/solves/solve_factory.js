@@ -40,19 +40,47 @@ export const arrayInfo = () => {
         manually_times.value = "";
     }
 
-    // --- SECCIÓN 1.1: DETECCIÓN DE LETRAS ESPECIALES (DNF o +2 manual) ---
-    if (currentTime === "DNF") {
+    // --- SECCIÓN 1.1: VALIDACIÓN DE CARACTERES PERMITIDOS ---
+    // Solo se admiten números, ".", ":", "+" (exclusivo del sufijo +2) o el token exacto "DNF".
+    // Cualquier otro carácter invalida el formato por completo.
+    const esDNF = currentTime === "DNF";
+    const esMasDos = currentTime === "+2" || currentTime.endsWith("+2");
+    const baseSinMasDos = esMasDos ? currentTime.slice(0, -2) : currentTime;
+
+    if (
+        !esDNF &&
+        !(baseSinMasDos === "" || /^[\d:.+]+$/.test(baseSinMasDos))
+    ) {
+        return null;
+    }
+
+    // --- SECCIÓN 1.2: DETECCIÓN DE LETRAS ESPECIALES (DNF o +2 manual) ---
+    if (esDNF) {
         manualDnf = true;
         currentTime = "0.00";
-    } else if (currentTime === "+2" || currentTime.endsWith("+2")) {
+    } else if (esMasDos) {
         manualMasDos = true;
         currentTime = currentTime.replace("+2", "").trim();
         if (currentTime === "") currentTime = "0.00";
     }
 
-    // --- SECCIÓN 1.2: CONVERSIÓN DE FORMATO MM:SS.SS o HH:MM:SS.SS ---
+    // --- SECCIÓN 1.3: CONVERSIÓN DE FORMATO MM:SS.SS o HH:MM:SS.SS ---
     if (currentTime.includes(":")) {
         const partes = currentTime.split(":");
+
+        // Solo el último segmento (segundos) admite decimales; horas y minutos deben ser enteros.
+        const parteEntera = /^\d+$/;
+        const parteSegundos = /^\d+(\.\d+)?$/;
+        const ultimaParte = partes.length - 1;
+        const todasValidas = partes.every((parte, i) =>
+            i === ultimaParte
+                ? parteSegundos.test(parte)
+                : parteEntera.test(parte),
+        );
+        if (!todasValidas) {
+            return null;
+        }
+
         let totalSegundosCalculados = 0;
 
         if (partes.length === 2) {
