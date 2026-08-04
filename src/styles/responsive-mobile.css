@@ -540,13 +540,13 @@
 }
 
 /* ==========================================================================
-   SECCION: ADAPTACION RESPONSIVE — MOVILES (520px)
+   SECCION: ADAPTACION RESPONSIVE — MOVILES / TABLETS (1000px)
    Reestructuracion completa: flex column, off-canvas sidebar, bottom sheets.
    ========================================================================== */
-@media screen and (max-width: 950px) {
+@media screen and (max-width: 1000px) {
     /* ----------------------------------------------------------------------
-       0. ROOT — FLEX COLUMN, SCROLL HABILITADO
-       ---------------------------------------------------------------------- */
+        0. ROOT — FLEX COLUMN, SCROLL HABILITADO
+        ---------------------------------------------------------------------- */
 
     html {
         height: 100vh;
@@ -1013,6 +1013,155 @@
     .fila_front,
     .promedios.expanded {
         padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+}
+
+/* ==========================================================================
+   SECCION: TABLETS ANCHOS (951px - 1000px)
+   Conserva los modales en dimensiones de tablet cuando el bloque movil
+   superior (ahora hasta 1000px) aplica la reestructuracion de bottom sheets.
+   ========================================================================== */
+@media screen and (min-width: 951px) and (max-width: 1000px) {
+    /* Modal de detalle de solve */
+    .card {
+        width: 58% !important;
+        height: 90% !important;
+        border-radius: 24px;
+    }
+
+    .time_card {
+        font-size: 42px !important;
+    }
+
+    .cubo_card {
+        transform: scale(0.7);
+        transform-origin: center;
+        margin: 5px auto !important;
+    }
+
+    .combination_card {
+        font-size: 14px !important;
+        width: 88% !important;
+    }
+
+    .btns_card_top {
+        height: 40px !important;
+        padding: 5px 10px !important;
+    }
+
+    .btn_card_start {
+        font-size: 14px;
+    }
+
+    /* Modal de estadisticas */
+    .card_stats {
+        width: 55% !important;
+        height: 86% !important;
+        padding: 0 20px;
+        border-radius: 24px;
+    }
+
+    .avgtext_card,
+    .avg_stats,
+    .actual_stats {
+        font-size: 22px;
+    }
+
+    .date_stats {
+        font-size: 13px;
+    }
+
+    .list_stats {
+        height: 50%;
+        margin-top: 25px;
+    }
+
+    .index_stats,
+    .time_stats {
+        font-size: 15px;
+    }
+
+    .view_solve {
+        width: 90px;
+        font-size: 15px;
+    }
+
+    .text_card {
+        margin-top: 45px;
+    }
+
+    /* Modal de configuracion */
+    .config-card {
+        width: 65% !important;
+        height: 52% !important;
+        padding: 20px 18px;
+        border-radius: 24px;
+    }
+
+    .config-title {
+        font-size: 18px;
+        margin-bottom: 10px;
+    }
+
+    .config-text {
+        font-size: 13px;
+    }
+
+    .config-item {
+        padding: 10px 6px;
+    }
+
+    .config-close {
+        width: 34px;
+        height: 34px;
+        font-size: 22px;
+    }
+
+    /* Modal de donaciones */
+    .donate-card {
+        width: 60% !important;
+        max-width: 440px;
+        height: 62% !important;
+        border-radius: 24px;
+    }
+
+    .banner {
+        height: 50px !important;
+    }
+
+    .donate-title {
+        font-size: 18px !important;
+        margin: 8px auto 12px !important;
+    }
+
+    .text_donate {
+        font-size: 12px !important;
+        line-height: 1.4 !important;
+        width: 85% !important;
+    }
+
+    .qr_container {
+        gap: 20px !important;
+        padding: 8px 16px 12px !important;
+    }
+
+    .qr_national,
+    .qr_international {
+        width: 120px !important;
+        height: 120px !important;
+    }
+
+    .donate_method span {
+        font-size: 11px !important;
+    }
+
+    .donate_counter {
+        margin-top: 8px !important;
+    }
+
+    /* Estado vacio del archivador */
+    .archivador.vacio {
+        background-size: 160px;
     }
 }
 

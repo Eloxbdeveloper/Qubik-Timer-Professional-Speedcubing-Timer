@@ -128,7 +128,7 @@ window.addEventListener("DOMContentLoaded", () => {
     });
 
     // --- Limpieza al salir del modo mobile (resize) ---
-    const mobileMQ = window.matchMedia("(max-width: 950px)");
+    const mobileMQ = window.matchMedia("(max-width: 1000px)");
     const resetMobileSheets = (e) => {
         if (e.matches) return;
         if (promedios?.classList.contains("expanded")) {
