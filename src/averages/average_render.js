@@ -1,5 +1,5 @@
 import { db } from "../database/init_DB.js"
-import { Mo3, funcGeneral, singleAndMedia } from "./average_calculations.js"
+import { Mo3, funcGeneral, singleAndMedia, totalSession } from "./average_calculations.js"
 import { funcBest } from "./average_Best.js"
 import { promedios_p, mediaSingle_p, selects } from "./average_state.js"
 import { checkDBProm, arrayDB } from "../database/average_DB.js"
@@ -192,6 +192,24 @@ export const crearPromedios = async (dato) => {
         index++
     }
 
+    // --- Tarjeta de resumen global (Total acumulado de la sesión activa) ---
+    const totalCard = document.createElement("div");
+    totalCard.classList.add("promedios_ao5", "total_card");
+
+    const totalLabel = document.createElement("p");
+    totalLabel.classList.add("total_label");
+    totalLabel.textContent = "Total";
+
+    const totalValue = document.createElement("p");
+    totalValue.classList.add("time_promedio");
+    totalValue.textContent = await totalSession();
+
+    totalCard.appendChild(totalLabel);
+    totalCard.appendChild(totalValue);
+
+    promedios_p["Total"] = totalValue // Registro del nodo para mutaciones rápidas desde promedios_front()
+    boxPromedios.appendChild(totalCard);
+
     // Listener para la Media Global: Levanta el modal con el reporte completo de la sesión al hacer clic
     h2Media.addEventListener("click", async function () {
         let media_prueba= await singleAndMedia("media")
@@ -265,4 +283,7 @@ export const promedios_front = async () => {
         // Actualización directa del texto del nodo correspondiente guardado en promedios_p
         promedios_p[key].textContent = valor
     }
+
+    // Tarjeta de resumen global: recalcula el total acumulado de la sesión activa
+    promedios_p["Total"].textContent = await totalSession()
 }

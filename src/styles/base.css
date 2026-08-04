@@ -163,10 +163,10 @@ body {
 .fila_front {
     display: flex;
     flex-direction: column;
-    height: 98%;
-    width: 37%;
-    gap: 10px;
-    padding: 7px 12px;
+    height: 92%;
+    width: 30%;
+    gap: 8px;
+    padding: 6px 10px;
     position: absolute;
     right: 4px;
 }

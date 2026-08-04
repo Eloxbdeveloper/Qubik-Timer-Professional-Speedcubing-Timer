@@ -26,6 +26,29 @@ function formatSecondsToTime(seconds) {
 }
 
 /*
+ totalSession
+
+ Calcula el tiempo acumulado de la sesión activa.
+ - Convierte cada solve a segundos respetando penalizaciones (+2 / DNF).
+ - Los DNF se omiten del acumulado (no aportan tiempo cronometrado).
+ - Retorna el total formateado como m:ss.ss o ss.ss.
+*/
+export async function totalSession(){
+    const db = await arrayDB(true);
+    if (db.length < 1) return "--";
+
+    let total = 0;
+
+    for (let i = 0; i < db.length; i++) {
+        if (db[i].dnf === true) continue;
+        const raw = db[i].masDos === true ? db[i].timeMasDos : db[i].time;
+        total += parseTimeToSeconds(raw);
+    }
+
+    return formatSecondsToTime(total);
+}
+
+/*
  Mo3 (Mean of 3)
  Calcula la media de los primeros 3 tiempos.
  Reglas alineadas con formato oficial de la World Cube Association (WCA).
