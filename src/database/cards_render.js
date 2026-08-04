@@ -6,31 +6,7 @@ import { promedios_front } from "../averages/average_render.js";
 import { obtenerStoreActivo } from "../sessions/sessions.js";
 import { archivador, contenedor, dataDiv, verificarEstadoVacio } from "./DB_render.js";
 import { select_categoria } from "../sessions/sessions.js";
-
-// Función auxiliar interna para convertir formato m:ss.ss o mm:ss.ss a segundos totales
-function parseTimeToSeconds(timeStr) {
-    if (typeof timeStr !== "string") return Number(timeStr);
-    if (timeStr.includes(":")) {
-        const partes = timeStr.split(":");
-        const minutos = Number(partes[0]);
-        const segundos = Number(partes[1]);
-        return (minutos * 60) + segundos;
-    }
-    return Number(timeStr);
-}
-
-// Función auxiliar interna para volver a formatear segundos a formato minutos si supera o es igual a 60 segundos
-function formatSecondsToTime(seconds) {
-    const numSec = Number(seconds);
-    if (isNaN(numSec)) return seconds;
-    if (numSec >= 60) {
-        const minutos = Math.floor(numSec / 60);
-        const segundosRestantes = numSec % 60;
-        const segundosStr = segundosRestantes < 10 ? "0" + segundosRestantes.toFixed(2) : segundosRestantes.toFixed(2);
-        return `${minutos}:${segundosStr}`;
-    }
-    return numSec.toFixed(2);
-}
+import { parseTimeToSeconds, formatSecondsToTime } from "../utils/time_format.js";
 
 /*
   datoCard(index)

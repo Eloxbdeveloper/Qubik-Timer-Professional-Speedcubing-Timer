@@ -212,9 +212,20 @@
     }
 
     .manually_times {
-        top:0;
         width: 80%;
         font-size: 48px;
+    }
+
+    .manually-quick-btn {
+        font-size: 13px;
+        padding: 6px 16px;
+    }
+
+    .toast {
+        top: 16px;
+        font-size: 13px;
+        padding: 10px 16px;
+        white-space: normal;
     }
 
     /* ----------------------------------------------------------------------
@@ -396,7 +407,7 @@
     .cubo_card {
         transform: scale(0.7);
         transform-origin: center;
-        margin: 5px auto !important;
+        margin: 5px 0 !important;
     }
 
     .combination_card {
@@ -641,6 +652,13 @@
     .manually_times {
         font-size: clamp(32px, 8vw, 48px);
         width: 85%;
+    }
+
+    .toast {
+        top: 12px;
+        max-width: 92%;
+        text-align: center;
+        white-space: normal;
     }
 
     .botones {

@@ -1,29 +1,5 @@
 import { arrayDB } from "../database/average_DB.js"
-
-// Función auxiliar interna para convertir formato m:ss.ss o mm:ss.ss a segundos totales
-function parseTimeToSeconds(timeStr) {
-    if (typeof timeStr !== "string") return Number(timeStr);
-    if (timeStr.includes(":")) {
-        const partes = timeStr.split(":");
-        const minutos = Number(partes[0]);
-        const segundos = Number(partes[1]);
-        return (minutos * 60) + segundos;
-    }
-    return Number(timeStr);
-}
-
-// Función auxiliar interna para volver a formatear segundos a formato minutos si supera o es igual a 60 segundos
-function formatSecondsToTime(seconds) {
-    const numSec = Number(seconds);
-    if (isNaN(numSec)) return seconds;
-    if (numSec >= 60) {
-        const minutos = Math.floor(numSec / 60);
-        const segundosRestantes = numSec % 60;
-        const segundosStr = segundosRestantes < 10 ? "0" + segundosRestantes.toFixed(2) : segundosRestantes.toFixed(2);
-        return `${minutos}:${segundosStr}`;
-    }
-    return numSec.toFixed(2);
-}
+import { parseTimeToSeconds, formatSecondsToTime } from "../utils/time_format.js"
 
 /*
  totalSession

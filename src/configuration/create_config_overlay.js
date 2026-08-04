@@ -1,6 +1,10 @@
 import { contenedor } from "../database/DB_render.js";
 import { db } from "../database/init_DB.js";
-import { cronometro, refreshManualState } from "../scrambler/timer.js";
+import {
+    toggleManualUI,
+    refreshManualState,
+    notifyManualActive,
+} from "../scrambler/timer.js";
 
 // Referencias a los contenedores interactivos globales del DOM para alternar interfaces
 const manually_times = document.querySelector(".manually_times");
@@ -122,13 +126,7 @@ export function createConfigOverlay() {
 
                 // Lógica de conmutación de pantallas exclusiva para la modalidad de entrada Stackmat
                 if (config.configuration === "ingresoManual") {
-                    if (config.state) {
-                        cronometro.style.display = "none";
-                        manually_times.style.display = "flex";
-                    } else {
-                        manually_times.style.display = "none";
-                        cronometro.style.display = "flex";
-                    }
+                    toggleManualUI(config.state);
                 }
             };
 
@@ -156,13 +154,8 @@ export function createConfigOverlay() {
 
                     // Alterna reactivamente la visibilidad de los elementos del front según la opción modificada
                     if (config.configuration === "ingresoManual") {
-                        if (config.state) {
-                            cronometro.style.display = "none";
-                            manually_times.style.display = "flex";
-                        } else {
-                            manually_times.style.display = "none";
-                            cronometro.style.display = "flex";
-                        }
+                        toggleManualUI(config.state);
+                        if (config.state) notifyManualActive();
                     }
 
                     // Notifica asíncronamente al motor central del timer para reconfigurar los listeners del teclado
@@ -180,13 +173,22 @@ export function createConfigOverlay() {
     overlay.addEventListener("click", (e) => {
         if (e.target === overlay) {
             overlay.remove();
+            refocusManualInput();
         }
         e.stopPropagation();
     });
     // Destructor del modal: Remueve el árbol de nodos completo para evitar fugas de memoria (Memory Leaks)
     btnClose.addEventListener("click", () => {
         overlay.remove();
+        refocusManualInput();
     });
+}
+
+// Si el modo de entrada manual está activo, devuelve el foco al input tras cerrar el modal
+function refocusManualInput() {
+    if (manually_times.style.display === "flex") {
+        manually_times.focus();
+    }
 }
 
 // Vincula el inicializador del panel al evento clic del elemento visual correspondiente en la UI
@@ -212,12 +214,6 @@ export function checkManualInput() {
         if (!config) return;
 
         // Forzado explícito de layout de acuerdo con el valor booleano recuperado
-        if (config.state) {
-            cronometro.style.display = "none";
-            manually_times.style.display = "flex";
-        } else {
-            manually_times.style.display = "none";
-            cronometro.style.display = "flex";
-        }
+        toggleManualUI(config.state);
     };
 }

@@ -1,4 +1,4 @@
-const CACHE_NAME = "qubik-timer-v1";
+const CACHE_NAME = "qubik-timer-v2";
 const ASSETS = [
     "/",
     "/index.html",
@@ -117,27 +117,49 @@ self.addEventListener("message", (event) => {
 });
 
 self.addEventListener("fetch", (event) => {
+    if (event.request.method !== "GET") return;
+
     event.respondWith(
-        fetch(event.request)
-            .then((response) => {
-                if (event.request.method === "GET") {
-                    const clone = response.clone();
-                    caches.open(CACHE_NAME).then((cache) => {
-                        cache.put(event.request, clone);
+        caches.match(event.request).then((cached) => {
+            const networkFetch = fetch(event.request)
+                .then((response) => {
+                    if (response.ok) {
+                        const clone = response.clone();
+                        caches.open(CACHE_NAME).then((cache) => {
+                            cache.put(event.request, clone);
+                        });
+                    }
+                    return response;
+                })
+                .catch(() => undefined);
+
+            if (cached) return cached;
+
+            if (event.request.mode === "navigate") {
+                return networkFetch.then((response) => {
+                    if (response && response.ok) return response;
+                    return caches.match("/index.html").then((fallback) => {
+                        return (
+                            fallback ||
+                            new Response("", {
+                                status: 408,
+                                statusText: "Request Timeout",
+                            })
+                        );
                     });
-                }
-                return response;
-            })
-            .catch(() => {
-                return caches.match(event.request).then((cached) => {
-                    return (
-                        cached ||
-                        new Response("", {
-                            status: 408,
-                            statusText: "Request Timeout",
-                        })
-                    );
                 });
-            }),
+            }
+
+            return networkFetch.then((response) => {
+                if (response && response.ok) return response;
+                return (
+                    cached ||
+                    new Response("", {
+                        status: 408,
+                        statusText: "Request Timeout",
+                    })
+                );
+            });
+        }),
     );
 });

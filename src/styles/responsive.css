@@ -109,7 +109,7 @@
      * Reduce sus dimensiones un 20% centrado para evitar recortes en la combinación.
      */
     .cubo_card {
-        margin: 5px auto !important;
+        margin: 5px 0 !important;
         transform: scale(0.8); 
         transform-origin: center;
     }

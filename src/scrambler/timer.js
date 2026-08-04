@@ -8,6 +8,9 @@ import { contenedor } from "../database/DB_render.js";
 export const cronometro = document.querySelector(".time");
 const notacion = document.querySelector(".notacion");
 const manually_times = document.querySelector(".manually_times");
+const manually_group = document.querySelector(".manually-group");
+const manually_quick = document.querySelector(".manually-quick");
+const toast = document.querySelector(".toast");
 const ocultar_elementos = document.querySelector(".ocultar");
 
 // Estados de temporización globales
@@ -19,6 +22,15 @@ let useInspection = false;
 // Variables de exportación globales que informan de forma síncrona a la factoría de solves (+2 / DNF)
 export let penalizacionMasDos = false;
 export let penalizacionDNF = false;
+
+// Bandera global que avisa si hay una solve/inspección en curso para bloquear recargas accidentales
+let timerActivo = false;
+
+window.addEventListener("beforeunload", (event) => {
+    if (!timerActivo) return;
+    event.preventDefault();
+    event.returnValue = "";
+});
 
 /* =========================================================
    ACTUALIZAR TIMER
@@ -130,6 +142,99 @@ function resetPenalties() {
 }
 
 /* =========================================================
+   TOGGLE MANUAL UI
+   Alterna la interfaz del modo de entrada manual (Stackmat): cronómetro oculto,
+   input visible + botones rápidos + pista de formato. Enfoca el input únicamente
+   en la transición oculto -> visible para no robar foco en el polling de main.js.
+========================================================= */
+export function toggleManualUI(show) {
+    const wasVisible = manually_times.style.display === "flex";
+
+    cronometro.style.display = show ? "none" : "flex";
+    manually_times.style.display = show ? "flex" : "none";
+    if (manually_group) manually_group.style.display = show ? "flex" : "none";
+
+    if (show && !wasVisible) {
+        requestAnimationFrame(() => manually_times.focus());
+    }
+}
+
+/* =========================================================
+   SHOW TOAST
+   Notificación transitoria de bajo perfil para feedback de guardado (Stackmat).
+   duration en ms; por defecto 1800.
+========================================================= */
+let toastTimer = null;
+function showToast(message, type = "", duration = 1800) {
+    if (!toast) return;
+
+    toast.textContent = message;
+    toast.className = `toast show${type ? ` toast-${type}` : ""}`;
+
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+        toast.classList.remove("show");
+    }, duration);
+}
+
+/* =========================================================
+   NOTIFY MANUAL ACTIVE
+   Recuerda los formatos aceptados del modo manual mediante el toast
+   cada vez que el usuario activa la opción en configuración (3 s).
+========================================================= */
+const MANUAL_HINT_MSG =
+    "Type the time and press Enter — formats: 12.34 · 1:02.45 · 1:05:32.10 · DNF · +2";
+
+export function notifyManualActive() {
+    showToast(MANUAL_HINT_MSG, "", 3000);
+}
+
+/* =========================================================
+   FLASH MANUAL
+   Feedback visual breve sobre la caja de entrada manual (éxito verde / error rojo).
+========================================================= */
+let manualFlashTimer = null;
+function flashManual(state) {
+    if (!manually_times) return;
+
+    manually_times.classList.remove("success", "error");
+    // Fuerza el reinicio de la animación si se repite el mismo estado
+    void manually_times.offsetWidth;
+    manually_times.classList.add(state);
+
+    clearTimeout(manualFlashTimer);
+    manualFlashTimer = setTimeout(() => {
+        manually_times.classList.remove("success", "error");
+    }, 500);
+}
+
+/* =========================================================
+   MANUAL QUICK BUTTONS (DNF / +2)
+   Rellenan la caja de entrada sin guardar: el usuario confirma con Enter.
+========================================================= */
+manually_quick?.addEventListener("click", (e) => {
+    const btn = e.target.closest(".manually-quick-btn");
+    if (!btn) return;
+
+    const value = btn.dataset.quick;
+    const current = manually_times.value.trim();
+
+    if (value === "DNF") {
+        manually_times.value = "DNF";
+    } else if (value === "+2") {
+        // Evita duplicados y colisiones con DNF
+        if (current.endsWith("+2")) return;
+        manually_times.value = current === "DNF" ? "+2" : `${current}+2`;
+    }
+
+    manually_times.focus();
+    manually_times.setSelectionRange(
+        manually_times.value.length,
+        manually_times.value.length,
+    );
+});
+
+/* =========================================================
    MAIN TIMER EVENTS
    Gestor neurálgico que controla la máquina de estados del cronómetro por teclado.
 ========================================================= */
@@ -189,6 +294,7 @@ export function eventosTimer() {
         if (corriendo) {
             clearInterval(intervalo);
             corriendo = false;
+            timerActivo = false;
             presionado = false;
 
             // Captura matemática de precisión temporal absoluta
@@ -295,9 +401,13 @@ export function eventosTimer() {
             document.activeElement.isContentEditable ||
             document.activeElement === notacion;
 
+        // Enter admite teclado físico (Enter), numérico 3x3 (NumpadEnter) y móvil (key === "Enter", code vacío)
+        const esEnter =
+            e.key === "Enter" || e.code === "Enter" || e.code === "NumpadEnter";
+
         if (esInput) {
             // Si está enfocado en un input de guardado manual, la única tecla admitida para guardar es Enter
-            if (!(manualState && e.code === "Enter")) {
+            if (!(manualState && esEnter)) {
                 return;
             }
         }
@@ -311,12 +421,21 @@ export function eventosTimer() {
         }
 
         // Modo de inserción por teclado de tiempos (Manual Mode) activo
-        if (manualState && e.code === "Enter") {
+        if (manualState && esEnter) {
+            // Preserva el valor por si la entrada es inválida (arrayInfo lo limpia internamente)
+            const prevValue = manually_times.value;
             const data = arrayInfo();
-            if (data) añadir(data);
 
-            menuScramble[0].click(); // Fuerza la renovación del scramble actual
-            manually_times.value = ""; // Formatea de vuelta la caja de texto numérico
+            if (data) {
+                añadir(data);
+                menuScramble[0].click(); // Fuerza la renovación del scramble actual
+                showToast("Solve saved", "success");
+                flashManual("success");
+            } else {
+                manually_times.value = prevValue; // Conserva el texto para corregirlo
+                showToast("Invalid time", "error");
+                flashManual("error");
+            }
             return;
         }
 
@@ -327,6 +446,7 @@ export function eventosTimer() {
 
             corriendo = false;
             enInspeccion = false;
+            timerActivo = false;
             preparandoDesdeInspeccion = false;
             presionado = false;
             presionInicio = null;
@@ -369,6 +489,7 @@ export function eventosTimer() {
 
             // Conmuta e inicia el cronómetro oficial de la resolución al soltar la barra espaciadora
             corriendo = true;
+            timerActivo = true;
             inicio = new Date();
             cronometro.textContent = hideTimeState ? "--" : "0.00";
             intervalo = setInterval(actualizar, 10);
@@ -385,6 +506,7 @@ export function eventosTimer() {
             // Opción A: Inicializa la cuenta regresiva estricta de 15 segundos de la WCA
             if (useInspection) {
                 enInspeccion = true;
+                timerActivo = true;
                 resetPenalties();
                 let transcurrido = 0;
                 cronometro.textContent = "15";
@@ -415,6 +537,7 @@ export function eventosTimer() {
                 // Opción B: Disparo limpio directo tradicional (Arranque instantáneo sin inspección previa)
             } else {
                 corriendo = true;
+                timerActivo = true;
                 inicio = new Date();
                 cronometro.textContent = hideTimeState ? "--" : "0.00";
                 intervalo = setInterval(actualizar, 10);
