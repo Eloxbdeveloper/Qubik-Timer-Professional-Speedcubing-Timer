@@ -11,7 +11,26 @@ import { formatTime, formatSolveDate } from "../utils/solve_format.js";
   con los detalles de un solve específico (tiempo, scramble, penalizaciones, render del cubo).
   Las mutaciones (borrar / +2 / DNF) operan sobre el container por solve.id.
 */
-export const crearCard = (solve, modificable = true) => {
+
+/**
+ * Resuelve la preferencia de visualización (2D/3D) desde la configuración global.
+ * Migración única (F7): si el usuario guardó "3D" en la clave legacy
+ * "quibik_global_visualization" y la config aún no lo refleja, se persiste en la
+ * config para no perder la preferencia previa.
+ * @returns {Promise<string>} "2D" | "3D"
+ */
+async function obtenerVisualizacion() {
+    const config = await getContainer().settingsService.getConfig();
+    const legacy = localStorage.getItem("quibik_global_visualization");
+    if (legacy === "3D" && (config.visualization ?? "2D") === "2D") {
+        await getContainer().settingsService.setConfig({ ...config, visualization: "3D" });
+        localStorage.removeItem("quibik_global_visualization");
+        return "3D";
+    }
+    return config.visualization ?? "2D";
+}
+
+export const crearCard = async (solve, modificable = true) => {
 
     // Contenedor principal de fondo oscuro (modal/overlay)
     const overlayCard = document.createElement("div")
@@ -75,8 +94,8 @@ export const crearCard = (solve, modificable = true) => {
 
     select_visualitation_card.append(select_option_2D, select_option_3D)
 
-    // Recupera la preferencia global de localStorage (si no existe ninguna, por defecto será "2D")
-    const preferenciaGlobal = localStorage.getItem("qubik_global_visualization") || "2D";
+    // Recupera la preferencia de visualización de la configuración global (default "2D")
+    const preferenciaGlobal = await obtenerVisualizacion();
     select_visualitation_card.value = preferenciaGlobal;
 
     // Penalización vigente de la tarjeta (se conmuta en memoria antes de persistir)
@@ -186,14 +205,19 @@ export const crearCard = (solve, modificable = true) => {
     twistyplayer.setAttribute("control-panel", "none")
     twistyplayer.setAttribute("hint-facelets", "none")
 
-    // Evento para actualizar y guardar la preferencia global en localStorage y sincronizar las cartas abiertas
-    select_visualitation_card.addEventListener("change", (e) => {
+    // Evento para actualizar la preferencia global en la configuración y sincronizar
+    // el selector principal (cubo) junto con las cartas abiertas
+    select_visualitation_card.addEventListener("change", async (e) => {
         const nuevoValor = e.target.value; // "2D" o "3D"
-        
-        // Guarda la preferencia general en el navegador
-        localStorage.setItem("qubik_global_visualization", nuevoValor);
+        // Persiste la preferencia en la configuración global
+        const config = await getContainer().settingsService.getConfig();
+        await getContainer().settingsService.setConfig({ ...config, visualization: nuevoValor });
 
-        // Sincroniza únicamente los selectores y visualizadores de las cartas abiertas actualmente
+        // Sincroniza el cubo principal y los visualizadores de las cartas abiertas actualmente
+        const cubePrincipal = document.querySelector(".cubo .cube_image");
+        if (cubePrincipal) cubePrincipal.visualization = nuevoValor;
+
+        // Sincroniza los selectores y visualizadores de las cartas abiertas actualmente
         document.querySelectorAll(".select_visualitation_card").forEach(sel => {
             sel.value = nuevoValor;
         });

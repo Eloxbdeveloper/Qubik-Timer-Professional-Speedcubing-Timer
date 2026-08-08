@@ -178,8 +178,8 @@ export async function crearCardStats(stats, actual) {
         }
 
         // Dispara el visualizador de tarjetas generales al pulsar en ver solve (marcado como no modificable)
-        btnView.addEventListener("click", () => {
-            crearCard(solve, false);
+        btnView.addEventListener("click", async () => {
+            await crearCard(solve, false);
         });
     }
 

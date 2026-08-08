@@ -115,8 +115,8 @@ export const dataDiv = (idx, solve) => {
     })
 
     // Al pulsar directamente sobre el texto del tiempo se invoca el renderizador para abrir el modal descriptivo
-    time.addEventListener("click", () => {
-        crearCard(solve, true)
+    time.addEventListener("click", async () => {
+        await crearCard(solve, true)
     })
 
     // Inserta el nuevo registro al inicio del archivador (orden descendente para visualizar el solve más reciente arriba)

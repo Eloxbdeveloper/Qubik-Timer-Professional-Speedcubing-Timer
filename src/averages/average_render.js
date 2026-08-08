@@ -179,7 +179,7 @@ export const crearPromedios = async () => {
     // y pinta una tarjeta con los detalles particulares (tiempo, scramble específico, penalización, etc.)
     async function single_obj() {
         const best = bestSingleEffective(solves)
-        if (best) crearCard(best.solve, false)
+        if (best) await crearCard(best.solve, false)
     }
 
     h2Single.addEventListener("click", single_obj)
