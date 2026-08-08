@@ -7,8 +7,8 @@
 
 import { PENALTY, PLUS_TWO_MS } from "../domain/constants.js";
 
-/** Límite de tiempo manual aceptado (2 horas) en milisegundos. */
-const MAX_MANUAL_MS = 7200 * 1000;
+/** Límite de tiempo manual aceptado (1 hora) en milisegundos. */
+const MAX_MANUAL_MS = 1 * 60 * 60 * 1000;
 
 /**
  * Convierte una cadena de tiempo a milisegundos enteros.
@@ -82,12 +82,14 @@ export function formatMsToTime(ms) {
 /**
  * Parsea una entrada manual completa ("12.34", "1:02.45", "DNF", "12.34+2").
  * Centraliza la detección de tokens de penalización y las validaciones del
- * modo manual (base requerida para +2, tiempo 0 inválido salvo DNF, 2 h máx).
+ * modo manual (base requerida para +2, tiempo 0 inválido salvo DNF, 1 h máx).
  * @param {string} value
  * @returns {{ timeMs: number, penalty: null | "+2" | "DNF" } | null}
  */
 export function parseManualEntry(value) {
-    const raw = String(value ?? "").trim().toUpperCase();
+    const raw = String(value ?? "")
+        .trim()
+        .toUpperCase();
     if (raw === "") return null;
 
     const esDNF = raw === "DNF";
