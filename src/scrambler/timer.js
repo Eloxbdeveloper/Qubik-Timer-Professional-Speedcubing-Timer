@@ -1,27 +1,32 @@
 import { menuScramble, isEditable } from "./render.js";
 import { añadir } from "../database/crud.js";
-import { arrayInfo } from "../solves/solve_factory.js";
 import { dbReady } from "../database/init_DB.js";
 import { contenedor } from "../database/DB_render.js";
+import { notacion } from "./scrambler_engine.js";
+import { getActiveSession } from "../sessions/sessions.js";
+import { sessionIdFor } from "../sessions/combo.js";
+import { buildSolve } from "../solves/solve_factory.js";
+import { toLegacyRecord } from "../solves/legacy_solve_adapter.js";
+import { formatMsToTime, parseManualEntry } from "../utils/time_format.js";
+import { PENALTY } from "../domain/constants.js";
 
 // Captura de nodos clave de la UI interactiva del timer
 export const cronometro = document.querySelector(".time");
-const notacion = document.querySelector(".notacion");
 const manually_times = document.querySelector(".manually_times");
 const manually_group = document.querySelector(".manually-group");
 const manually_quick = document.querySelector(".manually-quick");
 const toast = document.querySelector(".toast");
 const ocultar_elementos = document.querySelector(".ocultar");
 
-// Estados de temporización globales
+// Estados de temporización globales (tiempo en milisegundos nativos)
 let inicio = null;
+let elapsedMs = 0;
 let manualState = false;
 let hideTimeState = false;
 let useInspection = false;
 
-// Variables de exportación globales que informan de forma síncrona a la factoría de solves (+2 / DNF)
-export let penalizacionMasDos = false;
-export let penalizacionDNF = false;
+// Penalización única de la solve en curso (null | "+2" | "DNF")
+let penalizacion = PENALTY.NONE;
 
 // Bandera global que avisa si hay una solve/inspección en curso para bloquear recargas accidentales
 let timerActivo = false;
@@ -34,51 +39,26 @@ window.addEventListener("beforeunload", (event) => {
 
 /* =========================================================
    ACTUALIZAR TIMER
-   Callback recurrente encargado de calcular la diferencia exacta en milisegundos
-   y refrescar continuamente el texto del cronómetro con formato adaptativo (ss.ss, mm:ss.ss, hh:mm:ss.ss).
+   Callback recurrente que calcula la diferencia exacta en milisegundos
+   y refresca el cronómetro con formato adaptativo (SS.SS, M:SS.SS, H:MM:SS.SS).
 ========================================================= */
 function actualizar() {
     if (!inicio) return;
 
-    const ahora = new Date();
-    const tiempoTranscurrido = ahora - inicio;
-    const totalSegundos = tiempoTranscurrido / 1000;
-
-    // Lógica de privacidad: Si ocultarTiempo está activo, congela la pantalla con un texto plano
+    // Lógica de privacidad: Si ocultarTiempo está activo, congela la pantalla
     if (hideTimeState) {
         cronometro.textContent = "solving";
         return;
     }
 
-    // Formateo dinámico según la magnitud del tiempo transcurrido
-    if (totalSegundos < 60) {
-        cronometro.textContent = totalSegundos.toFixed(2);
-    } else if (totalSegundos < 3600) {
-        const minutos = Math.floor(totalSegundos / 60);
-        const segundosRestantes = totalSegundos % 60;
-        const segundosStr =
-            segundosRestantes < 10
-                ? "0" + segundosRestantes.toFixed(2)
-                : segundosRestantes.toFixed(2);
-        cronometro.textContent = `${minutos}:${segundosStr}`;
-    } else {
-        const horas = Math.floor(totalSegundos / 3600);
-        const minutosRestantes = Math.floor((totalSegundos % 3600) / 60);
-        const segundosRestantes = totalSegundos % 60;
-        const minutosStr =
-            minutosRestantes < 10 ? "0" + minutosRestantes : minutosRestantes;
-        const segundosStr =
-            segundosRestantes < 10
-                ? "0" + segundosRestantes.toFixed(2)
-                : segundosRestantes.toFixed(2);
-        cronometro.textContent = `${horas}:${minutosStr}:${segundosStr}`;
-    }
+    cronometro.textContent = formatMsToTime(Date.now() - inicio);
 }
 
 /* =========================================================
    REFRESH CONFIG
-   Consulta de manera asíncrona el almacén de configuración de IndexedDB para
-   sincronizar en memoria las preferencias de uso del cronómetro.
+   Consulta el almacén de configuración legacy de IndexedDB para
+   sincronizar en memoria las preferencias del cronómetro.
+   (Su migración a settings_repo se realiza en F6.)
 ========================================================= */
 export async function refreshManualState() {
     const db = await dbReady;
@@ -94,28 +74,24 @@ export async function refreshManualState() {
         const prevManual = manualState;
         const prevHide = hideTimeState;
 
-        // Busca de forma selectiva cada bandera de configuración guardada por el usuario
         const manualConfig = datos.find(
             (item) => item.configuration === "ingresoManual",
         );
-
         const hideConfig = datos.find(
             (item) => item.configuration === "ocultarTiempo",
         );
-
         const inspectionConfig = datos.find(
             (item) => item.configuration === "inspeccion",
         );
 
-        // Mapea valores recuperados o fallback por defecto en falso
         manualState = manualConfig ? manualConfig.state : false;
         hideTimeState = hideConfig ? hideConfig.state : false;
         useInspection = inspectionConfig ? inspectionConfig.state : false;
 
         /* =========================================================
         RESET VISUAL STATES
-        Alinea el texto del cronómetro de forma limpia si las flags mutaron en plena ejecución
-    ========================================================= */
+        Alinea el texto del cronómetro si las flags mutaron en plena ejecución
+        ========================================================= */
         if (prevManual === true && manualState === false) {
             cronometro.textContent = "0.00";
             cronometro.style.color = "#f5f5f5";
@@ -134,18 +110,42 @@ export async function refreshManualState() {
 
 /* =========================================================
    RESET PENALTIES
-   Limpia las banderas de infracción reglamentaria antes de procesar una nueva solve
+   Limpia la penalización de la solve en curso antes de una nueva.
 ========================================================= */
 function resetPenalties() {
-    penalizacionMasDos = false;
-    penalizacionDNF = false;
+    penalizacion = PENALTY.NONE;
+}
+
+/* =========================================================
+   GUARDAR SOLVE
+   Construye el shape nuevo vía factory pura, lo convierte al registro
+   legacy mediante el adapter temporal y lo persiste. Fire-and-forget.
+========================================================= */
+async function guardarSolve(timeMs, penalty, scramble) {
+    try {
+        const sesion = await getActiveSession();
+        if (!sesion) return;
+
+        const solve = buildSolve({
+            sessionId: sessionIdFor(sesion.event, sesion.modality, sesion.session),
+            event: sesion.event,
+            modality: sesion.modality,
+            timeMs,
+            scramble,
+            penalty,
+        });
+
+        añadir(toLegacyRecord(solve));
+    } catch (error) {
+        console.error("Error al guardar el solve:", error);
+    }
 }
 
 /* =========================================================
    TOGGLE MANUAL UI
    Alterna la interfaz del modo de entrada manual (Stackmat): cronómetro oculto,
-   input visible + botones rápidos + pista de formato. Enfoca el input únicamente
-   en la transición oculto -> visible para no robar foco en el polling de main.js.
+   input visible + botones rápidos + pista de formato. Enfoca el input solo en
+   la transición oculto -> visible para no robar foco en el polling de main.js.
 ========================================================= */
 export function toggleManualUI(show) {
     const wasVisible = manually_times.style.display === "flex";
@@ -161,7 +161,7 @@ export function toggleManualUI(show) {
 
 /* =========================================================
    SHOW TOAST
-   Notificación transitoria de bajo perfil para feedback de guardado (Stackmat).
+   Notificación transitoria para feedback de guardado (Stackmat).
    duration en ms; por defecto 1800.
 ========================================================= */
 let toastTimer = null;
@@ -297,45 +297,16 @@ export function eventosTimer() {
             timerActivo = false;
             presionado = false;
 
-            // Captura matemática de precisión temporal absoluta
-            const totalSegundos = (new Date() - inicio) / 1000;
-
-            // Asigna el formato correcto al detener el cronómetro de forma definitiva
-            if (totalSegundos < 60) {
-                cronometro.textContent = totalSegundos.toFixed(2);
-            } else if (totalSegundos < 3600) {
-                const minutos = Math.floor(totalSegundos / 60);
-                const segundosRestantes = totalSegundos % 60;
-                const segundosStr =
-                    segundosRestantes < 10
-                        ? "0" + segundosRestantes.toFixed(2)
-                        : segundosRestantes.toFixed(2);
-                cronometro.textContent = `${minutos}:${segundosStr}`;
-            } else {
-                const horas = Math.floor(totalSegundos / 3600);
-                const minutosRestantes = Math.floor(
-                    (totalSegundos % 3600) / 60,
-                );
-                const segundosRestantes = totalSegundos % 60;
-                const minutosStr =
-                    minutosRestantes < 10
-                        ? "0" + minutosRestantes
-                        : minutosRestantes;
-                const segundosStr =
-                    segundosRestantes < 10
-                        ? "0" + segundosRestantes.toFixed(2)
-                        : segundosRestantes.toFixed(2);
-                cronometro.textContent = `${horas}:${minutosStr}:${segundosStr}`;
-            }
-
+            // Captura matemática de precisión temporal absoluta (ms nativos)
+            elapsedMs = Date.now() - inicio;
             inicio = null;
+            cronometro.textContent = formatMsToTime(elapsedMs);
 
             // Re-despliega de vuelta los elementos difuminados de la UI
             if (ocultar_elementos) ocultar_elementos.classList.remove("activo");
 
-            // Empaqueta y despacha el solve construido hacia el módulo CRUD de IndexedDB
-            const data = arrayInfo();
-            if (data) añadir(data);
+            // Empaqueta el solve con el shape nuevo y lo persiste (adapter legacy temporal)
+            guardarSolve(elapsedMs, penalizacion, notacion.value);
 
             resetPenalties();
             menuScramble[0].click(); // Genera automáticamente el nuevo scramble consecutivo
@@ -422,12 +393,12 @@ export function eventosTimer() {
 
         // Modo de inserción por teclado de tiempos (Manual Mode) activo
         if (manualState && esEnter) {
-            // Preserva el valor por si la entrada es inválida (arrayInfo lo limpia internamente)
             const prevValue = manually_times.value;
-            const data = arrayInfo();
+            const entrada = parseManualEntry(manually_times.value);
 
-            if (data) {
-                añadir(data);
+            if (entrada) {
+                guardarSolve(entrada.timeMs, entrada.penalty, notacion.value);
+                manually_times.value = ""; // Limpia la caja tras guardar
                 menuScramble[0].click(); // Fuerza la renovación del scramble actual
                 showToast("Solve saved", "success");
                 flashManual("success");
@@ -490,7 +461,7 @@ export function eventosTimer() {
             // Conmuta e inicia el cronómetro oficial de la resolución al soltar la barra espaciadora
             corriendo = true;
             timerActivo = true;
-            inicio = new Date();
+            inicio = Date.now();
             cronometro.textContent = hideTimeState ? "--" : "0.00";
             intervalo = setInterval(actualizar, 10);
             cronometro.style.color = "#f5f5f5";
@@ -520,15 +491,14 @@ export function eventosTimer() {
                         cronometro.textContent = restante;
                     } else if (restante === 0) {
                         // Ventana crítica: Excedió los 15 segundos -> Aplica penalización reglamentaria +2 segundos
-                        penalizacionMasDos = true;
+                        penalizacion = PENALTY.PLUS_TWO;
                         cronometro.textContent = "+2";
                         cronometro.style.color = "#ff6347";
                     } else if (restante === -1) {
                         cronometro.textContent = "+2";
                     } else {
-                        // Superó el umbral límite de la ventana límite de inspección de 17s total -> El solve se declara DNF
-                        penalizacionMasDos = false;
-                        penalizacionDNF = true;
+                        // Superó el umbral límite de la ventana de inspección de 17s total -> El solve se declara DNF
+                        penalizacion = PENALTY.DNF;
                         cronometro.textContent = "DNF";
                         cronometro.style.color = "red";
                     }
@@ -538,7 +508,7 @@ export function eventosTimer() {
             } else {
                 corriendo = true;
                 timerActivo = true;
-                inicio = new Date();
+                inicio = Date.now();
                 cronometro.textContent = hideTimeState ? "--" : "0.00";
                 intervalo = setInterval(actualizar, 10);
                 cronometro.style.color = "#f5f5f5";

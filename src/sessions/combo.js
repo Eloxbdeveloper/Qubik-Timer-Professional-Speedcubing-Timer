@@ -1,4 +1,9 @@
-import { MODALITY, MODALITY_LABELS } from "../domain/constants.js";
+import {
+    MODALITY,
+    MODALITY_LABELS,
+    MAX_SESSIONS_PER_EVENT,
+    listCombos,
+} from "../domain/constants.js";
 
 /**
  * Helpers puros para el modelo [evento, modalidad] (combo).
@@ -141,6 +146,22 @@ export function legacySessionNumber(categoriaLegacy) {
  */
 export function defaultSessionName(slot) {
   return `Session ${slot}`;
+}
+
+/**
+ * Id de sesión determinístico basado en combo + slot.
+ * Forward-compatible con F6: si el seed de la tabla `sessions` inserta en el
+ * orden de listCombos() × slot, los ids generados aquí coinciden con los reales.
+ * @param {string} event @param {string} modality @param {number} slot
+ * @returns {number} Id positivo, o -1 si el combo no es válido.
+ */
+export function sessionIdFor(event, modality, slot) {
+  const combos = listCombos();
+  const index = combos.findIndex(
+    (combo) => combo.event === event && combo.modality === modality,
+  );
+  if (index === -1) return -1;
+  return index * MAX_SESSIONS_PER_EVENT + slot;
 }
 
 /** Sufijos de modalidad expuestos (reutiliza MODALITY_LABELS para la UI). */
