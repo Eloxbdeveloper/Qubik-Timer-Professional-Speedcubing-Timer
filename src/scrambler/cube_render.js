@@ -1,5 +1,5 @@
 // Contenedor principal del cubo en el DOM (donde se inyectarán las caras).
-import { select_categoria, select_sessiones } from "../sessions/sessions.js"
+import { getCombo } from "../sessions/sessions.js"
 
 export const cubo = document.querySelector(".cubo")
 
@@ -15,7 +15,7 @@ export const colors = ["white", "blue", "green", "yellow", "red", "orange"]
  * Cada cara se modela como un contenedor que aloja exactamente 9 fichas individuales (sub-grilla 3x3).
  */
 export function crearCaras(div) {
-    if(select_categoria.value == "3x3" || select_categoria.value == "3x3 OH" || select_categoria.value == "3x3 Blind" ){
+    if(getCombo().event == "3x3x3" ){
     // Itera a través del arreglo de colores para construir secuencialmente cada una de las 6 caras
     for (let color of colors) {
 

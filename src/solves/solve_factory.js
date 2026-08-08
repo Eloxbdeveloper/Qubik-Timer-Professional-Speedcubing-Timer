@@ -1,7 +1,8 @@
 import { notacion } from "../scrambler/scrambler_engine.js";
 // Importamos las referencias de penalización actuales del módulo del cronómetro
 import { cronometro, penalizacionMasDos, penalizacionDNF } from "../scrambler/timer.js";
-import { select_categoria } from "../sessions/sessions.js"; // Importamos la referencia al select de categoría para determinar el tipo de scramble
+import { getCombo } from "../sessions/sessions.js"; // Combo activo [evento, modalidad] para tipar el solve
+import { comboLabel } from "../sessions/combo.js";
 
 // Referencia al campo de inserción manual de tiempos de la interfaz
 const manually_times = document.querySelector(".manually_times");
@@ -170,8 +171,8 @@ export const arrayInfo = () => {
 
         timeDNF: "DNF",
 
-        // Asignación dinámica basada en el valor actual del select de categoría
-        typeCube: select_categoria ? select_categoria.value : "3x3"
+        // Asignación dinámica basada en el combo activo [evento, modalidad]
+        typeCube: comboLabel(getCombo().event, getCombo().modality)
     };
 
     return solve;

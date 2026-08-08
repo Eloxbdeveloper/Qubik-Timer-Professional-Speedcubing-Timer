@@ -228,12 +228,13 @@
 }
 
 /**
- * Componente Select customizado (Categorías / Sesiones).
+ * Componente Select customizado (Evento / Modalidad / Sesiones).
  * - Resetea los estilos de flechas nativos del sistema operativo mediante `appearance: none`.
  * - Inyecta dinámicamente un vector SVG en Base64 que dibuja una flecha minimalista clara.
  * - Aplica tipografía temática y dimensiones de padding que evitan solapamiento del texto con la flecha.
  */
-.select_categoria,
+.select_evento,
+.select_modalidad,
 .select_sesiones {
     appearance: none;
     -webkit-appearance: none;
@@ -267,10 +268,16 @@
     outline: none;
 }
 
+.select_modalidad:disabled {
+    opacity: 0.55;
+    cursor: default;
+}
+
 /**
  * Efecto Glow/Brillo sutil en bordes y sombras al enfocar o pasar el cursor por los dropdowns.
  */
-.select_categoria:hover,
+.select_evento:hover,
+.select_modalidad:hover:not(:disabled),
 .select_sesiones:hover {
     border-color: rgba(255, 255, 255, 0.18);
 
@@ -283,7 +290,8 @@
  * Estilización de las opciones nativas de la lista desplegable (Dropdown Options).
  * Mantiene la coherencia de fondo oscuro e idénticos parámetros tipográficos que el selector superior.
  */
-.select_categoria option,
+.select_evento option,
+.select_modalidad option,
 .select_sesiones option {
     background-color: #161616;
     color: #eaeaea;
@@ -298,7 +306,61 @@
  * Optimización de renderizado para navegadores modernos (Chromium / Webkit).
  * Fuerza al motor del navegador a adoptar un esquema de color oscuro nativo para barras de scroll e interfaces internas del tag select.
  */
-.select_categoria,
+.select_evento,
+.select_modalidad,
 .select_sesiones {
     color-scheme: dark;
+}
+
+/**
+ * Grupo sesión: select dinámico + botones de renombrar / eliminar.
+ */
+.session-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+/**
+ * Botones de acción de sesión (Renombrar / Eliminar).
+ * Comparten el lenguaje visual de los selects: fondo oscuro, borde sutil y glow al hover.
+ */
+.btn-session {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 30px;
+    height: 30px;
+
+    padding: 0;
+
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: #212121;
+    color: #eaeaea;
+
+    cursor: pointer;
+    transition: 0.2s ease;
+    outline: none;
+}
+
+.btn-session .icon {
+    width: 15px;
+    height: 15px;
+}
+
+.btn-session:hover {
+    border-color: rgba(255, 255, 255, 0.18);
+    box-shadow:
+        0 0 25px rgba(255, 255, 255, 0.08),
+        inset 0 0 10px rgba(255, 255, 255, 0.02);
+}
+
+.btn-session-rename:hover {
+    color: #ffb74d;
+}
+
+.btn-session-delete:hover {
+    color: #ff5252;
 }

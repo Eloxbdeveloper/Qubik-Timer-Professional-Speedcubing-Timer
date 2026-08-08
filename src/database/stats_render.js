@@ -8,6 +8,8 @@ import { arrayDB } from "./average_DB.js";
 import { contenedor } from "./DB_render.js";
 import { crearCard } from "./cards_render.js";
 import { formatSecondsToTime } from "../utils/time_format.js";
+import { getCombo } from "../sessions/sessions.js";
+import { comboLabel } from "../sessions/combo.js";
 
 /*
   crearCardStats(stats, actual)
@@ -64,7 +66,8 @@ export async function crearCardStats(stats, actual) {
     // Botón informativo del tipo de cubo/evento seleccionado
     const btnCube = document.createElement("button");
     btnCube.classList.add("btn_card_end", "typecube_stats");
-    btnCube.textContent = "3x3";
+    const { event: eventoCubo, modality: modalidadCubo } = getCombo();
+    btnCube.textContent = comboLabel(eventoCubo, modalidadCubo);
     card.appendChild(btnCube);
 
     // Lista contenedora donde se inyectará secuencialmente cada solve implicado

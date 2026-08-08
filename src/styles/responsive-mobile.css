@@ -172,7 +172,8 @@
         margin-left: 3em;
     }
 
-    .select_categoria,
+    .select_evento,
+    .select_modalidad,
     .select_sesiones {
         min-width: 0;
         width: auto;
@@ -184,6 +185,12 @@
         background-position: calc(100% - 10px) 50%;
         overflow: hidden;
         text-overflow: ellipsis;
+    }
+
+    .session-group .btn-session {
+        width: 28px;
+        height: 28px;
+        border-radius: 12px;
     }
 
     /* ----------------------------------------------------------------------
@@ -596,7 +603,8 @@
         overflow: hidden;
     }
 
-    .select_categoria,
+    .select_evento,
+    .select_modalidad,
     .select_sesiones {
         flex: 1 1 0;
         max-width: 155px;
@@ -607,6 +615,23 @@
         padding: 5px 28px 5px 12px;
         overflow: hidden;
         text-overflow: ellipsis;
+    }
+
+    .session-group {
+        flex: 1 1 0;
+        min-width: 0;
+    }
+
+    .session-group .select_sesiones {
+        max-width: none;
+        width: 0;
+        flex: 1 1 0;
+    }
+
+    .session-group .btn-session {
+        width: 32px;
+        height: 32px;
+        flex-shrink: 0;
     }
 
     /* ----------------------------------------------------------------------
@@ -1212,7 +1237,8 @@
         padding: 14px 10px 6px 54px;
     }
 
-    .select_categoria,
+    .select_evento,
+    .select_modalidad,
     .select_sesiones {
         flex: 1 1 0;
         max-width: none;
@@ -1224,5 +1250,20 @@
         overflow: hidden;
         text-overflow: ellipsis;
         background-position: calc(100% - 6px) 50%;
+    }
+
+    .session-group {
+        flex: 1 1 0;
+        min-width: 0;
+    }
+
+    .session-group .select_sesiones {
+        flex: 1 1 0;
+        width: 0;
+    }
+
+    .session-group .btn-session {
+        width: 26px;
+        height: 26px;
     }
 }

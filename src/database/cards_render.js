@@ -3,9 +3,9 @@ import { db } from "./init_DB.js";
 import { scrambler} from "../scrambler/scrambler_engine.js"; 
 import { crearCaras } from "../scrambler/cube_render.js";         
 import { promedios_front } from "../averages/average_render.js";   
-import { obtenerStoreActivo } from "../sessions/sessions.js";
+import { obtenerStoreActivo, getCombo } from "../sessions/sessions.js";
+import { getScrambleConfig } from "../domain/constants.js";
 import { archivador, contenedor, dataDiv, verificarEstadoVacio } from "./DB_render.js";
-import { select_categoria } from "../sessions/sessions.js";
 import { parseTimeToSeconds, formatSecondsToTime } from "../utils/time_format.js";
 
 /*
@@ -299,47 +299,12 @@ export const crearCard = (dato, index, modificable) => {
     const twistyplayer = document.createElement("twisty-player")
     twistyplayer.classList.add("cube_image")
    
-    let event = select_categoria.value;
+    // Configuración del puzzle a partir del combo activo [evento, modalidad]
+    const { event, modality } = getCombo();
+    const config = getScrambleConfig(event, modality);
     let puzzleId = "3x3x3";
-
-    if (event == "3x3" || event == "3x3 OH") {
-        puzzleId = "3x3x3";
-    }
-    else if (event == "3x3 Blind") {
-        puzzleId = "3x3x3";
-    }
-    else if (event == "2x2") {
-        puzzleId = "2x2x2";
-    }
-    else if (event == "4x4" || event == "4x4 Blind") {
-        puzzleId = "4x4x4";
-    }
-    else if (event == "5x5" || event == "5x5 Blind") {
-        puzzleId = "5x5x5";
-    }
-    else if (event == "6x6") {
-        puzzleId = "6x6x6";
-    }
-    else if (event == "7x7") {
-        puzzleId = "7x7x7";
-    }
-    else if (event == "Skewb") {
-        puzzleId = "skewb";
-    }
-    else if (event == "Square-1") {
-        puzzleId = "square1";
-    }
-    else if (event == "Clock") {
-        puzzleId = "clock";
-    }
-    else if (event == "Megaminx") {
-        puzzleId = "megaminx";
-    }
-    else if (event == "Pyraminx") {
-        puzzleId = "pyraminx";
-    }
-    else if (event == "FTO") {
-        puzzleId = "fto";
+    if (config) {
+        puzzleId = config.puzzleId;
     }
 
     twistyplayer.setAttribute("puzzle", puzzleId)

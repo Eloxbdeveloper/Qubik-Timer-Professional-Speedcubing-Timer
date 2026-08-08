@@ -103,25 +103,22 @@ function generarClock() {
     return tokens.join(" ");
 }
 
-export function scrambleLocal(evento) {
+export function scrambleLocal(evento, modalidad) {
     switch (evento) {
-        case "2x2":
+        case "2x2x2":
             return generarSecuencia(["R", "L", "U", "D", "F", "B"], 9, OPUESTAS);
-        case "3x3":
+        case "3x3x3":
+            if (modalidad === "blindfolded") {
+                return generarSecuencia(["R", "L", "U", "D", "F", "B"], 25, OPUESTAS);
+            }
             return generarSecuencia(["R", "L", "U", "D", "F", "B"], 20, OPUESTAS);
-        case "3x3 OH":
-            return generarSecuencia(["R", "L", "U", "D", "F", "B"], 20, OPUESTAS);
-        case "3x3 Blind":
-            return generarSecuencia(["R", "L", "U", "D", "F", "B"], 25, OPUESTAS);
-        case "4x4":
-        case "4x4 Blind":
+        case "4x4x4":
             return generarSecuencia(carasBigCube(4), 40, OPUESTAS);
-        case "5x5":
-        case "5x5 Blind":
+        case "5x5x5":
             return generarSecuencia(carasBigCube(5), 60, OPUESTAS);
-        case "6x6":
+        case "6x6x6":
             return generarSecuencia(carasBigCube(6), 80, OPUESTAS);
-        case "7x7":
+        case "7x7x7":
             return generarSecuencia(carasBigCube(7), 100, OPUESTAS);
         case "Megaminx":
             return generarSecuencia(["U", "R", "D", "L", "F"], 60);

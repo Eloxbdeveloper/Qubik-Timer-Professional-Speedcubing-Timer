@@ -1,6 +1,7 @@
 import { movesRL, movesUD, movesFB } from "./rotations.js";
 import { colors } from "./cube_render.js";
-import { select_categoria } from "../sessions/sessions.js";
+import { getCombo } from "../sessions/sessions.js";
+import { getScrambleConfig } from "../domain/constants.js";
 import { cubo } from "./cube_render.js";
 import { isEditable } from "./render.js"; // Importamos el estado de edición si lo necesitas, o lo validamos con readOnly
 import { scrambleLocal } from "./scramble_local.js";
@@ -41,26 +42,7 @@ export const moves = [
 ];
 const twistyPlayer = document.querySelector(".cubo twisty-player");
 
-const EVENTOS_CUBING = {
-    "2x2": { id: "222", puzzleId: "2x2x2" },
-    "3x3": { id: "333", puzzleId: "3x3x3" },
-    "3x3 OH": { id: "333", puzzleId: "3x3x3" },
-    "3x3 Blind": { id: "333bf", puzzleId: "3x3x3" },
-    "4x4": { id: "444", puzzleId: "4x4x4" },
-    "4x4 Blind": { id: "444", puzzleId: "4x4x4" },
-    "5x5": { id: "555", puzzleId: "5x5x5" },
-    "5x5 Blind": { id: "555", puzzleId: "5x5x5" },
-    "6x6": { id: "666", puzzleId: "6x6x6" },
-    "7x7": { id: "777", puzzleId: "7x7x7" },
-    "Skewb": { id: "skewb", puzzleId: "skewb" },
-    "Square-1": { id: "sq1", puzzleId: "square1" },
-    "Clock": { id: "clock", puzzleId: "clock" },
-    "Megaminx": { id: "minx", puzzleId: "megaminx" },
-    "Pyraminx": { id: "pyram", puzzleId: "pyraminx" },
-    "FTO": { id: "fto", puzzleId: "fto" },
-};
-
-// Módulo bundleado localmente (scripts/build-vendor.mjs) para no depender de cdn.cubing.net.
+// Módulo bundleado localmente (scripts/build-vendor.js) para no depender de cdn.cubing.net.
 const URL_MODULO_CUBING = new URL(
     "../vendor/scramble.js",
     import.meta.url,
@@ -168,8 +150,8 @@ async function randomScrambleConRespaldo(idEvento) {
 }
 
 export async function generador() {
-    const event = select_categoria.value;
-    const config = EVENTOS_CUBING[event];
+    const { event, modality } = getCombo();
+    const config = getScrambleConfig(event, modality);
     let algoritmo = "";
 
     if (config) {
@@ -179,22 +161,22 @@ export async function generador() {
             twistyPlayer.setAttribute("puzzle", config.puzzleId);
         }
 
-        algoritmo = await randomScrambleConRespaldo(config.id);
+        algoritmo = await randomScrambleConRespaldo(config.cubingId);
 
         if (!algoritmo) {
             console.warn(
                 `[scramble] Módulo cubing no disponible, usando scramble local para "${event}".`,
             );
-            algoritmo = scrambleLocal(event);
+            algoritmo = scrambleLocal(event, modality);
             mostrarAvisoLocal();
         } else {
             ocultarAvisoLocal();
         }
     }
 
-    if (event == "7x7") {
+    if (event == "7x7x7") {
         notacion.style.fontSize = "16px";
-    } else if (event == "6x6" || event == "Megaminx") {
+    } else if (event == "6x6x6" || event == "Megaminx") {
         notacion.style.fontSize = "17px";
     } else {
         notacion.style.fontSize = "20px";
@@ -209,12 +191,14 @@ export async function scrambler() {
         algoritmo = await generador();
     } catch (err) {
         console.error("[scramble] Error inesperado generando scramble:", err);
-        algoritmo = scrambleLocal(select_categoria.value);
+        const { event, modality } = getCombo();
+        algoritmo = scrambleLocal(event, modality);
         mostrarAvisoLocal();
     }
 
     if (!algoritmo) {
-        algoritmo = scrambleLocal(select_categoria.value);
+        const { event, modality } = getCombo();
+        algoritmo = scrambleLocal(event, modality);
     }
 
     notacion.value = algoritmo

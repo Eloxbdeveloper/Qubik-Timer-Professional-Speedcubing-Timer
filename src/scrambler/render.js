@@ -1,6 +1,5 @@
 import { generador, scrambler } from "./scrambler_engine.js";
 import { cubo } from "./cube_render.js";
-import { select_categoria } from "../sessions/sessions.js";
 
 const notacion = document.querySelector(".notacion");
 
