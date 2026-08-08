@@ -138,8 +138,8 @@ export const crearPromedios = async () => {
         // Subfunción interactiva: Dispara una tarjeta emergente (Modal/Card) con el desglose de estadísticas
         async function card() {
 
-            // Solo abre si el promedio posee un valor numérico procesable (se descartan vacíos y penalizaciones totales)
-            if (p1.textContent != "--" && p1.textContent != "DNF") {
+            // Solo abre si el promedio posee datos procesables (se descartan solo los vacíos)
+            if (p1.textContent != "--") {
 
                 const modoActual = sel1.value === "Best" ? false : true
                 crearCardStats(i, modoActual) // Renderiza la ventana de detalle estadístico

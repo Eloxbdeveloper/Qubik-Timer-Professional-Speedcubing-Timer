@@ -179,12 +179,13 @@
         width: auto;
         max-width: 140px;
         height: 28px;
-        padding: 4px 24px 4px 10px;
+        padding: 4px 24px;
         font-size: 11px;
         border-radius: 12px;
         background-position: calc(100% - 10px) 50%;
         overflow: hidden;
         text-overflow: ellipsis;
+        text-align: center;
     }
 
     .session-group .btn-session {
@@ -606,10 +607,10 @@
     .select_evento,
     .select_modalidad,
     .select_sesiones {
-        flex: 1 1 0;
+        flex: 0 1 auto;
         max-width: 155px;
         min-width: 0;
-        width: 0;
+        width: auto;
         height: 32px;
         font-size: 12px;
         padding: 5px 28px 5px 12px;
@@ -618,20 +619,32 @@
     }
 
     .session-group {
-        flex: 1 1 0;
+        flex: 0 1 auto;
         min-width: 0;
     }
 
     .session-group .select_sesiones {
+        flex: 0 1 auto;
         max-width: none;
-        width: 0;
-        flex: 1 1 0;
+        width: auto;
     }
 
     .session-group .btn-session {
         width: 32px;
         height: 32px;
         flex-shrink: 0;
+    }
+
+    /* ----------------------------------------------------------------------
+       TABLETS (451px - 1000px): selectores centrados con padding simétrico.
+       Los móviles estrechos (<=450px) quedan alineados a la izquierda para
+       aprovechar el espacio y no truncar el contenido.
+       ---------------------------------------------------------------------- */
+    .select_evento,
+    .select_modalidad,
+    .select_sesiones {
+        text-align: center;
+        padding: 5px 24px;
     }
 
     /* ----------------------------------------------------------------------
@@ -1240,26 +1253,28 @@
     .select_evento,
     .select_modalidad,
     .select_sesiones {
-        flex: 1 1 0;
-        max-width: none;
+        flex: 0 1 auto;
+        max-width: 120px;
         font-size: 10px;
         height: 26px;
         padding: 3px 18px 3px 6px;
         min-width: 0;
-        width: 0;
+        width: auto;
         overflow: hidden;
         text-overflow: ellipsis;
         background-position: calc(100% - 6px) 50%;
+        text-align: left;
     }
 
     .session-group {
-        flex: 1 1 0;
+        flex: 0 1 auto;
         min-width: 0;
     }
 
     .session-group .select_sesiones {
-        flex: 1 1 0;
-        width: 0;
+        flex: 0 1 auto;
+        max-width: none;
+        width: auto;
     }
 
     .session-group .btn-session {

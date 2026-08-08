@@ -241,9 +241,12 @@
     -moz-appearance: none;
 
     box-sizing: border-box;
-    min-width: 110px;
+    min-width: 0;
+    max-width: 220px;
     height: 30px;
-    padding: 5px 30px 5px 15px;
+    padding: 5px 30px;
+
+    text-align: center;
 
     border-radius: 14px;
 
@@ -300,6 +303,7 @@
     font-size: 13px;
     font-weight: 500;
     padding: 8px 10px;
+    text-align: left;
 }
 
 /**

@@ -55,6 +55,12 @@ async function iniciarApp() {
     await refreshManualState();
 }
 
-iniciarApp().catch((error) => {
-    console.error("Error en el arranque:", error);
-});
+iniciarApp()
+    .catch((error) => {
+        console.error("Error en el arranque:", error);
+    })
+    .finally(() => {
+        // El arranque terminó: desvanece el splash de carga para que la
+        // interfaz (panel de promedios incluido) sea interactiva.
+        document.querySelector(".app-splash")?.classList.add("hidden");
+    });

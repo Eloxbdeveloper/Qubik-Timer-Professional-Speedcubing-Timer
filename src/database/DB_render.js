@@ -1,6 +1,6 @@
 import { getContainer } from "../core/container.js";
 import { getActiveSessionId } from "../sessions/active.js";
-import { PENALTY } from "../domain/constants.js";
+import { PENALTY, PLUS_TWO_MS } from "../domain/constants.js";
 import { formatTime } from "../utils/solve_format.js";
 import { crearCard } from "./cards_render.js";
 import { promedios_front } from "../averages/average_render.js";
@@ -79,12 +79,12 @@ export const dataDiv = (idx, solve) => {
             btn2.style.color = "red"
             btn1.style.color = ""
         } else if (penaltyActual === PENALTY.PLUS_TWO) {
-            time.textContent = formatTime(solve.effectiveTimeMs)
+            time.textContent = formatTime(solve.timeMs + PLUS_TWO_MS)
             time.style.color = "orange"
             btn1.style.color = "orange"
             btn2.style.color = ""
         } else {
-            time.textContent = formatTime(solve.effectiveTimeMs)
+            time.textContent = formatTime(solve.timeMs)
             time.style.color = ""
             btn1.style.color = ""
             btn2.style.color = ""
@@ -100,7 +100,7 @@ export const dataDiv = (idx, solve) => {
 
     // Evento para conmutar el estado de descalificación DNF desde la fila del historial
     btn2.addEventListener("click", async () => {
-        penaltyActual = solve.isDnf ? PENALTY.NONE : PENALTY.DNF
+        penaltyActual = penaltyActual === PENALTY.DNF ? PENALTY.NONE : PENALTY.DNF
         await getContainer().solveService.updatePenalty(solve.id, penaltyActual)
         pintar()
         await promedios_front()
@@ -108,7 +108,7 @@ export const dataDiv = (idx, solve) => {
 
     // Evento para conmutar la penalización de +2 segundos en tiempo real sobre la fila seleccionada
     btn1.addEventListener("click", async () => {
-        penaltyActual = solve.penalty.value === PENALTY.PLUS_TWO ? PENALTY.NONE : PENALTY.PLUS_TWO
+        penaltyActual = penaltyActual === PENALTY.PLUS_TWO ? PENALTY.NONE : PENALTY.PLUS_TWO
         await getContainer().solveService.updatePenalty(solve.id, penaltyActual)
         pintar()
         await promedios_front()

@@ -1,6 +1,6 @@
 import { getCombo } from "../sessions/sessions.js";
 import { comboLabel } from "../sessions/combo.js";
-import { getScrambleConfig, PENALTY } from "../domain/constants.js";
+import { getScrambleConfig, PENALTY, PLUS_TWO_MS } from "../domain/constants.js";
 import { contenedor, refreshSolveList } from "./DB_render.js";
 import { getContainer } from "../core/container.js";
 import { formatTime, formatSolveDate } from "../utils/solve_format.js";
@@ -120,11 +120,11 @@ export const crearCard = async (solve, modificable = true) => {
             btnDNF.style.backgroundColor = "red"
             btnMas2.style.backgroundColor = "rgba(255, 255, 255, 0.05)"
         } else if (penaltyActual === PENALTY.PLUS_TWO) {
-            timeCard.textContent = formatTime(solve.effectiveTimeMs) + "+"
+            timeCard.textContent = formatTime(solve.timeMs + PLUS_TWO_MS) + "+"
             btnMas2.style.backgroundColor = "orange"
             btnDNF.style.backgroundColor = "rgba(255, 255, 255, 0.05)"
         } else {
-            timeCard.textContent = formatTime(solve.effectiveTimeMs)
+            timeCard.textContent = formatTime(solve.timeMs)
             btnMas2.style.backgroundColor = "rgba(255, 255, 255, 0.05)"
             btnDNF.style.backgroundColor = "rgba(255, 255, 255, 0.05)"
         }
@@ -147,7 +147,7 @@ export const crearCard = async (solve, modificable = true) => {
 
         // Evento para conmutar el estado de DNF (Did Not Finish) en el container
         btnDNF.addEventListener("click", async () => {
-            penaltyActual = solve.isDnf ? PENALTY.NONE : PENALTY.DNF
+            penaltyActual = penaltyActual === PENALTY.DNF ? PENALTY.NONE : PENALTY.DNF
             await getContainer().solveService.updatePenalty(solve.id, penaltyActual)
             pintarCard()
             await refreshSolveList()
@@ -155,7 +155,7 @@ export const crearCard = async (solve, modificable = true) => {
 
         // Evento para conmutar la penalización de +2 segundos en el container
         btnMas2.addEventListener("click", async () => {
-            penaltyActual = solve.penalty.value === PENALTY.PLUS_TWO ? PENALTY.NONE : PENALTY.PLUS_TWO
+            penaltyActual = penaltyActual === PENALTY.PLUS_TWO ? PENALTY.NONE : PENALTY.PLUS_TWO
             await getContainer().solveService.updatePenalty(solve.id, penaltyActual)
             pintarCard()
             await refreshSolveList()
