@@ -5,9 +5,11 @@
     "build:vendor": "node scripts/build-vendor.mjs"
   },
   "dependencies": {
-    "cubing": "^0.63.3"
+    "cubing": "^0.63.3",
+    "dexie": "^4.4.4"
   },
   "devDependencies": {
-    "esbuild": "^0.28.1"
+    "esbuild": "^0.28.1",
+    "fake-indexeddb": "^6.2.5"
   }
 }

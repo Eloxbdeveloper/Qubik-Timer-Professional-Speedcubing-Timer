@@ -41,6 +41,7 @@ await build({
   entryPoints: {
     twisty: "cubing/twisty",
     scramble: "cubing/scramble",
+    dexie: "dexie",
   },
   bundle: true,
   format: "esm",

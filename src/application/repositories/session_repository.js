@@ -1,0 +1,73 @@
+/**
+ * @abstract Interfaz de repositorio de sesiones.
+ * Trabaja con entidades Session (capa de dominio); la implementación concreta
+ * vive en infraestructura y es la única que conoce Dexie/DTOs.
+ */
+export class SessionRepository {
+  /**
+   * @param {import("../../../domain/entities/session.js").Session} session
+   * @returns {Promise<import("../../../domain/entities/session.js").Session>} Sesión persistida (con id).
+   */
+  async add(session) {
+    throw new Error("SessionRepository#add is not implemented");
+  }
+
+  /**
+   * @param {number} id
+   * @returns {Promise<import("../../../domain/entities/session.js").Session | null>}
+   */
+  async getById(id) {
+    throw new Error("SessionRepository#getById is not implemented");
+  }
+
+  /**
+   * Sesiones de un combo, orden ascendente por id.
+   * @param {string} event
+   * @param {string} modality
+   * @returns {Promise<import("../../../domain/entities/session.js").Session[]>}
+   */
+  async listByCombo(event, modality) {
+    throw new Error("SessionRepository#listByCombo is not implemented");
+  }
+
+  /**
+   * @returns {Promise<import("../../../domain/entities/session.js").Session[]>}
+   */
+  async listAll() {
+    throw new Error("SessionRepository#listAll is not implemented");
+  }
+
+  /**
+   * @param {string} event
+   * @param {string} modality
+   * @returns {Promise<number>}
+   */
+  async countByCombo(event, modality) {
+    throw new Error("SessionRepository#countByCombo is not implemented");
+  }
+
+  /**
+   * @returns {Promise<number>}
+   */
+  async countAll() {
+    throw new Error("SessionRepository#countAll is not implemented");
+  }
+
+  /**
+   * @param {number} id
+   * @param {string} name
+   * @returns {Promise<import("../../../domain/entities/session.js").Session>}
+   */
+  async rename(id, name) {
+    throw new Error("SessionRepository#rename is not implemented");
+  }
+
+  /**
+   * Elimina la sesión y sus solves en cascada, de forma atómica.
+   * @param {number} id
+   * @returns {Promise<void>}
+   */
+  async deleteCascade(id) {
+    throw new Error("SessionRepository#deleteCascade is not implemented");
+  }
+}

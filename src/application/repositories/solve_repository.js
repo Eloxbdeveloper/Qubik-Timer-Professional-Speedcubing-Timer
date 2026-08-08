@@ -1,0 +1,50 @@
+/**
+ * @abstract Interfaz de repositorio de solves.
+ * Trabaja con entidades Solve (capa de dominio); la implementación concreta
+ * vive en infraestructura y es la única que conoce Dexie/DTOs.
+ */
+export class SolveRepository {
+  /**
+   * @param {import("../../../domain/entities/solve.js").Solve} solve
+   * @returns {Promise<import("../../../domain/entities/solve.js").Solve>} Solve persistido (con id).
+   */
+  async add(solve) {
+    throw new Error("SolveRepository#add is not implemented");
+  }
+
+  /**
+   * Solves de una sesión, orden ascendente por id (orden de inserción).
+   * @param {number} sessionId
+   * @returns {Promise<import("../../../domain/entities/solve.js").Solve[]>}
+   */
+  async listBySession(sessionId) {
+    throw new Error("SolveRepository#listBySession is not implemented");
+  }
+
+  /**
+   * Últimos solves de una sesión, orden descendente por id.
+   * @param {number} sessionId
+   * @param {number} limit
+   * @returns {Promise<import("../../../domain/entities/solve.js").Solve[]>}
+   */
+  async listRecentBySession(sessionId, limit) {
+    throw new Error("SolveRepository#listRecentBySession is not implemented");
+  }
+
+  /**
+   * @param {number} id
+   * @param {null | "+2" | "DNF"} penaltyValue Valor ya validado.
+   * @returns {Promise<void>}
+   */
+  async updatePenalty(id, penaltyValue) {
+    throw new Error("SolveRepository#updatePenalty is not implemented");
+  }
+
+  /**
+   * @param {number} id
+   * @returns {Promise<void>}
+   */
+  async delete(id) {
+    throw new Error("SolveRepository#delete is not implemented");
+  }
+}

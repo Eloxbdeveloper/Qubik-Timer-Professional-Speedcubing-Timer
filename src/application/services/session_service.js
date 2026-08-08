@@ -1,0 +1,141 @@
+import { Session } from "../../domain/entities/session.js";
+import {
+  DEFAULT_SESSIONS_PER_EVENT,
+  MAX_SESSIONS_PER_EVENT,
+  isValidCombo,
+  listCombos,
+} from "../../domain/constants.js";
+import {
+  LastSessionError,
+  MaxSessionsReachedError,
+  NotFoundError,
+  ValidationError,
+} from "../../domain/errors.js";
+
+/**
+ * Casos de uso de sesiones. Orquesta el repositorio inyectado; no conoce Dexie.
+ * Reglas de negocio:
+ * - Máximo MAX_SESSIONS_PER_EVENT (10) sesiones por combo.
+ * - No se puede eliminar la última sesión de un combo (siempre queda una activa).
+ * - El seed solo corre cuando la tabla está vacía (primer arranque o migración).
+ */
+export class SessionService {
+  /** @type {import("../repositories/session_repository.js").SessionRepository} */
+  #repository;
+
+  /** @param {import("../repositories/session_repository.js").SessionRepository} repository */
+  constructor(repository) {
+    this.#repository = repository;
+  }
+
+  /**
+   * Sesiones de un combo, en orden de creación.
+   * @param {string} event
+   * @param {string} modality
+   * @returns {Promise<Session[]>}
+   */
+  async listByCombo(event, modality) {
+    assertValidCombo(event, modality);
+    return this.#repository.listByCombo(event, modality);
+  }
+
+  /**
+   * @returns {Promise<Session[]>}
+   */
+  async listAll() {
+    return this.#repository.listAll();
+  }
+
+  /**
+   * Crea una sesión validando el límite del combo.
+   * @param {object} input
+   * @param {string} input.event
+   * @param {string} input.modality
+   * @param {string} [input.name] Si se omite, se auto-numera (Session N).
+   * @returns {Promise<Session>}
+   */
+  async createSession({ event, modality, name }) {
+    assertValidCombo(event, modality);
+    const count = await this.#repository.countByCombo(event, modality);
+    if (count >= MAX_SESSIONS_PER_EVENT) {
+      throw new MaxSessionsReachedError(
+        `Max sessions reached (${MAX_SESSIONS_PER_EVENT}) for "${event}/${modality}"`,
+      );
+    }
+    const now = Date.now();
+    const session = new Session({
+      event,
+      modality,
+      name: name ?? `Session ${count + 1}`,
+      createdAt: now,
+      updatedAt: now,
+    });
+    return this.#repository.add(session);
+  }
+
+  /**
+   * @param {number} id
+   * @param {string} name
+   * @returns {Promise<Session>}
+   */
+  async renameSession(id, name) {
+    await this.assertSessionExists(id);
+    return this.#repository.rename(id, name);
+  }
+
+  /**
+   * Elimina la sesión y sus solves en cascada. Bloquea si es la última del combo.
+   * @param {number} id
+   * @returns {Promise<void>}
+   */
+  async deleteSession(id) {
+    const session = await this.assertSessionExists(id);
+    const remaining = await this.#repository.countByCombo(session.event, session.modality);
+    if (remaining <= 1) {
+      throw new LastSessionError(
+        `Cannot delete the last session of "${session.event}/${session.modality}"`,
+      );
+    }
+    await this.#repository.deleteCascade(id);
+  }
+
+  /**
+   * Crea DEFAULT_SESSIONS_PER_EVENT (3) sesiones por combo, solo si la tabla está vacía.
+   * @returns {Promise<{ created: number }>}
+   */
+  async seedDefaults() {
+    if ((await this.#repository.countAll()) > 0) {
+      return { created: 0 };
+    }
+    const now = Date.now();
+    let created = 0;
+    for (const { event, modality } of listCombos()) {
+      for (let i = 1; i <= DEFAULT_SESSIONS_PER_EVENT; i++) {
+        await this.#repository.add(
+          new Session({ event, modality, name: `Session ${i}`, createdAt: now, updatedAt: now }),
+        );
+        created++;
+      }
+    }
+    return { created };
+  }
+
+  /**
+   * @param {number} id
+   * @returns {Promise<Session>}
+   */
+  async assertSessionExists(id) {
+    const session = await this.#repository.getById(id);
+    if (!session) {
+      throw new NotFoundError(`Session ${id} not found`);
+    }
+    return session;
+  }
+}
+
+/** @param {string} event @param {string} modality */
+function assertValidCombo(event, modality) {
+  if (!isValidCombo(event, modality)) {
+    throw new ValidationError(`Invalid combo: "${event}/${modality}"`);
+  }
+}
