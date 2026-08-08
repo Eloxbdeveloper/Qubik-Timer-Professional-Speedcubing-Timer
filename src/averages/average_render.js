@@ -1,19 +1,60 @@
-import { db } from "../database/init_DB.js"
-import { Mo3, funcGeneral, singleAndMedia, totalSession } from "./average_calculations.js"
-import { funcBest } from "./average_Best.js"
-import { promedios_p, mediaSingle_p, selects } from "./average_state.js"
-import { checkDBProm, arrayDB } from "../database/average_DB.js"
-import {   crearCardStats } from "../database/stats_render.js"
+import { crearCardStats } from "../database/stats_render.js"
 import { crearCard } from "../database/cards_render.js"
+import { promedios_p, mediaSingle_p, selects } from "./average_state.js"
+import { getContainer } from "../core/container.js"
+import { getActiveSessionId } from "../sessions/active.js"
+import {
+    toEffectiveTimes,
+    meanOf3,
+    averageOfN,
+    bestWindowAverage,
+    globalMean,
+    bestSingleEffective,
+    sessionTotal,
+} from "../domain/stats/wca_stats.js"
+import { formatTime } from "../utils/solve_format.js"
 
 // Elemento contenedor raíz del DOM donde se inyectarán las estadísticas visuales
 const promedios = document.querySelector(".promedios")
 
+/** Tamaño de ventana por métrica de promedio. */
+const MEDIA_N = { Mo3: 3, Ao5: 5, Ao12: 12, Ao25: 25, Ao50: 50, Ao100: 100 }
+
+/** Formatea un valor de estadística (ms) a su representación visual. */
+function formatStat(value) {
+    if (value === null) return "--"
+    if (value === "DNF") return "DNF"
+    return formatTime(value)
+}
+
+/** Lee los solves de la sesión activa y sus tiempos efectivos (newest-first para promedios). */
+async function leerDatos() {
+    const sessionId = getActiveSessionId()
+    const solves = sessionId
+        ? await getContainer().solveService.listForSession(sessionId)
+        : []
+    return { solves, times: toEffectiveTimes([...solves].reverse()) }
+}
+
+/** Valor del promedio actual (racha más reciente). */
+function valorActual(key, times) {
+    const n = MEDIA_N[key]
+    return n === 3 ? meanOf3(times) : averageOfN(times, n)
+}
+
+/** Valor del mejor promedio histórico (mejor ventana móvil). */
+function valorMejor(key, times) {
+    const best = bestWindowAverage(times, MEDIA_N[key])
+    return best ? best.value : null
+}
+
 /**
  * Genera de forma dinámica la interfaz gráfica de promedios (Single, Media y selectores Mo3/AoN).
- * Realiza la carga inicial de datos y vincula los escuchas de eventos (listeners).
+ * Lee las preferencias de visualización (Current/Best) desde settingsService.
  */
-export const crearPromedios = async (dato) => {
+export const crearPromedios = async () => {
+    const prefs = await getContainer().settingsService.getAveragePrefs()
+    const { solves, times } = await leerDatos()
 
     // Bloque estructural para los encabezados globales (Single y Media general)
     const dates = document.createElement("div");
@@ -21,15 +62,14 @@ export const crearPromedios = async (dato) => {
 
     // Construcción y almacenamiento referencial del nodo de Mejor Tiempo Individual (Single PB)
     const h2Single = document.createElement("h2");
-    let single = await singleAndMedia("single");
-    h2Single.textContent = "Single: " + single;
+    const single = bestSingleEffective(solves);
+    h2Single.textContent = "Single: " + (single ? formatTime(single.effectiveMs) : "--");
 
     mediaSingle_p[0] = h2Single // Se respalda en el estado global para actualizaciones reactivas sin re-renderizar todo
 
     // Construcción y almacenamiento referencial del nodo de Media Global (Media acumulada)
     const h2Media = document.createElement("h2");
-    let media = await singleAndMedia("media");
-    h2Media.textContent = "Media: " + media;
+    h2Media.textContent = "Media: " + formatStat(globalMean(times));
 
     dates.appendChild(h2Single);
     dates.appendChild(h2Media);
@@ -42,11 +82,8 @@ export const crearPromedios = async (dato) => {
 
     // Arreglo maestro de iteración para mapear los formatos de estadísticas admitidos
     let medias = ["Mo3", "Ao12", "Ao25", "Ao50", "Ao5", "Ao100"]
-    let index = 0;
 
-    for (let i of medias) {
-
-        let idx = index // Aislamiento del índice en el alcance (scope) del bucle para closures de eventos
+    for (const i of medias) {
 
         // Contenedor individual de la tarjeta del promedio actual
         let prom1 = document.createElement("div");
@@ -78,102 +115,24 @@ export const crearPromedios = async (dato) => {
 
         promedios_p[i] = p1 // Registro del nodo del párrafo para mutaciones rápidas desde promedios_front()
 
-        let num
+        // Preferencia persistida del usuario para esta métrica ("current" | "best")
+        const modo = prefs[i] ?? "current"
 
-        // BIFURCACIÓN DE EVALUACIÓN INICIAL:
-        // Verifica en la configuración recuperada si este promedio se configuró para mostrar "Current" (true)
-        if (dato[idx].actual === true) {
-
-            // Enrutamiento de cálculos para la racha más reciente (últimos N solves de la base de datos)
-            if (i == "Mo3") {
-                num = await Mo3()
-            }
-            if (i == "Ao5") {
-                num = await funcGeneral(5)
-            }
-            if (i == "Ao12") {
-                num = await funcGeneral(12)
-            }
-            if (i == "Ao25") {
-                num = await funcGeneral(25)
-            }
-            if (i == "Ao50") {
-                num = await funcGeneral(50)
-            }
-            if (i == "Ao100") {
-                num = await funcGeneral(100)
-            }
-        }
-
-        // Si se configuró para mostrar el récord histórico personal "Best" (false)
-        else if (dato[idx].actual === false) {
-
-            // Enrutamiento de escaneo analítico para hallar la mejor ventana móvil de tamaño N en el historial
-            if (i == "Mo3") {
-                num = await funcBest(3)
-            }
-            if (i == "Ao5") {
-                num = await funcBest(5)
-            }
-            if (i == "Ao12") {
-                num = await funcBest(12)
-            }
-            if (i == "Ao25") {
-                num = await funcBest(25)
-            }
-            if (i == "Ao50") {
-                num = await funcBest(50)
-            }
-            if (i == "Ao100") {
-                num = await funcBest(100)
-            }
-        }
-
-        p1.textContent = num; // Asignación visual del tiempo en el DOM
+        // Cálculo inicial según la preferencia de vista
+        let num = modo === "best" ? valorMejor(i, times) : valorActual(i, times)
+        p1.textContent = formatStat(num);
 
         boxPromedios.appendChild(prom1);
 
         // PERSISTENCIA EN INTERFAZ Y EVENTOS:
         // Sincroniza visualmente la opción seleccionada del 'select' con el estado guardado
-        if (dato) {
+        sel1.value = modo === "best" ? "Best" : "Current";
 
-            if (dato[idx].actual === true) {
-                sel1.value = "Current";
-            } else {
-                sel1.value = "Best";
-            }
-
-            // Manejador de cambio: Actualiza el estado en memoria, escribe en IndexedDB y refresca la vista
-            sel1.addEventListener("change", async () => {
-
-                if (sel1.value === "Current") {
-                    dato[idx].actual = true;
-                } else {
-                    dato[idx].actual = false;
-                }
-
-                // Apertura de transacción en modo lectura/escritura en el almacén 'promDB'
-                const tx = db.transaction("promDB", "readwrite");
-                const store = tx.objectStore("promDB");
-                store.put(dato[idx]); // Guarda los cambios de preferencia del usuario
-
-                await promedios_front(); // Refresco reactivo e inmediato de todos los textos del front
-            });
-        }
-
-        // Duplicación de escucha de control (Mantiene consistencia de asignación de variables locales)
-        sel1.addEventListener("change", () => {
-
-            if (sel1.value === "Current") {
-                dato[idx].actual = true;
-            } else {
-                dato[idx].actual = false;
-            }
-
-            const tx = db.transaction("promDB", "readwrite");
-            const store = tx.objectStore("promDB");
-            store.put(dato[idx]);
-
+        // Manejador de cambio: Actualiza el estado en settings, refresca la vista
+        sel1.addEventListener("change", async () => {
+            const nuevo = sel1.value === "Best" ? "best" : "current";
+            await getContainer().settingsService.setAveragePrefs({ [i]: nuevo });
+            await promedios_front(); // Refresco reactivo e inmediato de todos los textos del front
         });
 
         // Subfunción interactiva: Dispara una tarjeta emergente (Modal/Card) con el desglose de estadísticas
@@ -182,14 +141,12 @@ export const crearPromedios = async (dato) => {
             // Solo abre si el promedio posee un valor numérico procesable (se descartan vacíos y penalizaciones totales)
             if (p1.textContent != "--" && p1.textContent != "DNF") {
 
-                let info = await checkDBProm(); // Obtiene la metadata guardada para los promedios
-                crearCardStats(info[idx].stats, info[idx].actual) // Renderiza la ventana de detalle estadístico
+                const modoActual = sel1.value === "Best" ? false : true
+                crearCardStats(i, modoActual) // Renderiza la ventana de detalle estadístico
             }
         }
 
         p1.addEventListener("click", card) // Ejecuta el modal al hacer clic sobre el número del promedio
-
-        index++
     }
 
     // --- Tarjeta de resumen global (Total acumulado de la sesión activa) ---
@@ -202,7 +159,8 @@ export const crearPromedios = async (dato) => {
 
     const totalValue = document.createElement("p");
     totalValue.classList.add("time_promedio");
-    totalValue.textContent = await totalSession();
+    const totalMs = sessionTotal(solves);
+    totalValue.textContent = totalMs === null ? "--" : formatTime(totalMs);
 
     totalCard.appendChild(totalLabel);
     totalCard.appendChild(totalValue);
@@ -212,18 +170,16 @@ export const crearPromedios = async (dato) => {
 
     // Listener para la Media Global: Levanta el modal con el reporte completo de la sesión al hacer clic
     h2Media.addEventListener("click", async function () {
-        let media_prueba= await singleAndMedia("media")
-        if(media!="--"){
+        if (globalMean(times) !== null) {
             crearCardStats("Media", true)
         }
-        
     })
 
-    // Listener para el Single Individual: Al hacer clic, busca el objeto exacto de la resolución 
+    // Listener para el Single Individual: Al hacer clic, busca el objeto exacto de la resolución
     // y pinta una tarjeta con los detalles particulares (tiempo, scramble específico, penalización, etc.)
     async function single_obj() {
-        let single_obj = await singleAndMedia("single", true)
-        crearCard(single_obj, null, false)
+        const best = bestSingleEffective(solves)
+        if (best) crearCard(best.solve, false)
     }
 
     h2Single.addEventListener("click", single_obj)
@@ -240,50 +196,30 @@ export const crearPromedios = async (dato) => {
  */
 export const promedios_front = async () => {
 
+    const { solves, times } = await leerDatos()
+
     // Recalcula los indicadores de cabecera generales
-    const media = await singleAndMedia("media")
-    const single = await singleAndMedia("single")
-
-    mediaSingle_p[0].textContent = "Single: " + single
-    mediaSingle_p[1].textContent = "Media: " + media
-
-    // Mapa de configuraciones estáticas para correlacionar nombres con sus tamaños de ventanas numéricas
-    const config = {
-        "Mo3": 3,
-        "Ao5": 5,
-        "Ao12": 12,
-        "Ao25": 25,
-        "Ao50": 50,
-        "Ao100": 100
-    }
+    const single = bestSingleEffective(solves)
+    if (mediaSingle_p[0]) mediaSingle_p[0].textContent = "Single: " + (single ? formatTime(single.effectiveMs) : "--")
+    if (mediaSingle_p[1]) mediaSingle_p[1].textContent = "Media: " + formatStat(globalMean(times))
 
     // Bucle de actualización reactiva por cada promedio configurado en la pantalla
-    for (let key in config) {
+    for (const key in MEDIA_N) {
 
         let valor
 
         // Evaluación dinámica del estado actual del combobox (select) de cada métrica
-        if (selects[key].value === "Current") {
-
-            // Optimización de lecturas en DB: Si es Mo3 limita la consulta a 4 elementos. 
-            // Para promedios generales lee hasta un margen seguro de 101 elementos de la cola actual.
-            if (key === "Mo3") {
-                let db = await arrayDB(false, 4);
-                valor = await Mo3(db);
-            } else {
-                let db = await arrayDB(false, 101);
-                valor = await funcGeneral(config[key], db)
-            }
-
+        if (selects[key] && selects[key].value === "Best") {
+            valor = valorMejor(key, times)
         } else {
-            // Si está seteado en "Best", busca el récord histórico absoluto recalculando las ventanas móviles
-            valor = await funcBest(config[key])
+            valor = valorActual(key, times)
         }
 
         // Actualización directa del texto del nodo correspondiente guardado en promedios_p
-        promedios_p[key].textContent = valor
+        promedios_p[key].textContent = formatStat(valor)
     }
 
     // Tarjeta de resumen global: recalcula el total acumulado de la sesión activa
-    promedios_p["Total"].textContent = await totalSession()
+    const totalMs = sessionTotal(solves)
+    promedios_p["Total"].textContent = totalMs === null ? "--" : formatTime(totalMs)
 }

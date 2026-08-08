@@ -1,22 +1,25 @@
-import { eliminar, leer } from "./crud.js";            
-import { marcarDNF, marcarDos } from "../solves/solve_state.js"; 
-import { datoCard } from "./cards_render.js"; // Nueva dependencia interna
-import { parseTimeToSeconds, formatSecondsToTime } from "../utils/time_format.js";
+import { getContainer } from "../core/container.js";
+import { getActiveSessionId } from "../sessions/active.js";
+import { PENALTY } from "../domain/constants.js";
+import { formatTime } from "../utils/solve_format.js";
+import { crearCard } from "./cards_render.js";
+import { promedios_front } from "../averages/average_render.js";
 
 /*
   Referencias principales del DOM:
   - archivador: contenedor lateral o sección donde se listan de forma secuencial los solves.
   - contenedor: wrapper general de la aplicación donde se inyectan overlays de tipo modal (cards).
 */
-export const archivador = document.querySelector(".archivador") 
+export const archivador = document.querySelector(".archivador")
 export const contenedor = document.querySelector(".contenedor")
 
 /*
-  dataDiv(idx, t, dnf, masDos, timeMasDos, timeDNF)
+  dataDiv(idx, solve)
   Crea de forma dinámica los nodos HTML del DOM para un solve dentro de la lista principal,
   formateando textos, colores y asociando eventos reactivos basándose en el estado de penalizaciones.
+  Las mutaciones (borrar / +2 / DNF) se ejecutan sobre el container por solve.id.
 */
-export const dataDiv = (idx, t, dnf, masDos, timeMasDos, timeDNF) => {
+export const dataDiv = (idx, solve) => {
 
     // Al insertar un solve, aseguramos remover la clase de estado vacío para restaurar estilos activos
     if (archivador) archivador.classList.remove("vacio");
@@ -65,41 +68,55 @@ export const dataDiv = (idx, t, dnf, masDos, timeMasDos, timeDNF) => {
     // Formatea el prefijo numérico de orden visual (ej: "1.  ")
     indice.textContent = idx + ".  "
 
-    // Bloque condicional encargado de aplicar el formato visual según el estado del solve
-    if (dnf === true) {
-        // Estado DNF: Prioriza la cadena formateada previa o aplica el fallback clásico, forzando tipografía roja
-        time.textContent = timeDNF || "DNF"
-        time.style.color = "red"
-        btn2.style.color = "red"
-    } else if (masDos === true) {
-        // Estado +2: Muestra el tiempo penalizado formateado correctamente con soporte para minutos
-        let baseTiempo = timeMasDos ? timeMasDos : (parseTimeToSeconds(t) + 2);
-        time.textContent = formatSecondsToTime(parseTimeToSeconds(baseTiempo));
-        time.style.color = "orange"
-        btn1.style.color = "orange"
-    } else {
-        // Estado Normal: Muestra el tiempo tal cual viene guardado (compatible tanto con segundos como con formato de minutos m:ss.ss)
-        time.textContent = formatSecondsToTime(parseTimeToSeconds(t));
-    }
+    // Penalización vigente de esta fila (se conmuta en memoria antes de persistir)
+    let penaltyActual = solve.penalty.value;
 
-    // Evento de eliminación directa desde la lista (resta 1 al índice visual para calzar con la base 0 del cursor)
-    btn3.addEventListener("click", () => {
-        eliminar(idx - 1, "database")
+    // Pintado visual del tiempo según el estado de penalización
+    const pintar = () => {
+        if (penaltyActual === PENALTY.DNF) {
+            time.textContent = "DNF"
+            time.style.color = "red"
+            btn2.style.color = "red"
+            btn1.style.color = ""
+        } else if (penaltyActual === PENALTY.PLUS_TWO) {
+            time.textContent = formatTime(solve.effectiveTimeMs)
+            time.style.color = "orange"
+            btn1.style.color = "orange"
+            btn2.style.color = ""
+        } else {
+            time.textContent = formatTime(solve.effectiveTimeMs)
+            time.style.color = ""
+            btn1.style.color = ""
+            btn2.style.color = ""
+        }
+    }
+    pintar()
+
+    // Evento de eliminación directa desde la lista
+    btn3.addEventListener("click", async () => {
+        await getContainer().solveService.deleteSolve(solve.id)
+        await refreshSolveList()
     })
 
     // Evento para conmutar el estado de descalificación DNF desde la fila del historial
-    btn2.addEventListener("click", () => {
-        marcarDNF(idx - 1, time)
+    btn2.addEventListener("click", async () => {
+        penaltyActual = solve.isDnf ? PENALTY.NONE : PENALTY.DNF
+        await getContainer().solveService.updatePenalty(solve.id, penaltyActual)
+        pintar()
+        await promedios_front()
     })
 
     // Evento para conmutar la penalización de +2 segundos en tiempo real sobre la fila seleccionada
-    btn1.addEventListener("click", () => {
-        marcarDos(idx - 1, time)
+    btn1.addEventListener("click", async () => {
+        penaltyActual = solve.penalty.value === PENALTY.PLUS_TWO ? PENALTY.NONE : PENALTY.PLUS_TWO
+        await getContainer().solveService.updatePenalty(solve.id, penaltyActual)
+        pintar()
+        await promedios_front()
     })
 
     // Al pulsar directamente sobre el texto del tiempo se invoca el renderizador para abrir el modal descriptivo
     time.addEventListener("click", () => {
-        datoCard(idx - 1)
+        crearCard(solve, true)
     })
 
     // Inserta el nuevo registro al inicio del archivador (orden descendente para visualizar el solve más reciente arriba)
@@ -121,6 +138,24 @@ export const verificarEstadoVacio = () => {
         archivador.classList.remove("vacio");
     }
 };
+
+/*
+  refreshSolveList()
+  Relee los solves de la sesión activa desde el container (orden de inserción),
+  reconstruye la lista principal y refresca los promedios del front.
+*/
+export async function refreshSolveList() {
+    const sessionId = getActiveSessionId();
+    const container = getContainer();
+    const solves = sessionId
+        ? await container.solveService.listForSession(sessionId)
+        : [];
+
+    if (archivador) archivador.innerHTML = "";
+    solves.forEach((solve, idx) => dataDiv(idx + 1, solve));
+    await promedios_front();
+    verificarEstadoVacio();
+}
 
 // Ejecución analítica de seguridad inicial para determinar si hay que renderizar el placeholder vacío en el arranque
 verificarEstadoVacio()

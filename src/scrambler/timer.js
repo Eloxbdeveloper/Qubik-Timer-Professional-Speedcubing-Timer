@@ -1,12 +1,8 @@
 import { menuScramble, isEditable } from "./render.js";
-import { añadir } from "../database/crud.js";
-import { dbReady } from "../database/init_DB.js";
-import { contenedor } from "../database/DB_render.js";
+import { contenedor, refreshSolveList } from "../database/DB_render.js";
 import { notacion } from "./scrambler_engine.js";
-import { getActiveSession } from "../sessions/sessions.js";
-import { sessionIdFor } from "../sessions/combo.js";
-import { buildSolve } from "../solves/solve_factory.js";
-import { toLegacyRecord } from "../solves/legacy_solve_adapter.js";
+import { getActiveCombo, getActiveSessionId } from "../sessions/active.js";
+import { getContainer } from "../core/container.js";
 import { formatMsToTime, parseManualEntry } from "../utils/time_format.js";
 import { PENALTY } from "../domain/constants.js";
 
@@ -56,56 +52,37 @@ function actualizar() {
 
 /* =========================================================
    REFRESH CONFIG
-   Consulta el almacén de configuración legacy de IndexedDB para
-   sincronizar en memoria las preferencias del cronómetro.
-   (Su migración a settings_repo se realiza en F6.)
+   Sincroniza en memoria las preferencias del cronómetro desde
+   la configuración persistida en el container (settingsService).
 ========================================================= */
 export async function refreshManualState() {
-    const db = await dbReady;
+    const config = await getContainer().settingsService.getConfig();
 
-    const tx = db.transaction("configDB", "readonly");
-    const store = tx.objectStore("configDB");
-    const req = store.getAll();
+    // Preserva estados previos para evaluar mutaciones visuales reactivas
+    const prevManual = manualState;
+    const prevHide = hideTimeState;
 
-    req.onsuccess = () => {
-        const datos = req.result;
+    manualState = config.manualInput === true;
+    hideTimeState = config.hideTime === true;
+    useInspection = config.inspection === true;
 
-        // Preserva estados previos para evaluar mutaciones visuales reactivas
-        const prevManual = manualState;
-        const prevHide = hideTimeState;
+    /* =========================================================
+    RESET VISUAL STATES
+    Alinea el texto del cronómetro si las flags mutaron en plena ejecución
+    ========================================================= */
+    if (prevManual === true && manualState === false) {
+        cronometro.textContent = "0.00";
+        cronometro.style.color = "#f5f5f5";
+        inicio = null;
+    }
 
-        const manualConfig = datos.find(
-            (item) => item.configuration === "ingresoManual",
-        );
-        const hideConfig = datos.find(
-            (item) => item.configuration === "ocultarTiempo",
-        );
-        const inspectionConfig = datos.find(
-            (item) => item.configuration === "inspeccion",
-        );
-
-        manualState = manualConfig ? manualConfig.state : false;
-        hideTimeState = hideConfig ? hideConfig.state : false;
-        useInspection = inspectionConfig ? inspectionConfig.state : false;
-
-        /* =========================================================
-        RESET VISUAL STATES
-        Alinea el texto del cronómetro si las flags mutaron en plena ejecución
-        ========================================================= */
-        if (prevManual === true && manualState === false) {
+    if (prevHide === true && hideTimeState === false) {
+        if (cronometro.textContent === "--") {
             cronometro.textContent = "0.00";
-            cronometro.style.color = "#f5f5f5";
             inicio = null;
         }
-
-        if (prevHide === true && hideTimeState === false) {
-            if (cronometro.textContent === "--") {
-                cronometro.textContent = "0.00";
-                inicio = null;
-            }
-            cronometro.style.color = "#f5f5f5";
-        }
-    };
+        cronometro.style.color = "#f5f5f5";
+    }
 }
 
 /* =========================================================
@@ -118,24 +95,25 @@ function resetPenalties() {
 
 /* =========================================================
    GUARDAR SOLVE
-   Construye el shape nuevo vía factory pura, lo convierte al registro
-   legacy mediante el adapter temporal y lo persiste. Fire-and-forget.
+   Persiste el solve en el container (solveService) y refresca
+   el historial y los promedios. Fire-and-forget.
 ========================================================= */
 async function guardarSolve(timeMs, penalty, scramble) {
     try {
-        const sesion = await getActiveSession();
-        if (!sesion) return;
+        const sessionId = getActiveSessionId();
+        const combo = getActiveCombo();
+        if (!sessionId || !combo) return;
 
-        const solve = buildSolve({
-            sessionId: sessionIdFor(sesion.event, sesion.modality, sesion.session),
-            event: sesion.event,
-            modality: sesion.modality,
+        await getContainer().solveService.addSolve({
+            sessionId,
+            event: combo.event,
+            modality: combo.modality,
             timeMs,
             scramble,
             penalty,
         });
 
-        añadir(toLegacyRecord(solve));
+        await refreshSolveList();
     } catch (error) {
         console.error("Error al guardar el solve:", error);
     }

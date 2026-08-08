@@ -120,28 +120,3 @@ function finalizeManualEntry(base, penalty) {
 
     return { timeMs, penalty };
 }
-
-/* =========================================================
-   WRAPPERS DEPRECADOS
-   Se mantienen solo por compatibilidad con solve_state.js hasta
-   que F5 consuma el shape nuevo. Se eliminan en F7.
-   ========================================================= */
-
-/** @deprecated Usar parseToMs(). */
-export function parseTimeToSeconds(timeStr) {
-    if (typeof timeStr !== "string") return Number(timeStr);
-    if (timeStr.includes(":")) {
-        const partes = timeStr.split(":");
-        const minutos = Number(partes[0]);
-        const segundos = Number(partes[1]);
-        return minutos * 60 + segundos;
-    }
-    return Number(timeStr);
-}
-
-/** @deprecated Usar formatMsToTime(). */
-export function formatSecondsToTime(seconds) {
-    const numSec = Number(seconds);
-    if (Number.isNaN(numSec)) return seconds;
-    return formatMsToTime(numSec * 1000);
-}

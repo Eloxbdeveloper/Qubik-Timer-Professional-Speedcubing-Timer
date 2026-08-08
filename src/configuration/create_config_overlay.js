@@ -1,20 +1,25 @@
 import { contenedor } from "../database/DB_render.js";
-import { db } from "../database/init_DB.js";
 import {
     toggleManualUI,
     refreshManualState,
     notifyManualActive,
 } from "../scrambler/timer.js";
+import { getContainer } from "../core/container.js";
 
 // Referencias a los contenedores interactivos globales del DOM para alternar interfaces
 const manually_times = document.querySelector(".manually_times");
 const settingsButton = document.querySelector(".js-open-settings-modal");
-const label_settings = document.querySelector(".label_settings");
-const select_visualization = document.querySelector(".select_visualization");
+
+// Mapeo de las claves legacy de configuración a las claves de settingsService
+const CONFIG_KEY_MAP = {
+    inspeccion: "inspection",
+    ocultarTiempo: "hideTime",
+    ingresoManual: "manualInput",
+};
 
 /**
  * Genera de manera dinámica el panel de configuración (Overlay) inyectando elementos en el DOM.
- * Mapea las propiedades de configuración persistidas en IndexedDB a interruptores deslizantes (switches)
+ * Mapea las propiedades de configuración persistidas en settingsService a interruptores deslizantes (switches)
  * y gestiona los cambios de estado visual y lógico del temporizador.
  */
 export function createConfigOverlay() {
@@ -45,7 +50,7 @@ export function createConfigOverlay() {
     card.appendChild(btnClose);
     card.appendChild(title);
 
-    // Mapeo estructural de opciones vinculado directamente con las claves del ObjectStore configDB
+    // Mapeo estructural de opciones vinculado directamente con las claves de configuración
     const items = [
         {
             text: "Use the inspection (15 seconds)",
@@ -64,6 +69,9 @@ export function createConfigOverlay() {
             configuration: "reportarErrores",
         },
     ];
+
+    // Carga inicial de la configuración persistida para hidratar los switches
+    const configPromise = getContainer().settingsService.getConfig();
 
     // Iteración de elementos para construir la interfaz reactiva
     items.forEach((itemData) => {
@@ -105,62 +113,36 @@ export function createConfigOverlay() {
 
             item.appendChild(label);
 
-            // HIDRATACIÓN ASÍNCRONA DESDE INDEXEDDB:
-            // Abre una transacción de lectura para sincronizar el estado guardado con el checkbox visual
-            const tx_read = db.transaction("configDB", "readonly");
-            const store_read = tx_read.objectStore("configDB");
-            const req_read = store_read.getAll();
+            const settingsKey = CONFIG_KEY_MAP[itemData.configuration];
 
-            req_read.onsuccess = () => {
-                const datos = req_read.result;
-
-                // Busca la coincidencia exacta de configuración en el almacén local
-                const config = datos.find(
-                    (item) => item.configuration === itemData.configuration,
-                );
-
-                if (!config) return;
-
+            // HIDRATACIÓN ASÍNCRONA DESDE settingsService:
+            configPromise.then((config) => {
                 // Sincroniza el estado del control binario en el DOM
-                input.checked = config.state;
+                input.checked = config[settingsKey] === true;
 
                 // Lógica de conmutación de pantallas exclusiva para la modalidad de entrada Stackmat
-                if (config.configuration === "ingresoManual") {
-                    toggleManualUI(config.state);
+                if (itemData.configuration === "ingresoManual") {
+                    toggleManualUI(config.manualInput === true);
                 }
-            };
+            });
 
             // CAPTURA DE EVENTO DE CAMBIO (MUTACIÓN ATÓMICA):
-            // Escucha las interacciones del usuario y actualiza en caliente los registros en IndexedDB
-            input.addEventListener("change", () => {
-                const tx = db.transaction("configDB", "readwrite");
-                const store = tx.objectStore("configDB");
-                const req = store.getAll();
+            // Escucha las interacciones del usuario y actualiza en caliente la configuración
+            input.addEventListener("change", async () => {
+                const config = await getContainer().settingsService.getConfig();
+                await getContainer().settingsService.setConfig({
+                    ...config,
+                    [settingsKey]: input.checked,
+                });
 
-                req.onsuccess = async () => {
-                    const datos = req.result;
+                // Alterna reactivamente la visibilidad de los elementos del front según la opción modificada
+                if (itemData.configuration === "ingresoManual") {
+                    toggleManualUI(input.checked);
+                    if (input.checked) notifyManualActive();
+                }
 
-                    const config = datos.find(
-                        (item) => item.configuration === itemData.configuration,
-                    );
-
-                    if (!config) return;
-
-                    // Asigna el nuevo booleano proveniente del DOM al objeto de datos
-                    config.state = input.checked;
-
-                    // Actualiza el documento en el ObjectStore
-                    store.put(config);
-
-                    // Alterna reactivamente la visibilidad de los elementos del front según la opción modificada
-                    if (config.configuration === "ingresoManual") {
-                        toggleManualUI(config.state);
-                        if (config.state) notifyManualActive();
-                    }
-
-                    // Notifica asíncronamente al motor central del timer para reconfigurar los listeners del teclado
-                    await refreshManualState();
-                };
+                // Notifica asíncronamente al motor central del timer para reconfigurar los listeners del teclado
+                await refreshManualState();
             });
         }
 
@@ -196,24 +178,10 @@ settingsButton.addEventListener("click", createConfigOverlay);
 
 /**
  * Verificación de consistencia del estado de entrada manual.
- * Consulta de forma aislada la base de datos durante la carga de la aplicación para asegurar
- * que la interfaz se acople correctamente a las preferencias guardadas en sesiones previas.
+ * Consulta la configuración durante la carga de la aplicación para asegurar
+ * que la interfaz se acople correctamente a las preferencias guardadas.
  */
-export function checkManualInput() {
-    const tx = db.transaction("configDB", "readonly");
-    const store = tx.objectStore("configDB");
-    const req = store.getAll();
-
-    req.onsuccess = () => {
-        const datos = req.result;
-
-        const config = datos.find(
-            (item) => item.configuration === "ingresoManual",
-        );
-
-        if (!config) return;
-
-        // Forzado explícito de layout de acuerdo con el valor booleano recuperado
-        toggleManualUI(config.state);
-    };
+export async function checkManualInput() {
+    const config = await getContainer().settingsService.getConfig();
+    toggleManualUI(config.manualInput === true);
 }

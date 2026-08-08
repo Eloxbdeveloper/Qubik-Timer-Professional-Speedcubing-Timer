@@ -3,7 +3,8 @@
     "type": "module",
     "scripts": {
         "generate-assets": "node scripts/generate-assets.js",
-        "build:vendor": "node scripts/build-vendor.js"
+        "build:vendor": "node scripts/build-vendor.js",
+        "test": "node --test"
     },
     "dependencies": {
         "cubing": "^0.63.3",

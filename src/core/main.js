@@ -1,35 +1,60 @@
-import { leer } from "../database/crud.js";
-import { dataDiv } from "../database/DB_render.js";
+import { getContainer } from "./container.js";
+import { loadActive, saveActive } from "../sessions/active.js";
+import { syncSelects } from "../sessions/sessions.js";
+import { crearPromedios } from "../averages/average_render.js";
 import { checkManualInput } from "../configuration/create_config_overlay.js";
+import { refreshManualState } from "../scrambler/timer.js";
+import { EVENTS, MODALITY } from "../domain/constants.js";
 
-/*
- Función global que se ejecuta cuando la base de datos
- ya está inicializada y disponible.
+/**
+ * ARRANQUE DE LA APLICACIÓN (Boot):
+ * - Migra la base legacy "registros" al container Dexie "qubik_timer".
+ * - Aplica el seed de sesiones si la tabla está vacía (instalación nueva).
+ * - Restaura (o inicializa) la sesión activa.
+ * - Construye el panel de promedios, sincroniza los selectores, hidrata el
+ *   historial y aplica la configuración del cronómetro.
+ */
+async function iniciarApp() {
+    const container = getContainer();
 
- - Llama a leer() para obtener todos los registros guardados.
- - Recorre el array recibido.
- - Renderiza cada registro en el DOM usando dataDiv().
-*/
-window.onDBReady = (db) => {
-    // HIDRATACIÓN INICIAL DEL HISTORIAL (DOM):
-    // Realiza una lectura asíncrona completa de las resoluciones guardadas y las inyecta en la tabla/vista principal
-    leer((array) => {
-        array.forEach((item, idx) => {
-            // Mapea cada solve asignándole un índice incremental (base 1) junto con sus tiempos y penalizaciones (DNF / +2)
-            dataDiv(idx + 1, item.time, item.dnf, item.masDos);
-        });
-    });
+    // Migración idempotente de la base legacy (no-op si ya se migró)
+    const migracion = await container.migrationService.migrate();
+    if (migracion.status === "failed") {
+        console.error("Migración fallida:", migracion.error);
+    }
 
-    // CICLO DE VERIFICACIÓN ASÍNCRONO (POLLING INTERVAL):
-    // Garantiza que la configuración de la UI se aplique de manera segura una vez que la instancia de 'db' esté completamente resuelta
-    const interval = setInterval(() => {
-        // Clausura de seguridad: si la conexión no está lista, pospone la ejecución para el siguiente ciclo
-        if (!db) return;
+    // Seed de sesiones por defecto (solo si la tabla de sesiones está vacía)
+    await container.sessionService.seedDefaults();
 
-        // Evalúa la persistencia para definir si se muestra el cronómetro por teclado o la caja de entrada manual (Stackmat)
-        checkManualInput();
+    // Restaura la sesión activa persistida; si no existe (instalación nueva),
+    // activa la primera sesión del primer combo.
+    let activo = await loadActive();
+    if (!activo) {
+        const sesiones = await container.sessionService.listByCombo(
+            EVENTS[0],
+            MODALITY.STANDARD,
+        );
+        const primera = sesiones[0];
+        if (primera) {
+            activo = await saveActive({
+                event: EVENTS[0],
+                modality: MODALITY.STANDARD,
+                sessionId: primera.id,
+            });
+        }
+    }
 
-        // Destrucción del intervalo para liberar memoria una vez completada la sincronización inicial
-        clearInterval(interval);
-    }, 50); // Evaluación continua con una tasa de refresco de 50ms
-};
+    // Construye el panel de promedios (necesita la sesión activa resuelta)
+    await crearPromedios();
+
+    // Sincroniza los selectores y renderiza el historial de la sesión activa
+    await syncSelects();
+
+    // Aplica la configuración persistida del cronómetro (modo manual, ocultar tiempo, inspección)
+    await checkManualInput();
+    await refreshManualState();
+}
+
+iniciarApp().catch((error) => {
+    console.error("Error en el arranque:", error);
+});
