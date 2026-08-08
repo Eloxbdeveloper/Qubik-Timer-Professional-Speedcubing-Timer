@@ -4,7 +4,7 @@ import { notacion } from "./scrambler_engine.js";
 import { getActiveCombo, getActiveSessionId } from "../sessions/active.js";
 import { getContainer } from "../core/container.js";
 import { formatMsToTime, parseManualEntry } from "../utils/time_format.js";
-import { PENALTY } from "../domain/constants.js";
+import { PENALTY, DEFAULT_MANUAL_INPUT_UNIT } from "../domain/constants.js";
 
 // Captura de nodos clave de la UI interactiva del timer
 export const cronometro = document.querySelector(".time");
@@ -20,6 +20,7 @@ let elapsedMs = 0;
 let manualState = false;
 let hideTimeState = false;
 let useInspection = false;
+let manualInputUnit = DEFAULT_MANUAL_INPUT_UNIT;
 
 // Penalización única de la solve en curso (null | "+2" | "DNF")
 let penalizacion = PENALTY.NONE;
@@ -65,6 +66,7 @@ export async function refreshManualState() {
     manualState = config.manualInput === true;
     hideTimeState = config.hideTime === true;
     useInspection = config.inspection === true;
+    manualInputUnit = config.manualInputUnit ?? DEFAULT_MANUAL_INPUT_UNIT;
 
     /* =========================================================
     RESET VISUAL STATES
@@ -375,7 +377,7 @@ export function eventosTimer() {
         // Modo de inserción por teclado de tiempos (Manual Mode) activo
         if (manualState && esEnter) {
             const prevValue = manually_times.value;
-            const entrada = parseManualEntry(manually_times.value);
+            const entrada = parseManualEntry(manually_times.value, manualInputUnit);
 
             if (entrada) {
                 guardarSolve(entrada.timeMs, entrada.penalty, notacion.value);

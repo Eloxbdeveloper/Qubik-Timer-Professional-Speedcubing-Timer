@@ -5,19 +5,21 @@
  * Módulo puro: sin DOM ni IndexedDB, seguro de importar desde cualquier capa.
  */
 
-import { PENALTY, PLUS_TWO_MS } from "../domain/constants.js";
+import { PENALTY, PLUS_TWO_MS, MANUAL_INPUT_UNIT_MS, DEFAULT_MANUAL_INPUT_UNIT } from "../domain/constants.js";
 
 /** Límite de tiempo manual aceptado (1 hora) en milisegundos. */
 const MAX_MANUAL_MS = 1 * 60 * 60 * 1000;
 
 /**
  * Convierte una cadena de tiempo a milisegundos enteros.
- * Acepta "12.34", "1:02.45", "1:05:32.10", ".58" y números legacy en
- * segundos ("1245"). Redondea a ms para evitar drift de float.
+ * Acepta "12.34", "1:02.45", "1:05:32.10", ".58" y números sin separadores
+ * ("1234") que se interpretan según la unidad indicada (default centésimas).
+ * Redondea a ms para evitar drift de float.
  * @param {string | number} input
+ * @param {keyof typeof MANUAL_INPUT_UNIT_MS} [unit] Unidad de un entero sin separadores.
  * @returns {number | null} ms enteros, o null si el formato es inválido.
  */
-export function parseToMs(input) {
+export function parseToMs(input, unit = DEFAULT_MANUAL_INPUT_UNIT) {
     const value = String(input ?? "").trim();
     if (value === "") return null;
 
@@ -45,7 +47,13 @@ export function parseToMs(input) {
 
     let seg = Number(value);
     if (value.startsWith(".")) seg = Number("0" + value);
-    return Math.round(seg * 1000);
+
+    // Un número sin separadores usa la unidad configurada; los decimales son segundos.
+    const esEnteroPuro = /^\d+$/.test(value);
+    const multiplicador = esEnteroPuro
+        ? MANUAL_INPUT_UNIT_MS[unit] ?? MANUAL_INPUT_UNIT_MS[DEFAULT_MANUAL_INPUT_UNIT]
+        : 1000;
+    return Math.round(seg * multiplicador);
 }
 
 /**
@@ -84,9 +92,10 @@ export function formatMsToTime(ms) {
  * Centraliza la detección de tokens de penalización y las validaciones del
  * modo manual (base requerida para +2, tiempo 0 inválido salvo DNF, 1 h máx).
  * @param {string} value
+ * @param {keyof typeof MANUAL_INPUT_UNIT_MS} [unit] Unidad de un entero sin separadores.
  * @returns {{ timeMs: number, penalty: null | "+2" | "DNF" } | null}
  */
-export function parseManualEntry(value) {
+export function parseManualEntry(value, unit = DEFAULT_MANUAL_INPUT_UNIT) {
     const raw = String(value ?? "")
         .trim()
         .toUpperCase();
@@ -106,15 +115,15 @@ export function parseManualEntry(value) {
         const baseTemporal = raw.replace("+2", "").trim();
         // Un "+2" sin base de tiempo es inválido (no hay tiempo que penalizar)
         if (baseTemporal === "") return null;
-        return finalizeManualEntry(baseTemporal, PENALTY.PLUS_TWO);
+        return finalizeManualEntry(baseTemporal, PENALTY.PLUS_TWO, unit);
     }
 
-    return finalizeManualEntry(raw, PENALTY.NONE);
+    return finalizeManualEntry(raw, PENALTY.NONE, unit);
 }
 
-/** @param {string} base @param {null | "+2" | "DNF"} penalty @returns {{ timeMs: number, penalty: null | "+2" | "DNF" } | null} */
-function finalizeManualEntry(base, penalty) {
-    const timeMs = parseToMs(base);
+/** @param {string} base @param {null | "+2" | "DNF"} penalty @param {keyof typeof MANUAL_INPUT_UNIT_MS} unit @returns {{ timeMs: number, penalty: null | "+2" | "DNF" } | null} */
+function finalizeManualEntry(base, penalty, unit) {
+    const timeMs = parseToMs(base, unit);
     if (timeMs === null) return null;
 
     const efectivo = timeMs + (penalty === PENALTY.PLUS_TWO ? PLUS_TWO_MS : 0);
