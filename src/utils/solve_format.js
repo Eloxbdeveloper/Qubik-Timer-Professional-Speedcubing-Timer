@@ -24,6 +24,23 @@ export function formatTime(ms) {
 }
 
 /**
+ * Formatea un promedio/media como WCA (reglas 9f1/9f2): redondeado a la
+ * centésima de segundo si es < 10:00, o al segundo si es >= 10:00.
+ * A diferencia de formatTime (truncado, para tiempos individuales), aquí el
+ * resultado se redondea antes de formatear. Los null devuelven "DNF".
+ * @param {number | null} ms
+ * @returns {string}
+ */
+export function formatAverageTime(ms) {
+  if (ms === null) return "DNF";
+  const rounded =
+    ms >= 10 * MS_PER_MINUTE
+      ? Math.round(ms / MS_PER_SECOND) * MS_PER_SECOND
+      : Math.round(ms / 10) * 10;
+  return formatTime(rounded);
+}
+
+/**
  * Formatea la fecha de creación de un solve (época en ms) con el mismo
  * formato legado ("June 15, 2026, 3:45 PM").
  * @param {number} createdAt

@@ -61,7 +61,7 @@
     }
 
     /* Modificación de la tipografía del promedio destacado (Ao5 Global) */
-    .promedios_ao5:nth-child(5) .time_promedio {
+    .promedios_ao5:nth-child(2) .time_promedio {
         font-size: 26px;
     }
 
@@ -277,7 +277,7 @@
         height: 45%;
     }
 
-    .promedios_ao5:nth-child(5) .time_promedio {
+    .promedios_ao5:nth-child(2) .time_promedio {
         font-size: 36px;
     }
 

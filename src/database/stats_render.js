@@ -9,9 +9,9 @@ import {
     meanOf3,
     averageOfN,
     bestWindowAverage,
-    globalMean,
+    sessionMean,
 } from "../domain/stats/wca_stats.js";
-import { formatTime, formatSolveDate } from "../utils/solve_format.js";
+import { formatTime, formatAverageTime, formatSolveDate } from "../utils/solve_format.js";
 import { PENALTY } from "../domain/constants.js";
 
 /** Tamaño de ventana por métrica de promedio. */
@@ -21,7 +21,7 @@ const MEDIA_N = { Mo3: 3, Ao5: 5, Ao12: 12, Ao25: 25, Ao50: 50, Ao100: 100 };
 function formatStat(value) {
     if (value === null) return "--";
     if (value === "DNF") return "DNF";
-    return formatTime(value);
+    return formatAverageTime(value);
 }
 
 /**
@@ -30,19 +30,25 @@ function formatStat(value) {
  */
 function calcularSegmento(stats, actual, newestFirst, times) {
     if (stats === "Media") {
-        return { value: globalMean(times), solves: newestFirst.slice(), startIndex: 0 };
+        return { value: sessionMean(times), solves: newestFirst.slice(), startIndex: 0 };
     }
 
     const n = MEDIA_N[stats];
     if (!n) return { value: null, solves: [], startIndex: 0 };
 
     if (actual === true) {
-        const value = n === 3 ? meanOf3(times) : averageOfN(times, n);
+        let value = n === 3 ? meanOf3(times) : averageOfN(times, n);
+        if (value === null && times.length >= n) value = "DNF";
         return { value, solves: newestFirst.slice(0, n), startIndex: 0 };
     }
 
     const best = bestWindowAverage(times, n);
-    if (!best) return { value: null, solves: [], startIndex: 0 };
+    if (!best) {
+        if (times.length >= n) {
+            return { value: "DNF", solves: newestFirst.slice(0, n), startIndex: 0 };
+        }
+        return { value: null, solves: [], startIndex: 0 };
+    }
     return {
         value: best.value,
         solves: newestFirst.slice(best.startIndex, best.startIndex + n),
@@ -148,7 +154,8 @@ export async function crearCardStats(stats, actual) {
         const indexStats = document.createElement("span");
         indexStats.classList.add("index_stats");
 
-        // Calcula el índice visual inequívoco del solve (1 = el más reciente)
+        // Calcula el índice visual inequívoco del solve (1 = el más antiguo de la sesión;
+        // el solve más reciente obtiene el número mayor).
         const realIndex = times.length - (startIndex + i);
         indexStats.textContent = realIndex + ". ";
 
@@ -185,19 +192,19 @@ export async function crearCardStats(stats, actual) {
 
     // --- Enrutador de Categorías: Asigna el nombre descriptivo de la estadística ---
     if (stats == "Media") {
-        avgText.textContent = "Global Media: ";
+        avgText.textContent = "Session Mean: ";
     } else if (stats == "Mo3") {
-        avgText.textContent = "Media Of 3: ";
+        avgText.textContent = "Mean of 3: ";
     } else if (stats == "Ao5") {
-        avgText.textContent = "Average Of 5: ";
+        avgText.textContent = "Average of 5: ";
     } else if (stats == "Ao12") {
-        avgText.textContent = "Average Of 12: ";
+        avgText.textContent = "Average of 12: ";
     } else if (stats == "Ao25") {
-        avgText.textContent = "Average Of 25: ";
+        avgText.textContent = "Average of 25: ";
     } else if (stats == "Ao50") {
-        avgText.textContent = "Average Of 50: ";
+        avgText.textContent = "Average of 50: ";
     } else if (stats == "Ao100") {
-        avgText.textContent = "Average Of 100: ";
+        avgText.textContent = "Average of 100: ";
     }
 
     // Adjunta e inyecta la lista estructurada al contenedor principal y lo acopla al DOM

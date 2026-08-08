@@ -6,11 +6,11 @@ import {
     averageOfN,
     bestWindowAverage,
     bestSingleEffective,
-    globalMean,
+    sessionMean,
     sessionTotal,
     toEffectiveTimes,
 } from "../src/domain/stats/wca_stats.js";
-import { formatTime } from "../src/utils/solve_format.js";
+import { formatTime, formatAverageTime } from "../src/utils/solve_format.js";
 
 /** @param {number | null} ms */
 const solve = (ms) => ({ effectiveTimeMs: ms });
@@ -91,35 +91,39 @@ test("toEffectiveTimes extrae effectiveTimeMs preservando orden", () => {
     assert.deepEqual(toEffectiveTimes(solves), [1200, null, 800]);
 });
 
-test("globalMean devuelve null sin solves", () => {
-    assert.equal(globalMean([]), null);
+test("sessionMean devuelve null sin solves", () => {
+    assert.equal(sessionMean([]), null);
 });
 
-test("globalMean promedia todos los tiempos sin DNFs", () => {
-    assert.equal(globalMean([9000, 10000, 11000]), 10000);
+test("sessionMean promedia todos los tiempos con <5 solves", () => {
+    assert.equal(sessionMean([9000, 10000, 11000]), 10000);
+    assert.equal(sessionMean([9000, 10000, 11000, 12000]), 10500);
 });
 
-test("globalMean con <=12 solves y un DNF elimina el mejor tiempo válido", () => {
-    const times = [null, 10000, 11000, 9000];
-    assert.equal(globalMean(times), 10500);
+test("sessionMean con 5 solves aplica el mismo recorte que Ao5", () => {
+    const times = [9840, 7920, 8330, 10260, 9640];
+    assert.equal(sessionMean(times), 9270);
 });
 
-test("globalMean con <=12 solves y dos DNFs es inválida", () => {
-    assert.equal(globalMean([null, null, 9000, 10000]), null);
+test("sessionMean con 5 solves y un DNF lo cuenta como peor (igual que Ao5)", () => {
+    const times = [null, 7920, 8330, 10260, 9640];
+    assert.equal(sessionMean(times), 9410);
 });
 
-test("globalMean entre 13 y 100 descarta DNFs y promedia el resto", () => {
-    const times = [null, null, ...Array(13).fill(10000)];
-    assert.equal(globalMean(times), 10000);
+test("sessionMean con <5 solves y un DNF es DNF (sin recorte disponible)", () => {
+    assert.equal(sessionMean([null, 9000, 10000, 11000]), "DNF");
 });
 
-test("globalMean con >100 aplica tolerancia por bloques", () => {
-    const base = Array(100).fill(10000);
-    const cincoDnf = [null, null, null, null, null, ...base];
-    assert.equal(globalMean(cincoDnf), 10000);
+test("sessionMean con 5 solves y dos DNFs es DNF", () => {
+    const times = [null, null, 8330, 10260, 9640];
+    assert.equal(sessionMean(times), "DNF");
+});
 
-    const tooManyDnf = [...Array(8).fill(null), ...base.slice(0, 100)];
-    assert.equal(globalMean(tooManyDnf), null);
+test("sessionMean aplica la regla 5% (recorte de 2) en una sesión de 25", () => {
+    const base = Array(23).fill(9000);
+    assert.equal(sessionMean([null, null, ...base]), 9000);
+    const tooManyDnf = [null, null, null, ...base.slice(0, 22)];
+    assert.equal(sessionMean(tooManyDnf), "DNF");
 });
 
 test("sessionTotal suma tiempos efectivos omitiendo DNFs", () => {
@@ -138,4 +142,12 @@ test("formatTime formatea tiempos WCA", () => {
     assert.equal(formatTime(60000), "1:00.00");
     assert.equal(formatTime(null), "DNF");
     assert.equal(formatTime(0), "0.00");
+});
+
+test("formatAverageTime redondea a la centésima (los individuales truncan)", () => {
+    assert.equal(formatAverageTime(1254), "1.25");
+    assert.equal(formatAverageTime(1256), "1.26");
+    assert.equal(formatAverageTime(9995), "10.00");
+    assert.equal(formatTime(9995), "9.99");
+    assert.equal(formatAverageTime(null), "DNF");
 });

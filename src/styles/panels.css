@@ -257,11 +257,11 @@
 }
 
 /**
- * Banner destacado para la quinta tarjeta (Promedio Principal o Global Ao5).
+ * Banner destacado para la segunda tarjeta (Promedio Principal o Global Ao5).
  * Ocupa la fila inferior completa de la grilla en disposición horizontal,
  * priorizando la jerarquía visual mediante acentos lumínicos en lugar de tamaño.
  */
-.promedios_ao5:nth-child(5) {
+.promedios_ao5:nth-child(2) {
     grid-column: 1 / 4;
     grid-row: 3;
 
@@ -319,16 +319,16 @@
 }
 
 /**
- * Ajuste dimensional para el banner destacado (quinta tarjeta).
+ * Ajuste dimensional para el banner destacado (segunda tarjeta).
  * La tipografía se mantiene prominente pero proporcional al panel compacto,
  * con el select y el tiempo dispuestos en línea horizontal.
  */
-.promedios_ao5:nth-child(5) select {
+.promedios_ao5:nth-child(2) select {
     width: auto;
     margin: 0;
 }
 
-.promedios_ao5:nth-child(5) .time_promedio {
+.promedios_ao5:nth-child(2) .time_promedio {
     margin: 0;
     font-size: 30px;
     color: #00ff8a;

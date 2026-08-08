@@ -148,10 +148,10 @@ window.addEventListener("DOMContentLoaded", () => {
             ".promedios_ao5:nth-child(1) .time_promedio",
         );
         const ao5El = document.querySelector(
-            ".promedios_ao5:nth-child(5) .time_promedio",
+            ".promedios_ao5:nth-child(2) .time_promedio",
         );
         const ao12El = document.querySelector(
-            ".promedios_ao5:nth-child(2) .time_promedio",
+            ".promedios_ao5:nth-child(3) .time_promedio",
         );
 
         const bestVal = document.querySelector(
@@ -173,7 +173,7 @@ window.addEventListener("DOMContentLoaded", () => {
         if (singleH2 && bestVal)
             bestVal.textContent = singleH2.textContent.replace("Single: ", "");
         if (mediaH2 && actualVal)
-            actualVal.textContent = mediaH2.textContent.replace("Media: ", "");
+            actualVal.textContent = mediaH2.textContent.replace("Session Mean: ", "");
         if (mo3El && mo3Val) mo3Val.textContent = mo3El.textContent;
         if (ao5El && ao5Val) ao5Val.textContent = ao5El.textContent;
         if (ao12El && ao12Val) ao12Val.textContent = ao12El.textContent;

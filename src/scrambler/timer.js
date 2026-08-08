@@ -104,11 +104,14 @@ async function guardarSolve(timeMs, penalty, scramble) {
         const combo = getActiveCombo();
         if (!sessionId || !combo) return;
 
+        // Regla WCA 9f1: los tiempos individuales se truncan a centésimas de segundo.
+        const truncatedMs = Math.floor(timeMs / 10) * 10;
+
         await getContainer().solveService.addSolve({
             sessionId,
             event: combo.event,
             modality: combo.modality,
-            timeMs,
+            timeMs: truncatedMs,
             scramble,
             penalty,
         });

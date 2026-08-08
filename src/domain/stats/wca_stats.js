@@ -24,18 +24,6 @@ const AVERAGE_RULES = Object.freeze({
   100: { best: 5, worst: 5, maxDnf: 5 },
 });
 
-/** @param {number} total */
-function dnfBlockTolerance(total) {
-  const bloques = Math.trunc(total / 100);
-  const residuo = total - bloques * 100;
-  let marginal = 0;
-  if (residuo > 0 && residuo <= 25) marginal = 2;
-  else if (residuo > 25 && residuo <= 50) marginal = 3;
-  else if (residuo > 50 && residuo <= 75) marginal = 4;
-  else if (residuo > 75) marginal = 5;
-  return bloques * 5 + marginal;
-}
-
 /** @param {number[]} values @returns {number} */
 function mean(values) {
   if (values.length === 0) return null;
@@ -129,36 +117,28 @@ export function bestSingleEffective(solves) {
 }
 
 /**
- * Media global de la sesión con tolerancia de DNFs por bloques (regla legacy):
- * - total ≤ 12: máx 1 DNF (eliminado como peor tiempo).
- * - total > 100: tolerancia de 5 DNFs por bloque de 100 + marginal por residuo.
- * - 13..100: los DNFs se descartan y se promedia el resto (compatibilidad legacy).
+ * Media de la sesión completa con la regla de recorte WCA/csTimer (5% por
+ * extremo, redondeado hacia arriba y mínimo 1 a partir de 5 solves): se
+ * descartan los mejores y peores tiempos; los DNF ocupan los puestos de los
+ * peores. Si sobran DNFs sin recortar, la media es "DNF".
  * @param {(number | null)[]} times Newest-first.
- * @returns {number | null} Media en ms, o null si es inválida.
+ * @returns {number | "DNF" | null} Media en ms, "DNF" si la sesión resulta
+ * descalificada, o null si no hay solves.
  */
-export function globalMean(times) {
+export function sessionMean(times) {
   const total = times.length;
   if (total === 0) return null;
 
   const valid = times.filter((time) => time !== null);
   const dnf = total - valid.length;
+  const trim = total < 5 ? 0 : Math.ceil(total * 0.05);
 
-  if (dnf === 0) return mean(valid);
+  if (dnf > trim) return "DNF";
 
-  if (total <= 12) {
-    if (dnf >= 2) return null;
-    valid.sort((a, b) => a - b);
-    valid.shift();
-    return mean(valid);
-  }
-
-  if (total > 100) {
-    if (dnf > dnfBlockTolerance(total)) return null;
-    valid.sort((a, b) => a - b);
-    return mean(valid.slice(dnf));
-  }
-
-  return mean(valid);
+  valid.sort((a, b) => a - b);
+  const kept = valid.slice(trim);
+  if (dnf < trim) kept.splice(kept.length - (trim - dnf));
+  return mean(kept);
 }
 
 /**

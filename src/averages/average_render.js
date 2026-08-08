@@ -8,11 +8,11 @@ import {
     meanOf3,
     averageOfN,
     bestWindowAverage,
-    globalMean,
+    sessionMean,
     bestSingleEffective,
     sessionTotal,
 } from "../domain/stats/wca_stats.js"
-import { formatTime } from "../utils/solve_format.js"
+import { formatTime, formatAverageTime } from "../utils/solve_format.js"
 
 // Elemento contenedor raíz del DOM donde se inyectarán las estadísticas visuales
 const promedios = document.querySelector(".promedios")
@@ -24,7 +24,7 @@ const MEDIA_N = { Mo3: 3, Ao5: 5, Ao12: 12, Ao25: 25, Ao50: 50, Ao100: 100 }
 function formatStat(value) {
     if (value === null) return "--"
     if (value === "DNF") return "DNF"
-    return formatTime(value)
+    return formatAverageTime(value)
 }
 
 /** Lee los solves de la sesión activa y sus tiempos efectivos (newest-first para promedios). */
@@ -36,16 +36,28 @@ async function leerDatos() {
     return { solves, times: toEffectiveTimes([...solves].reverse()) }
 }
 
-/** Valor del promedio actual (racha más reciente). */
+/**
+ * Valor del promedio actual (racha más reciente).
+ * "--" solo cuando faltan solves; si hay suficientes pero el resultado es
+ * DNF (demasiados DNFs en la ventana), se muestra el literal "DNF".
+ */
 function valorActual(key, times) {
     const n = MEDIA_N[key]
-    return n === 3 ? meanOf3(times) : averageOfN(times, n)
+    if (times.length < n) return null
+    const value = n === 3 ? meanOf3(times) : averageOfN(times, n)
+    return value === null ? "DNF" : value
 }
 
-/** Valor del mejor promedio histórico (mejor ventana móvil). */
+/**
+ * Valor del mejor promedio histórico (mejor ventana móvil).
+ * "--" solo cuando faltan solves; si ninguna ventana fue válida, el mejor
+ * promedio es "DNF".
+ */
 function valorMejor(key, times) {
-    const best = bestWindowAverage(times, MEDIA_N[key])
-    return best ? best.value : null
+    const n = MEDIA_N[key]
+    if (times.length < n) return null
+    const best = bestWindowAverage(times, n)
+    return best ? best.value : "DNF"
 }
 
 /**
@@ -67,9 +79,9 @@ export const crearPromedios = async () => {
 
     mediaSingle_p[0] = h2Single // Se respalda en el estado global para actualizaciones reactivas sin re-renderizar todo
 
-    // Construcción y almacenamiento referencial del nodo de Media Global (Media acumulada)
+    // Construcción y almacenamiento referencial del nodo de Media de Sesión (Media acumulada)
     const h2Media = document.createElement("h2");
-    h2Media.textContent = "Media: " + formatStat(globalMean(times));
+    h2Media.textContent = "Session Mean: " + formatStat(sessionMean(times));
 
     dates.appendChild(h2Single);
     dates.appendChild(h2Media);
@@ -81,7 +93,7 @@ export const crearPromedios = async () => {
     boxPromedios.classList.add("box_promedios");
 
     // Arreglo maestro de iteración para mapear los formatos de estadísticas admitidos
-    let medias = ["Mo3", "Ao12", "Ao25", "Ao50", "Ao5", "Ao100"]
+    let medias = ["Mo3", "Ao5", "Ao12", "Ao25", "Ao50", "Ao100"]
 
     for (const i of medias) {
 
@@ -168,9 +180,9 @@ export const crearPromedios = async () => {
     promedios_p["Total"] = totalValue // Registro del nodo para mutaciones rápidas desde promedios_front()
     boxPromedios.appendChild(totalCard);
 
-    // Listener para la Media Global: Levanta el modal con el reporte completo de la sesión al hacer clic
+    // Listener para la Media de Sesión: Levanta el modal con el reporte completo de la sesión al hacer clic
     h2Media.addEventListener("click", async function () {
-        if (globalMean(times) !== null) {
+        if (sessionMean(times) !== null) {
             crearCardStats("Media", true)
         }
     })
@@ -201,7 +213,7 @@ export const promedios_front = async () => {
     // Recalcula los indicadores de cabecera generales
     const single = bestSingleEffective(solves)
     if (mediaSingle_p[0]) mediaSingle_p[0].textContent = "Single: " + (single ? formatTime(single.effectiveMs) : "--")
-    if (mediaSingle_p[1]) mediaSingle_p[1].textContent = "Media: " + formatStat(globalMean(times))
+    if (mediaSingle_p[1]) mediaSingle_p[1].textContent = "Session Mean: " + formatStat(sessionMean(times))
 
     // Bucle de actualización reactiva por cada promedio configurado en la pantalla
     for (const key in MEDIA_N) {
