@@ -100,16 +100,18 @@ export class SessionService {
   }
 
   /**
-   * Crea DEFAULT_SESSIONS_PER_EVENT (3) sesiones por combo, solo si la tabla está vacía.
+   * Crea DEFAULT_SESSIONS_PER_EVENT sesiones en cada combo sin ninguna.
+   * Idempotente: en instalaciones nuevas siembra todos los combos y en bases
+   * existentes solo hace backfill de los combos añadidos posteriormente
+   * (p. ej. nuevas modalidades), sin tocar los datos ya creados.
    * @returns {Promise<{ created: number }>}
    */
   async seedDefaults() {
-    if ((await this.#repository.countAll()) > 0) {
-      return { created: 0 };
-    }
     const now = Date.now();
     let created = 0;
     for (const { event, modality } of listCombos()) {
+      const count = await this.#repository.countByCombo(event, modality);
+      if (count > 0) continue;
       for (let i = 1; i <= DEFAULT_SESSIONS_PER_EVENT; i++) {
         await this.#repository.add(
           new Session({ event, modality, name: `Session ${i}`, createdAt: now, updatedAt: now }),

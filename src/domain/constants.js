@@ -36,20 +36,24 @@ export const EVENTS = Object.freeze([
   "FTO",
 ]);
 
-/** Modalidades válidas por evento (combos permitidos). */
+/**
+ * Modalidades válidas por evento (combos permitidos).
+ * La modalidad describe al solucionador (Standard / One Handed / Blindfolded),
+ * no las características físicas del cubo, por lo que aplica a todos los eventos.
+ */
 export const EVENT_MODALITIES = Object.freeze({
-  "2x2x2": [MODALITY.STANDARD],
+  "2x2x2": [MODALITY.STANDARD, MODALITY.ONE_HANDED, MODALITY.BLINDFOLDED],
   "3x3x3": [MODALITY.STANDARD, MODALITY.ONE_HANDED, MODALITY.BLINDFOLDED],
-  "4x4x4": [MODALITY.STANDARD, MODALITY.BLINDFOLDED],
-  "5x5x5": [MODALITY.STANDARD, MODALITY.BLINDFOLDED],
-  "6x6x6": [MODALITY.STANDARD],
-  "7x7x7": [MODALITY.STANDARD],
-  Megaminx: [MODALITY.STANDARD],
-  Clock: [MODALITY.STANDARD],
-  "Square-1": [MODALITY.STANDARD],
-  Pyraminx: [MODALITY.STANDARD],
-  Skewb: [MODALITY.STANDARD],
-  FTO: [MODALITY.STANDARD],
+  "4x4x4": [MODALITY.STANDARD, MODALITY.ONE_HANDED, MODALITY.BLINDFOLDED],
+  "5x5x5": [MODALITY.STANDARD, MODALITY.ONE_HANDED, MODALITY.BLINDFOLDED],
+  "6x6x6": [MODALITY.STANDARD, MODALITY.ONE_HANDED, MODALITY.BLINDFOLDED],
+  "7x7x7": [MODALITY.STANDARD, MODALITY.ONE_HANDED, MODALITY.BLINDFOLDED],
+  Megaminx: [MODALITY.STANDARD, MODALITY.ONE_HANDED, MODALITY.BLINDFOLDED],
+  Clock: [MODALITY.STANDARD, MODALITY.ONE_HANDED, MODALITY.BLINDFOLDED],
+  "Square-1": [MODALITY.STANDARD, MODALITY.ONE_HANDED, MODALITY.BLINDFOLDED],
+  Pyraminx: [MODALITY.STANDARD, MODALITY.ONE_HANDED, MODALITY.BLINDFOLDED],
+  Skewb: [MODALITY.STANDARD, MODALITY.ONE_HANDED, MODALITY.BLINDFOLDED],
+  FTO: [MODALITY.STANDARD, MODALITY.ONE_HANDED, MODALITY.BLINDFOLDED],
 });
 
 /**
@@ -59,6 +63,8 @@ export const EVENT_MODALITIES = Object.freeze({
 export const SCRAMBLE_EVENTS = Object.freeze({
   "2x2x2": {
     [MODALITY.STANDARD]: { cubingId: "222", puzzleId: "2x2x2" },
+    [MODALITY.ONE_HANDED]: { cubingId: "222", puzzleId: "2x2x2" },
+    [MODALITY.BLINDFOLDED]: { cubingId: "222", puzzleId: "2x2x2" },
   },
   "3x3x3": {
     [MODALITY.STANDARD]: { cubingId: "333", puzzleId: "3x3x3" },
@@ -67,43 +73,61 @@ export const SCRAMBLE_EVENTS = Object.freeze({
   },
   "4x4x4": {
     [MODALITY.STANDARD]: { cubingId: "444", puzzleId: "4x4x4" },
+    [MODALITY.ONE_HANDED]: { cubingId: "444", puzzleId: "4x4x4" },
     [MODALITY.BLINDFOLDED]: { cubingId: "444", puzzleId: "4x4x4" },
   },
   "5x5x5": {
     [MODALITY.STANDARD]: { cubingId: "555", puzzleId: "5x5x5" },
+    [MODALITY.ONE_HANDED]: { cubingId: "555", puzzleId: "5x5x5" },
     [MODALITY.BLINDFOLDED]: { cubingId: "555", puzzleId: "5x5x5" },
   },
   "6x6x6": {
     [MODALITY.STANDARD]: { cubingId: "666", puzzleId: "6x6x6" },
+    [MODALITY.ONE_HANDED]: { cubingId: "666", puzzleId: "6x6x6" },
+    [MODALITY.BLINDFOLDED]: { cubingId: "666", puzzleId: "6x6x6" },
   },
   "7x7x7": {
     [MODALITY.STANDARD]: { cubingId: "777", puzzleId: "7x7x7" },
+    [MODALITY.ONE_HANDED]: { cubingId: "777", puzzleId: "7x7x7" },
+    [MODALITY.BLINDFOLDED]: { cubingId: "777", puzzleId: "7x7x7" },
   },
   Megaminx: {
     [MODALITY.STANDARD]: { cubingId: "minx", puzzleId: "megaminx" },
+    [MODALITY.ONE_HANDED]: { cubingId: "minx", puzzleId: "megaminx" },
+    [MODALITY.BLINDFOLDED]: { cubingId: "minx", puzzleId: "megaminx" },
   },
   Clock: {
     [MODALITY.STANDARD]: { cubingId: "clock", puzzleId: "clock" },
+    [MODALITY.ONE_HANDED]: { cubingId: "clock", puzzleId: "clock" },
+    [MODALITY.BLINDFOLDED]: { cubingId: "clock", puzzleId: "clock" },
   },
   "Square-1": {
     [MODALITY.STANDARD]: { cubingId: "sq1", puzzleId: "square1" },
+    [MODALITY.ONE_HANDED]: { cubingId: "sq1", puzzleId: "square1" },
+    [MODALITY.BLINDFOLDED]: { cubingId: "sq1", puzzleId: "square1" },
   },
   Pyraminx: {
     [MODALITY.STANDARD]: { cubingId: "pyram", puzzleId: "pyraminx" },
+    [MODALITY.ONE_HANDED]: { cubingId: "pyram", puzzleId: "pyraminx" },
+    [MODALITY.BLINDFOLDED]: { cubingId: "pyram", puzzleId: "pyraminx" },
   },
   Skewb: {
     [MODALITY.STANDARD]: { cubingId: "skewb", puzzleId: "skewb" },
+    [MODALITY.ONE_HANDED]: { cubingId: "skewb", puzzleId: "skewb" },
+    [MODALITY.BLINDFOLDED]: { cubingId: "skewb", puzzleId: "skewb" },
   },
   FTO: {
     [MODALITY.STANDARD]: { cubingId: "fto", puzzleId: "fto" },
+    [MODALITY.ONE_HANDED]: { cubingId: "fto", puzzleId: "fto" },
+    [MODALITY.BLINDFOLDED]: { cubingId: "fto", puzzleId: "fto" },
   },
 });
 
 /** Máximo de sesiones por combo [evento, modalidad]. */
 export const MAX_SESSIONS_PER_EVENT = 10;
 
-/** Sesiones creadas por combo en el arranque inicial. */
-export const DEFAULT_SESSIONS_PER_EVENT = 3;
+/** Sesiones creadas por combo en el arranque inicial (el resto se crean bajo demanda). */
+export const DEFAULT_SESSIONS_PER_EVENT = 1;
 
 /** Penalizaciones WCA: valor almacenado en cada solve. */
 export const PENALTY = Object.freeze({
