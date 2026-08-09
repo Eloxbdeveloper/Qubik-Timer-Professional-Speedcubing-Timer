@@ -10,7 +10,6 @@ import {
     bestWindowAverage,
     sessionMean,
     bestSingleEffective,
-    sessionTotal,
 } from "../domain/stats/wca_stats.js"
 import { formatTime, formatAverageTime } from "../utils/solve_format.js"
 
@@ -161,25 +160,6 @@ export const crearPromedios = async () => {
         p1.addEventListener("click", card) // Ejecuta el modal al hacer clic sobre el número del promedio
     }
 
-    // --- Tarjeta de resumen global (Total acumulado de la sesión activa) ---
-    const totalCard = document.createElement("div");
-    totalCard.classList.add("promedios_ao5", "total_card");
-
-    const totalLabel = document.createElement("p");
-    totalLabel.classList.add("total_label");
-    totalLabel.textContent = "Total";
-
-    const totalValue = document.createElement("p");
-    totalValue.classList.add("time_promedio");
-    const totalMs = sessionTotal(solves);
-    totalValue.textContent = totalMs === null ? "--" : formatTime(totalMs);
-
-    totalCard.appendChild(totalLabel);
-    totalCard.appendChild(totalValue);
-
-    promedios_p["Total"] = totalValue // Registro del nodo para mutaciones rápidas desde promedios_front()
-    boxPromedios.appendChild(totalCard);
-
     // Listener para la Media de Sesión: Levanta el modal con el reporte completo de la sesión al hacer clic
     h2Media.addEventListener("click", async function () {
         if (sessionMean(times) !== null) {
@@ -230,8 +210,4 @@ export const promedios_front = async () => {
         // Actualización directa del texto del nodo correspondiente guardado en promedios_p
         promedios_p[key].textContent = formatStat(valor)
     }
-
-    // Tarjeta de resumen global: recalcula el total acumulado de la sesión activa
-    const totalMs = sessionTotal(solves)
-    promedios_p["Total"].textContent = totalMs === null ? "--" : formatTime(totalMs)
 }

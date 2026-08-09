@@ -16,8 +16,10 @@
      * Minimiza el espaciado para evitar desbordamientos verticales en pantallas cortas.
      */
     .fila_front {
-        height: 93vh;
-        gap: 6px;
+        height: 95vh;
+        --panel-gap: 8px;
+        --panel-padding: 6px;
+        gap: var(--panel-gap);
         margin-top: 1vh;
     }
 
@@ -33,36 +35,36 @@
      * Reducción proporcional del panel histórico de resoluciones.
      */
     .contenedor_data {
-        height: 48% !important;
-        min-height: 130px;
+        height: 40% !important;
+        min-height: 140px;
     }
 
     /**
      * Tarjeta de estadísticas globales de promedios.
-     * Se fuerza una base rígida de flexbox (`flex: 0 0 230px`) para mitigar colapsos de texto.
+     * Se fuerza una base rígida de flexbox (`flex: 0 0 250px`) para mitigar colapsos de texto.
      */
     .promedios {
-        width: 94% !important;
-        height: 52% !important;
-        flex: 0 0 230px !important;
-        padding: 6px;
+        height: 70% !important;
+        flex: 0 0 250px !important;
     }
 
     .box_promedios {
-        gap: 5px;
+        gap: var(--panel-gap);
+        padding: var(--panel-padding);
     }
     
     .promedios_ao5 {
-        border-radius: 12px;
+        border-radius: 16px;
     }
 
     .time_promedio {
-        font-size: 15px;
+        font-size: 18px;
     }
 
-    /* Modificación de la tipografía del promedio destacado (Ao5 Global) */
-    .promedios_ao5:nth-child(2) .time_promedio {
-        font-size: 26px;
+    /* Modificación de la tipografía del promedio destacado (Ao50) */
+    .promedios_ao5:nth-child(5) .time_promedio {
+        font-size: 28px;
+        margin-bottom: 14px;
     }
 
     /* ----------------------------------------------------------------------
@@ -269,20 +271,21 @@
 
     /* --- ARCHIVADOR DE TIEMPOS (SOLVES) --- */
     .contenedor_data {
-        height: 55%;
+        height: 75%;
     }
 
     /* --- MÓDULO DE PROMEDIOS --- */
     .promedios {
-        height: 45%;
+        height: 85%;
     }
 
-    .promedios_ao5:nth-child(2) .time_promedio {
-        font-size: 36px;
+    .promedios_ao5:nth-child(5) .time_promedio {
+        font-size: 42px;
+        margin-bottom: 24px;
     }
 
     .time_promedio {
-        font-size: 19px;
+        font-size: 26px;
     }
 
     /* --- MODAL DETALLE DE SOLVE (.card) --- */
