@@ -1,4 +1,4 @@
-import { isValidCombo, MANUAL_INPUT_UNITS } from "../../domain/constants.js";
+import { isValidCombo } from "../../domain/constants.js";
 import { ValidationError } from "../../domain/errors.js";
 
 /** Valores por defecto de la configuración de usuario. */
@@ -7,7 +7,6 @@ export const DEFAULT_CONFIG = Object.freeze({
   hideTime: false,
   manualInput: false,
   visualization: "2D",
-  manualInputUnit: "centiseconds",
 });
 
 /** Valores por defecto de las preferencias de promedios. */
@@ -54,12 +53,6 @@ export class SettingsService {
   async setConfig(config) {
     if (typeof config.visualization !== "undefined" && !VISUALIZATION_VALUES.includes(config.visualization)) {
       throw new ValidationError(`Invalid visualization: "${config.visualization}"`);
-    }
-    if (
-      typeof config.manualInputUnit !== "undefined" &&
-      !MANUAL_INPUT_UNITS.includes(config.manualInputUnit)
-    ) {
-      throw new ValidationError(`Invalid manualInputUnit: "${config.manualInputUnit}"`);
     }
     for (const key of ["inspection", "hideTime", "manualInput"]) {
       if (typeof config[key] !== "undefined" && typeof config[key] !== "boolean") {

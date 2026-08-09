@@ -145,22 +145,8 @@ export const PENALTY_VALUES = Object.freeze([
 /** Penalización en milisegundos que se suma a un solve "+2". */
 export const PLUS_TWO_MS = 2000;
 
-/** Unidades soportadas para interpretar un entero sin punto en la entrada manual. */
-export const MANUAL_INPUT_UNITS = Object.freeze([
-  "seconds",
-  "centiseconds",
-  "milliseconds",
-]);
-
-/** Milisegundos que representa un entero sin punto según la unidad de entrada manual. */
-export const MANUAL_INPUT_UNIT_MS = Object.freeze({
-  seconds: 1000,
-  centiseconds: 10,
-  milliseconds: 1,
-});
-
-/** Unidad por defecto al interpretar enteros en la entrada manual (default csTimer). */
-export const DEFAULT_MANUAL_INPUT_UNIT = "centiseconds";
+/** Límite superior aceptado en la entrada manual (1 hora) en milisegundos. */
+export const MAX_MANUAL_TIME_MS = 1 * 60 * 60 * 1000;
 
 /** @param {string} event @returns {boolean} */
 export function isEvent(event) {

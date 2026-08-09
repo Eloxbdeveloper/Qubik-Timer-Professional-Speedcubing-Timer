@@ -15,15 +15,7 @@ const CONFIG_KEY_MAP = {
     inspeccion: "inspection",
     ocultarTiempo: "hideTime",
     ingresoManual: "manualInput",
-    unidadEntero: "manualInputUnit",
 };
-
-/** Opciones visibles de la unidad de entrada manual (label → valor de settingsService). */
-const MANUAL_INPUT_UNIT_OPTIONS = [
-    { label: "Seconds", value: "seconds" },
-    { label: "Centiseconds", value: "centiseconds" },
-    { label: "Milliseconds", value: "milliseconds" },
-];
 
 /**
  * Genera de manera dinámica el panel de configuración (Overlay) inyectando elementos en el DOM.
@@ -73,12 +65,6 @@ export function createConfigOverlay() {
             configuration: "ingresoManual",
         },
         {
-            text: "Unit when entering an integer (manual input)",
-            configuration: "unidadEntero",
-            type: "select",
-            options: MANUAL_INPUT_UNIT_OPTIONS,
-        },
-        {
             text: "Report errors or inconsistencies",
             configuration: "reportarErrores",
         },
@@ -111,37 +97,6 @@ export function createConfigOverlay() {
             });
 
             item.appendChild(reportBtn);
-        } else if (itemData.type === "select") {
-            // SELECT PARA PARÁMETROS CON VARIAS OPCIONES (no booleanos):
-            const settingsKey = CONFIG_KEY_MAP[itemData.configuration];
-
-            const select = document.createElement("select");
-            select.classList.add("config-select");
-            select.setAttribute("aria-label", itemData.text);
-
-            itemData.options.forEach((option) => {
-                const optionEl = document.createElement("option");
-                optionEl.value = option.value;
-                optionEl.textContent = option.label;
-                select.appendChild(optionEl);
-            });
-
-            item.appendChild(select);
-
-            // HIDRATACIÓN ASÍNCRONA DESDE settingsService:
-            configPromise.then((config) => {
-                select.value = config[settingsKey];
-            });
-
-            // CAPTURA DE EVENTO DE CAMBIO (MUTACIÓN ATÓMICA):
-            select.addEventListener("change", async () => {
-                const config = await getContainer().settingsService.getConfig();
-                await getContainer().settingsService.setConfig({
-                    ...config,
-                    [settingsKey]: select.value,
-                });
-                await refreshManualState();
-            });
         } else {
             // CONSTRUCCIÓN DE INTERRUPTORES (SWITCHES) PARA PARÁMETROS BOOLEANOS:
             const label = document.createElement("label");

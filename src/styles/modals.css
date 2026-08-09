@@ -595,45 +595,6 @@
 }
 
 /* --------------------------------------------------------------------------
-   COMPONENTE INTERACTIVO: SELECT DE CONFIGURACIÓN
-   -------------------------------------------------------------------------- */
-
-/**
- * Select para parámetros con varias opciones (p. ej. unidad de entrada manual),
- * con estética acorde a la tarjeta de configuración.
- */
-.config-select {
-    font-family: sans-serif;
-    font-size: 14px;
-    color: #e6e6e6;
-
-    max-width: 55%;
-    padding: 7px 10px;
-
-    background-color: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 10px;
-
-    cursor: pointer;
-    outline: none;
-    transition: 0.2s ease;
-}
-
-.config-select:hover {
-    border-color: rgba(255, 255, 255, 0.22);
-}
-
-.config-select:focus-visible {
-    border-color: rgba(0, 184, 92, 0.5);
-    box-shadow: 0 0 0 2px rgba(0, 184, 92, 0.2);
-}
-
-.config-select option {
-    background-color: #141414;
-    color: #e6e6e6;
-}
-
-/* --------------------------------------------------------------------------
    BOTÓN ESPECIAL DE REPORTES O ALERTAS CRÍTICAS
    -------------------------------------------------------------------------- */
 
