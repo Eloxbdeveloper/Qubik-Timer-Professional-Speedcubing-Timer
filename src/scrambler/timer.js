@@ -10,7 +10,6 @@ import { PENALTY } from "../domain/constants.js";
 export const cronometro = document.querySelector(".time");
 const manually_times = document.querySelector(".manually_times");
 const manually_group = document.querySelector(".manually-group");
-const manually_quick = document.querySelector(".manually-quick");
 const toast = document.querySelector(".toast");
 const ocultar_elementos = document.querySelector(".ocultar");
 
@@ -164,7 +163,7 @@ function showToast(message, type = "", duration = 1800) {
    cada vez que el usuario activa la opción en configuración (3 s).
 ========================================================= */
 const MANUAL_HINT_MSG =
-    "Type the time and press Enter — formats: 12.34 · 1:02.45 · 1:05:32.10 · DNF · +2";
+    "Type the time and press Enter — formats: 12.34 · 1:02.45 · 1:05:32.10";
 
 export function notifyManualActive() {
     showToast(MANUAL_HINT_MSG, "", 3000);
@@ -188,32 +187,6 @@ function flashManual(state) {
         manually_times.classList.remove("success", "error");
     }, 500);
 }
-
-/* =========================================================
-   MANUAL QUICK BUTTONS (DNF / +2)
-   Rellenan la caja de entrada sin guardar: el usuario confirma con Enter.
-========================================================= */
-manually_quick?.addEventListener("click", (e) => {
-    const btn = e.target.closest(".manually-quick-btn");
-    if (!btn) return;
-
-    const value = btn.dataset.quick;
-    const current = manually_times.value.trim();
-
-    if (value === "DNF") {
-        manually_times.value = "DNF";
-    } else if (value === "+2") {
-        // Evita duplicados y colisiones con DNF
-        if (current.endsWith("+2")) return;
-        manually_times.value = current === "DNF" ? "+2" : `${current}+2`;
-    }
-
-    manually_times.focus();
-    manually_times.setSelectionRange(
-        manually_times.value.length,
-        manually_times.value.length,
-    );
-});
 
 /* =========================================================
    MAIN TIMER EVENTS

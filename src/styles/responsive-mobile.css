@@ -224,11 +224,6 @@
         font-size: 48px;
     }
 
-    .manually-quick-btn {
-        font-size: 13px;
-        padding: 6px 16px;
-    }
-
     .toast {
         top: 16px;
         font-size: 13px;
@@ -1069,6 +1064,21 @@
     .fila_front,
     .promedios.expanded {
         padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    /* ----------------------------------------------------------------------
+        8. DURANTE LA RESOLUCION — SOLO EL CRONOMETRO
+        El overlay (.ocultar, z-index 2) se eleva por encima de todos los
+        elementos fijos/anclados del móvil (bottom sheets, barra del cubo,
+        hamburger, navbar) y el tiempo se mantiene en la capa superior.
+        ---------------------------------------------------------------------- */
+
+    .ocultar.activo {
+        z-index: 200;
+    }
+
+    .ocultar.activo ~ .scramble-menu .time {
+        z-index: 201;
     }
 }
 

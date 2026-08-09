@@ -59,15 +59,14 @@ test("parseManualEntry devuelve el DTO de tiempo con la regla Stackmat", () => {
     assert.deepEqual(parseManualEntry("12.34"), { timeMs: 12340, penalty: null });
 });
 
-test("parseManualEntry maneja DNF y +2", () => {
-    assert.deepEqual(parseManualEntry("DNF"), { timeMs: 0, penalty: "DNF" });
-    assert.deepEqual(parseManualEntry("100+2"), { timeMs: 1000, penalty: "+2" });
-    assert.deepEqual(parseManualEntry("90+2"), { timeMs: 90000, penalty: "+2" });
-    assert.deepEqual(parseManualEntry("12.34+2"), { timeMs: 12340, penalty: "+2" });
+test("parseManualEntry rechaza DNF y +2 (penalización solo desde el archivador)", () => {
+    assert.equal(parseManualEntry("DNF"), null);
     assert.equal(parseManualEntry("+2"), null);
+    assert.equal(parseManualEntry("12.34+2"), null);
+    assert.equal(parseManualEntry("90+2"), null);
 });
 
-test("parseManualEntry rechaza el tiempo 0 (salvo DNF)", () => {
+test("parseManualEntry rechaza el tiempo 0", () => {
     assert.equal(parseManualEntry("0"), null);
     assert.equal(parseManualEntry("00"), null);
     assert.equal(parseManualEntry("000"), null);
@@ -77,7 +76,6 @@ test("parseManualEntry respeta el límite de 1 hora", () => {
     assert.deepEqual(parseManualEntry("600000"), { timeMs: 3600000, penalty: null });
     assert.equal(parseManualEntry("600001"), null);
     assert.equal(parseManualEntry("3600010"), null);
-    assert.equal(parseManualEntry("600000+2"), null);
     assert.deepEqual(parseManualEntry("1:00:00"), { timeMs: 3600000, penalty: null });
     assert.equal(parseManualEntry("1:00:01"), null);
 });
