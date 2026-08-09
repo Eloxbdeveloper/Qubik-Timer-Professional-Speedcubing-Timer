@@ -11,16 +11,16 @@
     user-select: none;
     overflow: hidden;
 
-    padding: 8px 14px;
+    padding: 12px 20px;
     padding-bottom: 0;
 
     display: flex;
     margin: auto;
 
-    width: 94%;
-    height: 52%;
+    width: 91%;
+    height: 70%; 
 
-    border-radius: 18px;
+    border-radius: 28px;
     background: rgba(255, 255, 255, .04);
     backdrop-filter: blur(14px);
 
@@ -39,7 +39,7 @@
 
     width: 100%;
     height: 100%;
-    gap: 6px;
+    gap: 8px;
 
     overflow-y: scroll;
     
@@ -57,7 +57,7 @@
     background-image: url('../images/solves.png'); 
     background-position: center 45%; /* Desviación ergonómica sutil hacia arriba */
     background-repeat: no-repeat;
-    background-size: 180px; 
+    background-size: 240px; 
     
     /* Centrado absoluto del espacio de trabajo alternativo */
     justify-content: center; 
@@ -97,11 +97,11 @@
  */
 .data {
     user-select: none;
-    width: 100%;
+    width: 98%;
 
     display: flex;
     justify-content: space-between;
-    padding: 3px 0;
+    padding: 4px 0;
 
     border-bottom: 1px solid rgba(255, 255, 255, .03);
 }
@@ -120,7 +120,7 @@
 .indice,
 .tiempo {
     font-family: sans-serif;
-    font-size: 15px;
+    font-size: 19px;
     padding: 3px 0;
 }
 
@@ -170,10 +170,10 @@
     color: #6f6f6f;
 
     font-family: sans-serif;
-    font-size: 12.5px;
+    font-size: 16px;
     font-weight: 600;
 
-    padding: 4px 6px;
+    padding: 7px 9px;
     transition: .15s ease;
     user-select: none;
     outline: none;
@@ -199,12 +199,12 @@
 .promedios {
     display: flex;
     flex-direction: column;
-    padding: 6px 8px;
+    padding: 0;
 
     width: 100%;
     height: 100%;
 
-    border-radius: 18px;
+    border-radius: 28px;
     background: rgba(255, 255, 255, .03);
     border: 1px solid rgba(255, 255, 255, .05);
 
@@ -219,8 +219,8 @@
  */
 .box_promedios {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    grid-template-rows: repeat(3, 1fr);
+    grid-template-columns: repeat(3, 30%);
+    grid-template-rows: repeat(3, 30%);
 
     margin: auto;
     justify-content: center;
@@ -228,7 +228,7 @@
 
     width: 100%;
     height: 100%;
-    gap: 7px;
+    gap: 10px;
 }
 
 /**
@@ -243,7 +243,7 @@
     height: 100%;
 
     position: relative;
-    border-radius: 14px;
+    border-radius: 24px;
 
     background: rgba(255, 255, 255, .035);
     border: 1px solid rgba(255, 255, 255, .05);
@@ -257,37 +257,27 @@
 }
 
 /**
- * Banner destacado para la segunda tarjeta (Promedio Principal o Global Ao5).
- * Ocupa la fila inferior completa de la grilla en disposición horizontal,
- * priorizando la jerarquía visual mediante acentos lumínicos en lugar de tamaño.
+ * Expansión geométrica para la quinta tarjeta (Promedio Principal o Global).
+ * Rompe la cuadrícula uniforme expandiéndose para ocupar 2 columnas y 2 filas (Bloque destacado).
  */
-.promedios_ao5:nth-child(2) {
-    grid-column: 1 / 4;
-    grid-row: 3;
-
-    flex-direction: row;
-    align-items: center;
-    justify-content: center;
-    gap: 14px;
-
-    border-color: rgba(0, 184, 92, .35);
-    background: rgba(0, 184, 92, .06);
-    box-shadow: 0 0 20px rgba(0, 184, 92, .12);
+.promedios_ao5:nth-child(5) {
+    grid-column: 1 / 3;
+    grid-row: 2 / 4;
 }
 
 /**
  * Elemento Select integrado para alternar el rango del promedio dentro de la tarjeta.
  */
 .promedios_ao5 select {
-    margin: 4px 8px;
-    padding: 5px;
+    margin: 8px 13px;
+    padding: 8px;
 
-    width: 92%;
+    width: 80%;
     border: none;
     outline: none;
 
-    border-radius: 8px;
-    font-size: 11px;
+    border-radius: 10px;
+    font-size: 12px;
     font-weight: bold;
 
     color: #ddd;
@@ -310,51 +300,21 @@
     display: flex;
 
     margin: auto;
-    margin-bottom: 6px;
+    margin-bottom: 12px;
 
-    font-size: 17px;
+    font-size: 24px;
     font-family: sans-serif;
     font-weight: 300;
     color: #f5f5f5;
 }
 
 /**
- * Ajuste dimensional para el banner destacado (segunda tarjeta).
- * La tipografía se mantiene prominente pero proporcional al panel compacto,
- * con el select y el tiempo dispuestos en línea horizontal.
+ * Sobreescritura dimensional para el texto del bloque destacado (quinta tarjeta).
+ * Maximiza drásticamente el tamaño de la tipografía para dar jerarquía visual al dato.
  */
-.promedios_ao5:nth-child(2) select {
-    width: auto;
-    margin: 0;
-}
-
-.promedios_ao5:nth-child(2) .time_promedio {
-    margin: 0;
-    font-size: 30px;
-    color: #00ff8a;
-}
-
-/**
- * Tarjeta de resumen global (Total).
- * Ocupa la celda final de la fila media y muestra la acumulación de tiempos
- * de la sesión activa sin selector de tipo.
- */
-.promedios_ao5:nth-child(7) {
-    grid-column: 3;
-    grid-row: 2;
-
-    background: rgba(255, 255, 255, .055);
-    border-color: rgba(255, 255, 255, .1);
-}
-
-.total_label {
-    margin: 6px auto 0;
-    font-size: 10px;
-    font-family: sans-serif;
-    font-weight: 600;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    color: #9a9a9a;
+.promedios_ao5:nth-child(5) .time_promedio {
+    margin-bottom: 40px;
+    font-size: 52px;
 }
 
 /* --------------------------------------------------------------------------
@@ -379,15 +339,15 @@
 
 .dates {
     display: flex;
-    padding: 4px 6px;
+    padding: 10px;
 }
 
 .dates h2 {
-    padding: 3px;
+    padding: 5px;
     margin: auto;
     
     color: #f1f1f1;
-    font-size: 15px;
+    font-size: 20px;
     font-weight: 600;
     font-family: sans-serif;
     

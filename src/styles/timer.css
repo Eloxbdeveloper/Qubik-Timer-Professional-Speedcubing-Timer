@@ -55,6 +55,8 @@
 .manually_times {
     display: none;
     width: 50%;
+    position: relative;
+    top: 150%;
 
     margin: 20px auto;
     padding: 0 10px;
@@ -82,7 +84,6 @@
 
     transition: 0.2s ease;
 }
-
 /* Transición perimetral sutil al pasar el cursor */
 .manually_times:hover {
     border-color: rgba(255, 255, 255, 0.18);

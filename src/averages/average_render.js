@@ -81,7 +81,7 @@ export const crearPromedios = async () => {
 
     // Construcción y almacenamiento referencial del nodo de Media de Sesión (Media acumulada)
     const h2Media = document.createElement("h2");
-    h2Media.textContent = "Session Mean: " + formatStat(sessionMean(times));
+    h2Media.textContent = "Media: " + formatStat(sessionMean(times));
 
     dates.appendChild(h2Single);
     dates.appendChild(h2Media);
@@ -162,23 +162,7 @@ export const crearPromedios = async () => {
     }
 
     // --- Tarjeta de resumen global (Total acumulado de la sesión activa) ---
-    const totalCard = document.createElement("div");
-    totalCard.classList.add("promedios_ao5", "total_card");
 
-    const totalLabel = document.createElement("p");
-    totalLabel.classList.add("total_label");
-    totalLabel.textContent = "Total";
-
-    const totalValue = document.createElement("p");
-    totalValue.classList.add("time_promedio");
-    const totalMs = sessionTotal(solves);
-    totalValue.textContent = totalMs === null ? "--" : formatTime(totalMs);
-
-    totalCard.appendChild(totalLabel);
-    totalCard.appendChild(totalValue);
-
-    promedios_p["Total"] = totalValue // Registro del nodo para mutaciones rápidas desde promedios_front()
-    boxPromedios.appendChild(totalCard);
 
     // Listener para la Media de Sesión: Levanta el modal con el reporte completo de la sesión al hacer clic
     h2Media.addEventListener("click", async function () {
@@ -213,7 +197,7 @@ export const promedios_front = async () => {
     // Recalcula los indicadores de cabecera generales
     const single = bestSingleEffective(solves)
     if (mediaSingle_p[0]) mediaSingle_p[0].textContent = "Single: " + (single ? formatTime(single.effectiveMs) : "--")
-    if (mediaSingle_p[1]) mediaSingle_p[1].textContent = "Session Mean: " + formatStat(sessionMean(times))
+    if (mediaSingle_p[1]) mediaSingle_p[1].textContent = "Media: " + formatStat(sessionMean(times))
 
     // Bucle de actualización reactiva por cada promedio configurado en la pantalla
     for (const key in MEDIA_N) {
@@ -231,7 +215,4 @@ export const promedios_front = async () => {
         promedios_p[key].textContent = formatStat(valor)
     }
 
-    // Tarjeta de resumen global: recalcula el total acumulado de la sesión activa
-    const totalMs = sessionTotal(solves)
-    promedios_p["Total"].textContent = totalMs === null ? "--" : formatTime(totalMs)
 }
