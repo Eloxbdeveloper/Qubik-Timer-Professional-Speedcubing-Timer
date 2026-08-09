@@ -5,7 +5,7 @@
  * Módulo puro: sin DOM ni IndexedDB, seguro de importar desde cualquier capa.
  */
 
-import { PENALTY, PLUS_TWO_MS, MAX_MANUAL_TIME_MS } from "../domain/constants.js";
+import { MAX_MANUAL_TIME_MS } from "../domain/constants.js";
 
 /**
  * Interpreta un entero puro (solo dígitos) con la regla Stackmat:
@@ -110,45 +110,19 @@ export function formatMsToTime(ms) {
 }
 
 /**
- * Parsea una entrada manual completa ("12.34", "1:02.45", "DNF", "12.34+2").
- * Centraliza la detección de tokens de penalización y las validaciones del
- * modo manual (base requerida para +2, tiempo 0 inválido salvo DNF, 1 h máx).
+ * Parsea una entrada manual ("12.34", "1:02.45", "255600").
+ * Solo acepta valores de tiempo: las penalizaciones (DNF / +2) se aplican
+ * desde el archivador, por lo que los tokens de penalización devuelven null.
  * @param {string} value
- * @returns {{ timeMs: number, penalty: null | "+2" | "DNF" } | null}
+ * @returns {{ timeMs: number, penalty: null } | null}
  */
 export function parseManualEntry(value) {
-    const raw = String(value ?? "")
-        .trim()
-        .toUpperCase();
+    const raw = String(value ?? "").trim();
     if (raw === "") return null;
 
-    const esDNF = raw === "DNF";
-    const esMasDos = raw === "+2" || raw.endsWith("+2");
-    const base = esMasDos ? raw.slice(0, -2).trim() : raw;
+    const timeMs = parseToMs(raw);
+    if (timeMs === null || timeMs === 0) return null;
+    if (timeMs > MAX_MANUAL_TIME_MS) return null;
 
-    if (!esDNF && !(base === "" || /^[\d:.+]+$/.test(base))) return null;
-
-    if (esDNF) {
-        return { timeMs: 0, penalty: PENALTY.DNF };
-    }
-
-    if (esMasDos) {
-        const baseTemporal = raw.replace("+2", "").trim();
-        // Un "+2" sin base de tiempo es inválido (no hay tiempo que penalizar)
-        if (baseTemporal === "") return null;
-        return finalizeManualEntry(baseTemporal, PENALTY.PLUS_TWO);
-    }
-
-    return finalizeManualEntry(raw, PENALTY.NONE);
-}
-
-/** @param {string} base @param {null | "+2" | "DNF"} penalty @returns {{ timeMs: number, penalty: null | "+2" | "DNF" } | null} */
-function finalizeManualEntry(base, penalty) {
-    const timeMs = parseToMs(base);
-    if (timeMs === null) return null;
-
-    const efectivo = timeMs + (penalty === PENALTY.PLUS_TWO ? PLUS_TWO_MS : 0);
-    if (timeMs === 0 || efectivo > MAX_MANUAL_TIME_MS) return null;
-
-    return { timeMs, penalty };
+    return { timeMs, penalty: null };
 }
