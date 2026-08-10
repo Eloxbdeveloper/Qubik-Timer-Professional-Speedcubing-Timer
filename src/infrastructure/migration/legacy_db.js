@@ -13,19 +13,6 @@ export class IncompatibleLegacyDatabaseError extends Error {
 }
 
 /**
- * Promisifica una petición IndexedDB (request).
- * @template T
- * @param {IDBRequest<T>} request
- * @returns {Promise<T>}
- */
-function requestToPromise(request) {
-  return new Promise((resolve, reject) => {
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
-  });
-}
-
-/**
  * Lector de la base de datos legacy "registros".
  * Conoce el schema antiguo y expone las operaciones de lectura/borrado;
  * nunca escribe en ella. La escritura de la migración es responsabilidad

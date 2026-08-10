@@ -7,7 +7,12 @@ import {
     resolveComboByLabel,
 } from "../src/infrastructure/migration/legacy_combo_map.js";
 import { mapLegacySettings } from "../src/infrastructure/migration/legacy_settings_mapper.js";
-import { parseLegacyDate } from "../src/infrastructure/migration/legacy_solve_mapper.js";
+import {
+    parseLegacyDate,
+    mapLegacySolve,
+} from "../src/infrastructure/migration/legacy_solve_mapper.js";
+import { buildLegacySnapshot } from "../src/infrastructure/migration/legacy_snapshot.js";
+import { PENALTY } from "../src/domain/constants.js";
 
 test("legacy_combo_map: solo expone los 9 stores de solves de `main`", () => {
     const stores = listLegacySolveStores();
@@ -127,4 +132,126 @@ test("legacy_solve_mapper: parseLegacyDate devuelve 0 para fechas inválidas", (
     assert.equal(parseLegacyDate(""), 0);
     assert.equal(parseLegacyDate("no es fecha"), 0);
     assert.equal(parseLegacyDate(null), 0);
+});
+
+test("legacy_solve_mapper: mapea penalizaciones correctamente", () => {
+    const none = mapLegacySolve({ time: "12.34", dnf: false, masDos: false, date: "" });
+    assert.equal(none.penalty, PENALTY.NONE);
+
+    const plusTwo = mapLegacySolve({ time: "12.34", dnf: false, masDos: true, date: "" });
+    assert.equal(plusTwo.penalty, PENALTY.PLUS_TWO);
+
+    const dnf = mapLegacySolve({ time: "12.34", dnf: true, masDos: false, date: "" });
+    assert.equal(dnf.penalty, PENALTY.DNF);
+
+    const both = mapLegacySolve({ time: "12.34", dnf: true, masDos: true, date: "" });
+    assert.equal(both.penalty, PENALTY.DNF);
+});
+
+test("legacy_solve_mapper: descarta solves con tiempo inválido", () => {
+    assert.equal(mapLegacySolve({ time: "abc" }), null);
+    assert.equal(mapLegacySolve({ time: "-1" }), null);
+    assert.equal(mapLegacySolve({ time: null }), null);
+    assert.equal(mapLegacySolve({ time: undefined }), null);
+});
+
+test("legacy_solve_mapper: acepta tiempo cero como válido", () => {
+    const solve = mapLegacySolve({ time: "0", dnf: false, masDos: false, date: "" });
+    assert.equal(solve.timeMs, 0);
+});
+
+test("legacy_solve_mapper: convierte tiempo de segundos a ms", () => {
+    const solve = mapLegacySolve({ time: "12.345", dnf: false, masDos: false, date: "" });
+    assert.equal(solve.timeMs, 12345);
+});
+
+test("legacy_solve_mapper: usa scramble vacío si falta o no es string", () => {
+    const withoutScramble = mapLegacySolve({ time: "12.34", dnf: false, masDos: false, date: "" });
+    assert.equal(withoutScramble.scramble, "");
+
+    const nullScramble = mapLegacySolve({ time: "12.34", dnf: false, masDos: false, scramble: null, date: "" });
+    assert.equal(nullScramble.scramble, "");
+});
+
+test("legacy_snapshot: construye snapshot vacío sin errores", () => {
+    const snapshot = buildLegacySnapshot({
+        promDB: [],
+        configDB: [],
+        selects_db: [],
+    });
+
+    assert.equal(snapshot.sessions.length, 0);
+    assert.equal(snapshot.solves.length, 0);
+    assert.deepEqual(snapshot.settings.config, {});
+    assert.deepEqual(snapshot.settings.averagePrefs, {});
+    assert.equal(snapshot.settings.activeSessionKey, null);
+});
+
+test("legacy_snapshot: crea sesiones aunque los stores estén vacíos", () => {
+    const snapshot = buildLegacySnapshot({
+        cube3x3: [],
+        cube3x3_session2: [],
+        cube3x3_session3: [],
+        cube3x3_oh: [],
+        cube3x3_oh_session2: [],
+        cube3x3_oh_session3: [],
+        cube3x3_blind: [],
+        cube3x3_blind_session2: [],
+        cube3x3_blind_session3: [],
+        promDB: [],
+        configDB: [],
+        selects_db: [],
+    });
+
+    assert.equal(snapshot.sessions.length, 9);
+    assert.equal(snapshot.solves.length, 0);
+});
+
+test("legacy_snapshot: mapea solves con su sesión, evento y modalidad correctos", () => {
+    const snapshot = buildLegacySnapshot({
+        cube3x3: [
+            { time: "10.00", dnf: false, masDos: false, scramble: "R U R'", date: "August 09, 2026 at 8:38 PM" },
+        ],
+        cube3x3_oh: [
+            { time: "15.00", dnf: false, masDos: true, scramble: "L F", date: "August 09, 2026 at 8:39 PM" },
+        ],
+        cube3x3_blind: [],
+        cube3x3_session2: [],
+        cube3x3_session3: [],
+        cube3x3_oh_session2: [],
+        cube3x3_oh_session3: [],
+        cube3x3_blind_session2: [],
+        cube3x3_blind_session3: [],
+        promDB: [],
+        configDB: [],
+        selects_db: [],
+    });
+
+    assert.equal(snapshot.sessions.length, 9);
+    assert.equal(snapshot.solves.length, 2);
+
+    const standardSolve = snapshot.solves.find((s) => s.modality === "standard");
+    assert.equal(standardSolve.event, "3x3x3");
+    assert.equal(standardSolve.timeMs, 10000);
+    assert.equal(standardSolve.penalty, PENALTY.NONE);
+
+    const ohSolve = snapshot.solves.find((s) => s.modality === "oneHanded");
+    assert.equal(ohSolve.event, "3x3x3");
+    assert.equal(ohSolve.timeMs, 15000);
+    assert.equal(ohSolve.penalty, PENALTY.PLUS_TWO);
+});
+
+test("legacy_snapshot: ignora stores desconocidos y mantiene metadata", () => {
+    const snapshot = buildLegacySnapshot({
+        cube3x3: [{ time: "10.00", dnf: false, masDos: false, scramble: "", date: "" }],
+        configDB: [{ configuration: "inspeccion", state: true }],
+        selects_db: [{ categoria: "3x3 Session 1", state: true }],
+        promDB: [{ stats: "Ao5", actual: true }],
+        unknown_store: [{ foo: "bar" }],
+    });
+
+    assert.equal(snapshot.sessions.length, 1);
+    assert.equal(snapshot.solves.length, 1);
+    assert.equal(snapshot.settings.config.inspection, true);
+    assert.equal(snapshot.settings.activeSessionKey, "3x3x3|standard|1");
 });

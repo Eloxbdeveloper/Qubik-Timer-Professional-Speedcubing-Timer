@@ -45,9 +45,14 @@ export function mapLegacySolve(record) {
     console.warn("[migration] solve legacy inválido (no object) descartado");
     return null;
   }
-  const timeSeconds = Number(record.time);
+  const rawTime = record.time;
+  if (rawTime === undefined || rawTime === null || rawTime === "") {
+    console.warn(`[migration] solve legacy descartado (time inválido): ${rawTime}`);
+    return null;
+  }
+  const timeSeconds = Number(rawTime);
   if (!Number.isFinite(timeSeconds) || timeSeconds < 0) {
-    console.warn(`[migration] solve legacy descartado (time inválido): ${record.time}`);
+    console.warn(`[migration] solve legacy descartado (time inválido): ${rawTime}`);
     return null;
   }
   const timeMs = Math.round(timeSeconds * 1000);
