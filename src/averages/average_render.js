@@ -162,7 +162,8 @@ export const crearPromedios = async () => {
 
     // Listener para la Media de Sesión: Levanta el modal con el reporte completo de la sesión al hacer clic
     h2Media.addEventListener("click", async function () {
-        if (sessionMean(times) !== null) {
+        const { times: freshTimes } = await leerDatos()
+        if (sessionMean(freshTimes) !== null) {
             crearCardStats("Media", true)
         }
     })
@@ -170,7 +171,8 @@ export const crearPromedios = async () => {
     // Listener para el Single Individual: Al hacer clic, busca el objeto exacto de la resolución
     // y pinta una tarjeta con los detalles particulares (tiempo, scramble específico, penalización, etc.)
     async function single_obj() {
-        const best = bestSingleEffective(solves)
+        const { solves: freshSolves } = await leerDatos()
+        const best = bestSingleEffective(freshSolves)
         if (best) await crearCard(best.solve, false)
     }
 
