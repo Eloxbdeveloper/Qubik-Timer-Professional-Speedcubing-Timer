@@ -18,14 +18,14 @@
 .cubo {
     /* `twisty-player` es el único hijo del visor principal. */
     display: flex;
-    width: 17%;
+    width: clamp(250px, 20vw, 280px);
     height: 29%;
     margin-bottom: 10px;
     justify-content: center;
     align-items: center;
 
     position: absolute;
-    left: 5%;
+    left: 70px;
     bottom: 0px;
     gap: 5px;
 
