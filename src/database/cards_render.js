@@ -14,19 +14,10 @@ import { formatTime, formatSolveDate } from "../utils/solve_format.js";
 
 /**
  * Resuelve la preferencia de visualización (2D/3D) desde la configuración global.
- * Migración única (F7): si el usuario guardó "3D" en la clave legacy
- * "quibik_global_visualization" y la config aún no lo refleja, se persiste en la
- * config para no perder la preferencia previa.
  * @returns {Promise<string>} "2D" | "3D"
  */
 async function obtenerVisualizacion() {
     const config = await getContainer().settingsService.getConfig();
-    const legacy = localStorage.getItem("quibik_global_visualization");
-    if (legacy === "3D" && (config.visualization ?? "2D") === "2D") {
-        await getContainer().settingsService.setConfig({ ...config, visualization: "3D" });
-        localStorage.removeItem("quibik_global_visualization");
-        return "3D";
-    }
     return config.visualization ?? "2D";
 }
 

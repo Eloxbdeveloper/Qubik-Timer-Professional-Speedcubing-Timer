@@ -2,8 +2,8 @@ import { MODALITY } from "../../domain/constants.js";
 
 /**
  * Conocimiento de la estructura de la base de datos legacy ("registros").
- * Mapea los 48 object stores de solves (16 combos × 3 sesiones) a su combo
- * [evento, modalidad] y sesión, y los labels de `selects_db` a ese mismo combo.
+ * Mapea los 9 object stores de solves de `main` (3 combos × 3 sesiones) a su
+ * combo [evento, modalidad] y sesión, y los labels de `selects_db` a ese mismo combo.
  * Fuente única de verdad para la migración; el resto del código no lo duplica.
  */
 
@@ -23,7 +23,7 @@ export const LEGACY_SESSIONS_PER_EVENT = 3;
 /**
  * Normaliza un label o store name legacy a una clave canónica.
  * Tolerante a las variantes históricas: "3x3"/"3x3x3", "3x3 OH"/"3x3_oh",
- * "Square-1"/"Sq1", "Pyraminx"/"Piraminx", guiones, espacios y guion bajo.
+ * guiones, espacios y guion bajo.
  * @param {string} value
  * @returns {string}
  */
@@ -39,42 +39,24 @@ export function normalizeKey(value) {
  * @type {{ root: string, event: string, modality: string, labels: string[] }[]}
  */
 const ROOTS = Object.freeze([
-  { root: "cube2x2", event: "2x2x2", modality: MODALITY.STANDARD, labels: ["2x2", "2x2x2"] },
-  { root: "cube3x3", event: "3x3x3", modality: MODALITY.STANDARD, labels: ["3x3", "3x3x3"] },
-  { root: "cube4x4", event: "4x4x4", modality: MODALITY.STANDARD, labels: ["4x4", "4x4x4"] },
-  { root: "cube5x5", event: "5x5x5", modality: MODALITY.STANDARD, labels: ["5x5", "5x5x5"] },
-  { root: "cube6x6", event: "6x6x6", modality: MODALITY.STANDARD, labels: ["6x6", "6x6x6"] },
-  { root: "cube7x7", event: "7x7x7", modality: MODALITY.STANDARD, labels: ["7x7", "7x7x7"] },
-  { root: "cubeMegaminx", event: "Megaminx", modality: MODALITY.STANDARD, labels: ["Megaminx"] },
-  { root: "cubeClock", event: "Clock", modality: MODALITY.STANDARD, labels: ["Clock"] },
-  { root: "cubeSq1", event: "Square-1", modality: MODALITY.STANDARD, labels: ["Square-1", "Sq1"] },
-  { root: "cubePiraminx", event: "Pyraminx", modality: MODALITY.STANDARD, labels: ["Pyraminx", "Piraminx"] },
-  { root: "cubeSkewb", event: "Skewb", modality: MODALITY.STANDARD, labels: ["Skewb"] },
+  {
+    root: "cube3x3",
+    event: "3x3x3",
+    modality: MODALITY.STANDARD,
+    labels: ["3x3"],
+  },
   {
     root: "cube3x3_oh",
     event: "3x3x3",
     modality: MODALITY.ONE_HANDED,
-    labels: ["3x3 OH", "3x3x3 OH", "3x3_oh"],
+    labels: ["3x3 OH"],
   },
   {
     root: "cube3x3_blind",
     event: "3x3x3",
     modality: MODALITY.BLINDFOLDED,
-    labels: ["3x3 Blind", "3x3x3 Blind", "3x3_blind"],
+    labels: ["3x3 Blind"],
   },
-  {
-    root: "cube4x4_blind",
-    event: "4x4x4",
-    modality: MODALITY.BLINDFOLDED,
-    labels: ["4x4 Blind", "4x4x4 Blind", "4x4_blind"],
-  },
-  {
-    root: "cube5x5_blind",
-    event: "5x5x5",
-    modality: MODALITY.BLINDFOLDED,
-    labels: ["5x5 Blind", "5x5x5 Blind", "5x5_blind"],
-  },
-  { root: "cubeFTO", event: "FTO", modality: MODALITY.STANDARD, labels: ["FTO"] },
 ]);
 
 /**
@@ -112,7 +94,7 @@ for (const def of ROOTS) {
   }
 }
 
-/** @returns {string[]} Los 48 store names de solves legacy. */
+/** @returns {string[]} Los 9 store names de solves legacy de `main`. */
 export function listLegacySolveStores() {
   return [...STORE_MAP.keys()];
 }

@@ -13,7 +13,6 @@ const CONFIG_KEYS = Object.freeze({
   inspeccion: "inspection",
   ocultarTiempo: "hideTime",
   ingresoManual: "manualInput",
-  visualizacion: "visualization",
 });
 
 /**
@@ -43,19 +42,8 @@ export function mapLegacySettings({
   for (const record of configDB) {
     const legacyKey = record?.configuration;
     if (typeof legacyKey === "string" && legacyKey in CONFIG_KEYS) {
-      if (legacyKey === "visualizacion") {
-        config.visualization = record.state === true ? "3D" : "2D";
-      } else {
-        config[CONFIG_KEYS[legacyKey]] = record.state === true;
-      }
+      config[CONFIG_KEYS[legacyKey]] = record.state === true;
     }
-  }
-
-  const selectsVisualization = selects_db.find(
-    (record) => record && typeof record.visualization !== "undefined",
-  );
-  if (selectsVisualization) {
-    config.visualization = selectsVisualization.visualization === true ? "3D" : "2D";
   }
 
   let activeSessionKey = null;
