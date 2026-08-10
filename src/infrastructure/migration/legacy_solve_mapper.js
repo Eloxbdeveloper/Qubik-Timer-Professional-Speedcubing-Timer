@@ -10,7 +10,7 @@ import { PENALTY } from "../../domain/constants.js";
  * @param {string} date Fecha legacy "January 1, 2026 at 2:30 PM".
  * @returns {number} Época en ms, o 0 si no se puede parsear.
  */
-function parseLegacyDate(date) {
+export function parseLegacyDate(date) {
   if (typeof date !== "string" || date.trim() === "") return 0;
   const match = date.match(
     /^([A-Za-z]+)\s+(\d{1,2}),\s*(\d{4})\s+at\s+(\d{1,2})(?::(\d{2}))?\s*(AM|PM)$/i,
@@ -25,13 +25,13 @@ function parseLegacyDate(date) {
   if (monthIndex === undefined) return 0;
   let hours = Number(hour) % 12;
   if (meridiem.toUpperCase() === "PM") hours += 12;
-  const timestamp = Date.UTC(
+  const timestamp = new Date(
     Number(year),
     monthIndex,
     Number(day),
     hours,
     Number(minute),
-  );
+  ).getTime();
   return Number.isFinite(timestamp) ? timestamp : 0;
 }
 

@@ -7,6 +7,7 @@ import {
     resolveComboByLabel,
 } from "../src/infrastructure/migration/legacy_combo_map.js";
 import { mapLegacySettings } from "../src/infrastructure/migration/legacy_settings_mapper.js";
+import { parseLegacyDate } from "../src/infrastructure/migration/legacy_solve_mapper.js";
 
 test("legacy_combo_map: solo expone los 9 stores de solves de `main`", () => {
     const stores = listLegacySolveStores();
@@ -104,4 +105,26 @@ test("legacy_settings_mapper: extrae sesion activa desde selects_db de `main`", 
     const result = mapLegacySettings({ selects_db });
 
     assert.equal(result.activeSessionKey, "3x3x3|standard|1");
+});
+
+test("legacy_solve_mapper: parseLegacyDate interpreta la fecha como hora local", () => {
+    const legacyDate = "August 09, 2026 at 8:38 PM";
+    const parsed = parseLegacyDate(legacyDate);
+    const expected = new Date(2026, 7, 9, 20, 38).getTime();
+
+    assert.equal(parsed, expected);
+});
+
+test("legacy_solve_mapper: parseLegacyDate maneja AM correctamente", () => {
+    const legacyDate = "January 1, 2026 at 2:30 AM";
+    const parsed = parseLegacyDate(legacyDate);
+    const expected = new Date(2026, 0, 1, 2, 30).getTime();
+
+    assert.equal(parsed, expected);
+});
+
+test("legacy_solve_mapper: parseLegacyDate devuelve 0 para fechas inválidas", () => {
+    assert.equal(parseLegacyDate(""), 0);
+    assert.equal(parseLegacyDate("no es fecha"), 0);
+    assert.equal(parseLegacyDate(null), 0);
 });
