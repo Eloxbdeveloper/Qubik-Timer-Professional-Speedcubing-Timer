@@ -114,9 +114,9 @@ function poblarModalidades() {
     if (!select_modalidad) return;
     select_modalidad.innerHTML = "";
 
-    const combo = getCombo();
+    const event = select_evento.value;
     const modalidades =
-        EVENT_MODALITIES[combo.event] ?? [MODALITY.STANDARD];
+        EVENT_MODALITIES[event] ?? [MODALITY.STANDARD];
 
     for (const modality of modalidades) {
         const option = document.createElement("option");
@@ -125,8 +125,9 @@ function poblarModalidades() {
         select_modalidad.appendChild(option);
     }
 
-    select_modalidad.value = modalidades.includes(combo.modality)
-        ? combo.modality
+    const currentModality = getCombo().modality;
+    select_modalidad.value = modalidades.includes(currentModality)
+        ? currentModality
         : modalidades[0];
     // Con una sola modalidad el control no aporta nada: se deshabilita
     select_modalidad.disabled = modalidades.length < 2;
@@ -287,9 +288,9 @@ async function eliminarSesion() {
 
 select_evento?.addEventListener("change", async () => {
     const event = select_evento.value;
+    poblarModalidades();
     const modality = select_modalidad.value || MODALITY.STANDARD;
     await setActiveCombo(event, modality);
-    poblarModalidades();
     await refrescarSelectSesiones(event, modality);
     await aplicarCambio();
 });
@@ -326,12 +327,9 @@ export async function syncSelects() {
     poblarEventos();
 
     const combo = getCombo();
-    const event = combo.event;
-    const modality = combo.modality;
 
-    select_evento.value = event;
+    select_evento.value = combo.event;
     poblarModalidades();
-    select_modalidad.value = modality;
 
     // Restaura la preferencia de visualización persistida
     const config = await getContainer().settingsService.getConfig();
@@ -344,6 +342,9 @@ export async function syncSelects() {
         cube_image.visualization = config.visualization;
     }
 
+    const event = select_evento.value;
+    const modality = select_modalidad.value || MODALITY.STANDARD;
+    await setActiveCombo(event, modality);
     await refrescarSelectSesiones(event, modality);
 
     actualizarVisibilidadSelectorVisualizacion();
