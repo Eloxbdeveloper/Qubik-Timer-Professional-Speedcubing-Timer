@@ -14,12 +14,6 @@
     display: contents;
 }
 
-@media screen and (max-width: 1024px) {
-    .scramble-header {
-        display: contents;
-    }
-}
-
 /* ==========================================================================
    SECCION: ADAPTACION RESPONSIVE — TABLETS (1024px)
    Compacta el layout desktop sin reestructurar. Mantiene sidebar visible.
@@ -1221,10 +1215,10 @@
 }
 
 /* ==========================================================================
-   SECCION: RESOLUCIONES MUY BAJAS (400px)
+   SECCION: RESOLUCIONES BAJAS Y MUY BAJAS (650px)
    Evita que el hamburger y los selects se solapen en pantallas pequeñas.
    ========================================================================== */
-@media screen and (max-width: 450px) {
+@media screen and (max-width: 650px) {
     .hamburger-btn {
         width: 34px;
         height: 34px;

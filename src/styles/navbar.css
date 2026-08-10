@@ -4,7 +4,7 @@
 
 /**
  * Contenedor de navegación principal fijado a la izquierda.
- * - Estado Base: Barra colapsada ultra-estrecha (3% de ancho).
+ * - Estado Base: Barra colapsada fija de 70px de ancho.
  * - Layout: Distribución en columna alineada verticalmente.
  * - Estética: Degradado lineal oscuro con un borde derecho sutil y sombra proyectada.
  * - Arquitectura de capas: Asignado a un z-index base de 1 para actuar como el fondo del layout fijo, 
@@ -15,7 +15,7 @@
     left: 0;
     top: 0;
 
-    width: 3%;
+    width: 45px;
     height: 100vh;
 
     display: flex;
