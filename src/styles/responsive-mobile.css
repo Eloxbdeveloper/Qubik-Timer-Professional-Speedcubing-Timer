@@ -334,6 +334,10 @@
         min-height: 120px;
         padding: 8px 14px;
         border-radius: 22px;
+        width: 100%;
+        position: absolute;
+        left: 0;
+        bottom: 0;
     }
 
     .archivador {
