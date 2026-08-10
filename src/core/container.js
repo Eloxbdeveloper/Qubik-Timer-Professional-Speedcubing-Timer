@@ -4,12 +4,15 @@ import { DexieSolveRepository } from "../infrastructure/database/repositories/de
 import { DexieSessionRepository } from "../infrastructure/database/repositories/dexie_session_repository.js";
 import { DexieSettingsRepository } from "../infrastructure/database/repositories/dexie_settings_repository.js";
 import { DexieMigrationRepository } from "../infrastructure/database/repositories/dexie_migration_repository.js";
+import { DexieImportRepository } from "../infrastructure/database/repositories/dexie_import_repository.js";
 import { LegacyDatabase } from "../infrastructure/migration/legacy_db.js";
 import { buildLegacySnapshot } from "../infrastructure/migration/legacy_snapshot.js";
 import { SolveService } from "../application/services/solve_service.js";
 import { SessionService } from "../application/services/session_service.js";
 import { SettingsService } from "../application/services/settings_service.js";
 import { MigrationService } from "../application/services/migration_service.js";
+import { ExportService } from "../application/services/export_service.js";
+import { ImportService } from "../application/services/import_service.js";
 
 /**
  * Composition Root: construye el grafo de dependencias e inyecta
@@ -22,6 +25,7 @@ export function createContainer(db = createDatabase()) {
   const sessionRepository = new DexieSessionRepository(db);
   const settingsRepository = new DexieSettingsRepository(db);
   const migrationRepository = new DexieMigrationRepository(db);
+  const importRepository = new DexieImportRepository(db);
 
   const solveService = new SolveService(solveRepository);
   const sessionService = new SessionService(sessionRepository);
@@ -33,6 +37,13 @@ export function createContainer(db = createDatabase()) {
     keys: SETTINGS_KEYS,
     buildSnapshot: buildLegacySnapshot,
   });
+  const exportService = new ExportService({ sessionService, solveService, settingsService });
+  const importService = new ImportService({
+    sessionService,
+    solveService,
+    settingsService,
+    importRepository,
+  });
 
   return Object.freeze({
     db,
@@ -40,10 +51,13 @@ export function createContainer(db = createDatabase()) {
     sessionRepository,
     settingsRepository,
     migrationRepository,
+    importRepository,
     solveService,
     sessionService,
     settingsService,
     migrationService,
+    exportService,
+    importService,
   });
 }
 

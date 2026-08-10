@@ -1,0 +1,254 @@
+import { isEvent, listModalities, PENALTY_VALUES } from "../constants.js";
+import { ValidationError } from "../errors.js";
+import { createSessionDto } from "../../infrastructure/database/dto/session_dto.js";
+import { EXPORT_VERSION } from "./export_builder.js";
+
+/**
+ * @typedef {object} ImportPayload
+ * @property {number} version
+ * @property {number} exportedAt
+ * @property {import("../../infrastructure/database/dto/session_dto.js").SessionDto[]} sessions
+ * @property {ImportSolve[]} solves
+ * @property {object} [settings]
+ */
+
+/**
+ * @typedef {object} ImportSolve
+ * @property {string} event
+ * @property {string} modality
+ * @property {string} sessionName
+ * @property {number} timeMs
+ * @property {string} scramble
+ * @property {null | "+2" | "DNF"} penalty
+ * @property {number} createdAt
+ * @property {number} updatedAt
+ */
+
+const VALID_SETTING_KEYS = Object.freeze(["config", "averagePrefs"]);
+const CONFIG_KEYS = Object.freeze(["inspection", "hideTime", "manualInput", "visualization"]);
+const AVERAGE_KEYS = Object.freeze(["Mo3", "Ao5", "Ao12", "Ao25", "Ao50", "Ao100"]);
+const AVERAGE_MODES = Object.freeze(["current", "best"]);
+const VISUALIZATION_VALUES = Object.freeze(["2D", "3D"]);
+
+/**
+ * Valida y normaliza un payload de importacion.
+ * Lanza ValidationError si el archivo no es valido.
+ *
+ * @param {unknown} raw
+ * @returns {ImportPayload}
+ */
+export function validateImportPayload(raw) {
+  if (raw === null || typeof raw !== "object") {
+    throw new ValidationError("Import payload must be an object");
+  }
+
+  const payload = /** @type {object} */ (raw);
+
+  assertFieldExists(payload, "version");
+  assertFieldExists(payload, "sessions");
+  assertFieldExists(payload, "solves");
+
+  const version = assertNumber(payload, "version");
+  if (version !== EXPORT_VERSION) {
+    throw new ValidationError(`Unsupported export version: ${version}`);
+  }
+
+  const exportedAt = payload.exportedAt !== undefined
+    ? assertPositiveInt(payload, "exportedAt")
+    : undefined;
+
+  const sessions = assertArray(payload, "sessions").map((item, index) =>
+    validateSession(item, index),
+  );
+
+  const solves = assertArray(payload, "solves").map((item, index) =>
+    validateSolve(item, index),
+  );
+
+  const settings = payload.settings !== undefined
+    ? validateSettings(payload.settings)
+    : undefined;
+
+  assertNoOrphanSolves(solves, sessions);
+
+  return {
+    version,
+    exportedAt,
+    sessions,
+    solves,
+    settings,
+  };
+}
+
+function validateSession(item, index) {
+  if (item === null || typeof item !== "object") {
+    throw new ValidationError(`Session at index ${index} must be an object`);
+  }
+  try {
+    return createSessionDto(item);
+  } catch (error) {
+    throw new ValidationError(`Session at index ${index}: ${error.message}`);
+  }
+}
+
+function validateSolve(item, index) {
+  if (item === null || typeof item !== "object") {
+    throw new ValidationError(`Solve at index ${index} must be an object`);
+  }
+
+  const {
+    event,
+    modality,
+    sessionName,
+    timeMs,
+    scramble,
+    penalty,
+    createdAt,
+    updatedAt,
+  } = item;
+
+  if (typeof sessionName !== "string" || sessionName.trim() === "") {
+    throw new ValidationError(
+      `Solve at index ${index}: sessionName must be a non-empty string`,
+    );
+  }
+  if (!isEvent(event)) {
+    throw new ValidationError(`Solve at index ${index}: Unknown event: "${event}"`);
+  }
+  if (!listModalities(event).includes(modality)) {
+    throw new ValidationError(
+      `Solve at index ${index}: Invalid modality "${modality}" for event "${event}"`,
+    );
+  }
+  if (!Number.isInteger(timeMs) || timeMs < 0) {
+    throw new ValidationError(`Solve at index ${index}: Invalid timeMs: ${timeMs}`);
+  }
+  if (typeof scramble !== "string") {
+    throw new ValidationError(`Solve at index ${index}: scramble must be a string`);
+  }
+  if (penalty !== null && !PENALTY_VALUES.includes(penalty)) {
+    throw new ValidationError(`Solve at index ${index}: Invalid penalty: "${penalty}"`);
+  }
+  if (!Number.isInteger(createdAt) || createdAt <= 0) {
+    throw new ValidationError(`Solve at index ${index}: Invalid createdAt: ${createdAt}`);
+  }
+  if (!Number.isInteger(updatedAt) || updatedAt <= 0) {
+    throw new ValidationError(`Solve at index ${index}: Invalid updatedAt: ${updatedAt}`);
+  }
+
+  return {
+    event,
+    modality,
+    sessionName: sessionName.trim(),
+    timeMs,
+    scramble,
+    penalty,
+    createdAt,
+    updatedAt,
+  };
+}
+
+function validateSettings(raw) {
+  if (raw === null || typeof raw !== "object") {
+    throw new ValidationError("settings must be an object");
+  }
+
+  for (const key of Object.keys(raw)) {
+    if (!VALID_SETTING_KEYS.includes(key)) {
+      throw new ValidationError(`Unknown settings key: "${key}"`);
+    }
+  }
+
+  if (raw.config !== undefined) {
+    validateConfig(raw.config);
+  }
+  if (raw.averagePrefs !== undefined) {
+    validateAveragePrefs(raw.averagePrefs);
+  }
+
+  return raw;
+}
+
+function validateConfig(config) {
+  if (config === null || typeof config !== "object") {
+    throw new ValidationError("settings.config must be an object");
+  }
+  for (const key of Object.keys(config)) {
+    if (!CONFIG_KEYS.includes(key)) {
+      throw new ValidationError(`Unknown config key: "${key}"`);
+    }
+  }
+  for (const key of ["inspection", "hideTime", "manualInput"]) {
+    if (config[key] !== undefined && typeof config[key] !== "boolean") {
+      throw new ValidationError(`config.${key} must be a boolean`);
+    }
+  }
+  if (config.visualization !== undefined && !VISUALIZATION_VALUES.includes(config.visualization)) {
+    throw new ValidationError(`config.visualization must be "2D" or "3D"`);
+  }
+}
+
+function validateAveragePrefs(prefs) {
+  if (prefs === null || typeof prefs !== "object") {
+    throw new ValidationError("settings.averagePrefs must be an object");
+  }
+  for (const key of Object.keys(prefs)) {
+    if (!AVERAGE_KEYS.includes(key)) {
+      throw new ValidationError(`Unknown average key: "${key}"`);
+    }
+    if (!AVERAGE_MODES.includes(prefs[key])) {
+      throw new ValidationError(`Invalid mode for "${key}": "${prefs[key]}"`);
+    }
+  }
+}
+
+function assertNoOrphanSolves(solves, sessions) {
+  const validKeys = new Set(
+    sessions.map((s) => sessionKey(s.event, s.modality, s.name)),
+  );
+
+  for (let i = 0; i < solves.length; i++) {
+    const solve = solves[i];
+    const key = sessionKey(solve.event, solve.modality, solve.sessionName);
+    if (!validKeys.has(key)) {
+      throw new ValidationError(
+        `Solve at index ${i} references unknown session "${solve.sessionName}" ` +
+          `for combo ${solve.event}/${solve.modality}`,
+      );
+    }
+  }
+}
+
+function assertFieldExists(payload, field) {
+  if (!(field in payload)) {
+    throw new ValidationError(`Missing required field: ${field}`);
+  }
+}
+
+function assertNumber(payload, field) {
+  const value = payload[field];
+  if (!Number.isInteger(value)) {
+    throw new ValidationError(`Invalid ${field}: ${value}`);
+  }
+  return value;
+}
+
+function assertPositiveInt(payload, field) {
+  const value = payload[field];
+  if (!Number.isInteger(value) || value <= 0) {
+    throw new ValidationError(`Invalid ${field}: ${value}`);
+  }
+  return value;
+}
+
+function assertArray(payload, field) {
+  const value = payload[field];
+  if (!Array.isArray(value)) {
+    throw new ValidationError(`Invalid ${field}: must be an array`);
+  }
+  return value;
+}
+
+function sessionKey(event, modality, name) {
+  return `${event}|${modality}|${name}`;
+}

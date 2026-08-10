@@ -203,6 +203,24 @@
                             <span class="navbar__label">Settings</span>
                         </button>
                     </li>
+
+                    <li class="navbar__item">
+                        <button
+                            class="navbar__button js-open-data-modal"
+                            aria-label="Data"
+                        >
+                            <svg
+                                class="icon navbar__icon"
+                                viewBox="0 -960 960 960"
+                                fill="currentColor"
+                            >
+                                <path
+                                    d="M280-600v-80h200v80H280Zm-40 440q-33 0-56.5-23.5T160-240v-480q0-33 23.5-56.5T240-800h480q33 0 56.5 23.5T800-720v480q0 33-23.5 56.5T720-160H240Zm0-80h480v-480H240v480Zm240-40q38 0 69-22t44-58q-42 25-91 25t-91-25q13 36 44 58t69 22Z"
+                                />
+                            </svg>
+                            <span class="navbar__label">Data</span>
+                        </button>
+                    </li>
                 </ul>
             </nav>
 
@@ -433,6 +451,10 @@
         <script
             type="module"
             src="./src/configuration/create_donate_overlay.js"
+        ></script>
+        <script
+            type="module"
+            src="./src/configuration/create_data_overlay.js"
         ></script>
         <script type="module" src="./src/sessions/sessions.js"></script>
         <script type="module" src="./src/scrambler/cube_render.js"></script>
