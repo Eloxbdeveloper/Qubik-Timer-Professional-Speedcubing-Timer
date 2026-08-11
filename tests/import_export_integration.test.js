@@ -198,6 +198,7 @@ test("importacion masiva no pierde datos", async () => {
         id: `${i.toString(16).padStart(4, "0")}${j.toString(16).padStart(4, "0")}-0000-4000-a000-000000000000`,
         scramble: `scramble-${i}-${j}`,
         createdAt: 1_000_000 + i * 1000 + j,
+        updatedAt: 1_000_000 + i * 1000 + j + 1,
       }));
     }
   }
@@ -296,8 +297,8 @@ test("importar archivo con sesiones y solves mezclados entre existentes y nuevos
     [sessionFactory("Existing"), sessionFactory("New")],
     [
       solveFactory("Existing", { id: existingSolve.id, scramble: "OLD", createdAt: existingSolve.createdAt, updatedAt: existingSolve.updatedAt }),
-      solveFactory("Existing", { id: "22222222-2222-4222-a222-222222222222", scramble: "NEW", createdAt: 200 }),
-      solveFactory("New", { id: "33333333-3333-4333-b333-333333333333", scramble: "N1", createdAt: 300 }),
+      solveFactory("Existing", { id: "22222222-2222-4222-a222-222222222222", scramble: "NEW", createdAt: 200, updatedAt: 201 }),
+      solveFactory("New", { id: "33333333-3333-4333-b333-333333333333", scramble: "N1", createdAt: 300, updatedAt: 301 }),
     ],
   );
 
@@ -333,6 +334,8 @@ test("importar archivo con sesion omitida por limite descarta sus solves silenci
   const result = await importService.import(JSON.stringify(payload));
   assert.equal(result.sessionsSkipped, 1);
   assert.equal(result.solvesImported, 0);
+  assert.equal(result.solvesSkipped, 0);
+  assert.equal(result.solvesDiscardedBySessionLimit, 1);
   assert.equal(result.warnings.length, 1);
 });
 

@@ -285,6 +285,30 @@ test("rechaza session con updatedAt negativo", () => {
   );
 });
 
+test("rechaza session con createdAt posterior a updatedAt", () => {
+  assert.throws(
+    () =>
+      validateImportPayload(
+        validPayload({ sessions: [validSession({ createdAt: 200, updatedAt: 100 })] }),
+      ),
+    /Session at index 0: createdAt \(200\) must be <= updatedAt \(100\)/,
+  );
+});
+
+test("acepta session con createdAt igual a updatedAt", () => {
+  const result = validateImportPayload(validPayload({ sessions: [validSession({ createdAt: 100, updatedAt: 100 })] }));
+  assert.equal(result.sessions[0].createdAt, 100);
+  assert.equal(result.sessions[0].updatedAt, 100);
+});
+
+test("acepta session con createdAt anterior a updatedAt", () => {
+  const result = validateImportPayload(
+    validPayload({ sessions: [validSession({ createdAt: 100, updatedAt: 200 })] }),
+  );
+  assert.equal(result.sessions[0].createdAt, 100);
+  assert.equal(result.sessions[0].updatedAt, 200);
+});
+
 test("rechaza session con name solo espacios", () => {
   assert.throws(
     () => validateImportPayload(validPayload({ sessions: [validSession({ name: "   " })] })),
@@ -343,6 +367,28 @@ test("rechaza solve con updatedAt negativo", () => {
     () => validateImportPayload(validPayload({ solves: [validSolve({ updatedAt: -1 })] })),
     /Solve at index 0: Invalid updatedAt: -1/,
   );
+});
+
+test("rechaza solve con createdAt posterior a updatedAt", () => {
+  assert.throws(
+    () =>
+      validateImportPayload(
+        validPayload({ solves: [validSolve({ createdAt: 200, updatedAt: 100 })] }),
+      ),
+    /Solve at index 0: createdAt \(200\) must be <= updatedAt \(100\)/,
+  );
+});
+
+test("acepta solve con createdAt igual a updatedAt", () => {
+  const result = validateImportPayload(validPayload({ solves: [validSolve({ createdAt: 100, updatedAt: 100 })] }));
+  assert.equal(result.solves[0].createdAt, 100);
+  assert.equal(result.solves[0].updatedAt, 100);
+});
+
+test("acepta solve con createdAt anterior a updatedAt", () => {
+  const result = validateImportPayload(validPayload({ solves: [validSolve({ createdAt: 100, updatedAt: 200 })] }));
+  assert.equal(result.solves[0].createdAt, 100);
+  assert.equal(result.solves[0].updatedAt, 200);
 });
 
 test("rechaza solve con scramble no string", () => {

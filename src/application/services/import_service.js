@@ -46,7 +46,7 @@ export class ImportService {
    * @param {string} jsonString
    * @param {object} [options]
    * @param {boolean} [options.importSettings=false]
-   * @returns {Promise<{ sessionsImported: number, sessionsReused: number, sessionsSkipped: number, solvesImported: number, solvesUpdated: number, solvesSkipped: number, warnings: string[] }>}
+   * @returns {Promise<{ sessionsImported: number, sessionsReused: number, sessionsSkipped: number, solvesImported: number, solvesUpdated: number, solvesSkipped: number, solvesDiscardedBySessionLimit: number, warnings: string[] }>}
    */
   async import(jsonString, { importSettings = false } = {}) {
     if (typeof jsonString !== "string") {
@@ -63,7 +63,7 @@ export class ImportService {
     const { sessions, solves, settings } = validateImportPayload(payload);
 
     const { sessionsToCreate, existingSessionIds, warnings } = await this.#resolveSessions(sessions);
-    const { solvesToCreate, solvesToUpdate, solvesSkipped } = await this.#resolveSolves(
+    const { solvesToCreate, solvesToUpdate, solvesSkipped, solvesDiscardedBySessionLimit } = await this.#resolveSolves(
       solves,
       existingSessionIds,
       sessionsToCreate,
@@ -87,6 +87,7 @@ export class ImportService {
       solvesImported: result.solvesImported,
       solvesUpdated: result.solvesUpdated,
       solvesSkipped,
+      solvesDiscardedBySessionLimit,
       warnings,
     };
   }
@@ -174,6 +175,7 @@ export class ImportService {
     /** @type {object[]} */
     const solvesToUpdate = [];
     let solvesSkipped = skipped;
+    let solvesDiscardedBySessionLimit = 0;
 
     for (const solve of toInsert) {
       const key = sessionKey(solve);
@@ -181,8 +183,8 @@ export class ImportService {
       const isNew = newSessionKeys.has(key);
 
       if (!isExisting && !isNew) {
-        // La sesion fue omitida por limite; el solve se ignora.
-        solvesSkipped++;
+        // La sesion fue omitida por limite; el solve se descarta.
+        solvesDiscardedBySessionLimit++;
         continue;
       }
       solvesToCreate.push(solve);
@@ -193,7 +195,7 @@ export class ImportService {
       solvesToUpdate.push({ ...solve, sessionId: existing.sessionId });
     }
 
-    return { solvesToCreate, solvesToUpdate, solvesSkipped };
+    return { solvesToCreate, solvesToUpdate, solvesSkipped, solvesDiscardedBySessionLimit };
   }
 
   /**

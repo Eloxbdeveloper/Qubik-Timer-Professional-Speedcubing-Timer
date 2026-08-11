@@ -292,7 +292,8 @@ test("respeta limite maximo de sesiones por combo", async () => {
   assert.equal(result.sessionsImported, 0);
   assert.equal(result.sessionsSkipped, 1);
   assert.equal(result.solvesImported, 0);
-  assert.equal(result.solvesSkipped, 1);
+  assert.equal(result.solvesSkipped, 0);
+  assert.equal(result.solvesDiscardedBySessionLimit, 1);
   assert.equal(result.warnings.length, 1);
 });
 
@@ -498,6 +499,127 @@ test("importar archivo vacio (sin sesiones ni solves) es valido", async () => {
   assert.equal(result.solvesImported, 0);
   assert.equal(result.solvesUpdated, 0);
   assert.equal(result.solvesSkipped, 0);
+  assert.equal(result.solvesDiscardedBySessionLimit, 0);
+});
+
+test("sesion omitida por limite descarta multiples solves", async () => {
+  const services = createTestServices();
+  const importService = createImportService(services);
+
+  for (let i = 0; i < 10; i++) {
+    await services.sessionService.createSession({
+      event: "3x3x3",
+      modality: "standard",
+      name: `Session ${i + 1}`,
+    });
+  }
+
+  const payload = buildPayload({
+    sessions: [
+      { event: "3x3x3", modality: "standard", name: "Extra", createdAt: 1, updatedAt: 2 },
+    ],
+    solves: [
+      {
+        id: "99999999-9999-4999-a999-999999999999",
+        event: "3x3x3",
+        modality: "standard",
+        sessionName: "Extra",
+        timeMs: 100,
+        scramble: "R",
+        penalty: null,
+        createdAt: 300,
+        updatedAt: 301,
+      },
+      {
+        id: "99999998-9999-4999-a999-999999999998",
+        event: "3x3x3",
+        modality: "standard",
+        sessionName: "Extra",
+        timeMs: 200,
+        scramble: "U",
+        penalty: null,
+        createdAt: 400,
+        updatedAt: 401,
+      },
+    ],
+  });
+
+  const result = await importService.import(JSON.stringify(payload));
+  assert.equal(result.sessionsImported, 0);
+  assert.equal(result.sessionsSkipped, 1);
+  assert.equal(result.solvesImported, 0);
+  assert.equal(result.solvesSkipped, 0);
+  assert.equal(result.solvesDiscardedBySessionLimit, 2);
+  assert.equal(result.warnings.length, 1);
+});
+
+test("contadores de solvesSkipped y solvesDiscardedBySessionLimit son independientes", async () => {
+  const services = createTestServices();
+  const importService = createImportService(services);
+
+  // Crear una sesion "Existing" con un solve para generar un UUID duplicado.
+  const existingSession = await services.sessionService.createSession({
+    event: "3x3x3",
+    modality: "standard",
+    name: "Existing",
+  });
+  const existing = await services.solveService.addSolve({
+    sessionId: existingSession.id,
+    event: "3x3x3",
+    modality: "standard",
+    timeMs: 10_000,
+    scramble: "SAME",
+    penalty: null,
+  });
+
+  // Llenar el combo hasta el limite (10 sesiones en total).
+  for (let i = 0; i < 9; i++) {
+    await services.sessionService.createSession({
+      event: "3x3x3",
+      modality: "standard",
+      name: `Session ${i + 1}`,
+    });
+  }
+
+  const payload = buildPayload({
+    sessions: [
+      { event: "3x3x3", modality: "standard", name: "Existing", createdAt: 1, updatedAt: 2 },
+      { event: "3x3x3", modality: "standard", name: "Extra", createdAt: 3, updatedAt: 4 },
+    ],
+    solves: [
+      {
+        id: existing.id,
+        event: "3x3x3",
+        modality: "standard",
+        sessionName: "Existing",
+        timeMs: 99_999,
+        scramble: "SAME",
+        penalty: null,
+        createdAt: existing.createdAt,
+        updatedAt: existing.updatedAt,
+      },
+      {
+        id: "99999999-9999-4999-a999-999999999999",
+        event: "3x3x3",
+        modality: "standard",
+        sessionName: "Extra",
+        timeMs: 100,
+        scramble: "R",
+        penalty: null,
+        createdAt: 300,
+        updatedAt: 301,
+      },
+    ],
+  });
+
+  const result = await importService.import(JSON.stringify(payload));
+  assert.equal(result.sessionsImported, 0);
+  assert.equal(result.sessionsReused, 1);
+  assert.equal(result.sessionsSkipped, 1);
+  assert.equal(result.solvesImported, 0);
+  assert.equal(result.solvesSkipped, 1);
+  assert.equal(result.solvesDiscardedBySessionLimit, 1);
+  assert.equal(result.warnings.length, 1);
 });
 
 test("importSettings fusiona settings parciales sin destruir existentes", async () => {

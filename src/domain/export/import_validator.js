@@ -90,7 +90,9 @@ function validateSession(item, index) {
     throw new ValidationError(`Session at index ${index} must be an object`);
   }
   try {
-    return createSessionDto(item);
+    const dto = createSessionDto(item);
+    assertTemporalCoherence(dto.createdAt, dto.updatedAt, `Session at index ${index}`);
+    return dto;
   } catch (error) {
     throw new ValidationError(`Session at index ${index}: ${error.message}`);
   }
@@ -144,6 +146,7 @@ function validateSolve(item, index) {
   if (!Number.isInteger(updatedAt) || updatedAt <= 0) {
     throw new ValidationError(`Solve at index ${index}: Invalid updatedAt: ${updatedAt}`);
   }
+  assertTemporalCoherence(createdAt, updatedAt, `Solve at index ${index}`);
 
   return {
     id,
@@ -257,6 +260,14 @@ function assertPositiveInt(payload, field) {
     throw new ValidationError(`Invalid ${field}: ${value}`);
   }
   return value;
+}
+
+function assertTemporalCoherence(createdAt, updatedAt, context) {
+  if (createdAt > updatedAt) {
+    throw new ValidationError(
+      `${context}: createdAt (${createdAt}) must be <= updatedAt (${updatedAt})`,
+    );
+  }
 }
 
 function assertArray(payload, field) {
