@@ -255,3 +255,141 @@ test("legacy_snapshot: ignora stores desconocidos y mantiene metadata", () => {
     assert.equal(snapshot.settings.config.inspection, true);
     assert.equal(snapshot.settings.activeSessionKey, "3x3x3|standard|1");
 });
+
+test("legacy_snapshot: sort estable - misma fecha preserva orden original de insercion", () => {
+    const raw = {
+        cube3x3: [
+            { time: "10.00", dnf: false, masDos: false, scramble: "A", date: "August 10, 2026 at 9:51 PM" },
+            { time: "11.00", dnf: false, masDos: true,  scramble: "B", date: "August 10, 2026 at 9:51 PM" },
+            { time: "12.00", dnf: false, masDos: false, scramble: "C", date: "August 10, 2026 at 9:51 PM" },
+            { time: "13.00", dnf: true,  masDos: false, scramble: "D", date: "August 10, 2026 at 9:51 PM" },
+            { time: "14.00", dnf: true,  masDos: true,  scramble: "E", date: "August 10, 2026 at 9:51 PM" },
+            { time: "15.00", dnf: true,  masDos: true,  scramble: "F", date: "August 10, 2026 at 9:51 PM" },
+        ],
+        cube3x3_session2: [],
+        cube3x3_session3: [],
+        cube3x3_oh: [],
+        cube3x3_oh_session2: [],
+        cube3x3_oh_session3: [],
+        cube3x3_blind: [],
+        cube3x3_blind_session2: [],
+        cube3x3_blind_session3: [],
+        promDB: [],
+        configDB: [],
+        selects_db: [],
+    };
+
+    const snapshot = buildLegacySnapshot(raw);
+    assert.equal(snapshot.solves.length, 6);
+
+    assert.equal(snapshot.solves[0].scramble, "A");
+    assert.equal(snapshot.solves[1].scramble, "B");
+    assert.equal(snapshot.solves[2].scramble, "C");
+    assert.equal(snapshot.solves[3].scramble, "D");
+    assert.equal(snapshot.solves[4].scramble, "E");
+    assert.equal(snapshot.solves[5].scramble, "F");
+});
+
+test("legacy_snapshot: sort estable - misma fecha en sesiones de OH y Blind intercaladas", () => {
+    const raw = {
+        cube3x3: [
+            { time: "10.00", dnf: false, masDos: false, scramble: "S1-A", date: "August 10, 2026 at 9:51 PM" },
+            { time: "11.00", dnf: false, masDos: false, scramble: "S1-B", date: "August 10, 2026 at 9:51 PM" },
+        ],
+        cube3x3_oh: [
+            { time: "12.00", dnf: false, masDos: false, scramble: "OH-A", date: "August 10, 2026 at 9:51 PM" },
+            { time: "13.00", dnf: true,  masDos: false, scramble: "OH-B", date: "August 10, 2026 at 9:51 PM" },
+        ],
+        cube3x3_blind: [
+            { time: "14.00", dnf: true,  masDos: true,  scramble: "BL-A", date: "August 10, 2026 at 9:51 PM" },
+        ],
+        cube3x3_session2: [],
+        cube3x3_session3: [],
+        cube3x3_oh_session2: [],
+        cube3x3_oh_session3: [],
+        cube3x3_blind_session2: [],
+        cube3x3_blind_session3: [],
+        promDB: [],
+        configDB: [],
+        selects_db: [],
+    };
+
+    const snapshot = buildLegacySnapshot(raw);
+    assert.equal(snapshot.solves.length, 5);
+
+    const standardSolves = snapshot.solves.filter((s) => s.modality === "standard");
+    assert.equal(standardSolves.length, 2);
+    assert.equal(standardSolves[0].scramble, "S1-A");
+    assert.equal(standardSolves[1].scramble, "S1-B");
+
+    const ohSolves = snapshot.solves.filter((s) => s.modality === "oneHanded");
+    assert.equal(ohSolves.length, 2);
+    assert.equal(ohSolves[0].scramble, "OH-A");
+    assert.equal(ohSolves[1].scramble, "OH-B");
+
+    const blindSolves = snapshot.solves.filter((s) => s.modality === "blindfolded");
+    assert.equal(blindSolves.length, 1);
+    assert.equal(blindSolves[0].scramble, "BL-A");
+});
+
+test("legacy_snapshot: sort por fecha - fechas diferentes dentro de la misma sesion", () => {
+    const raw = {
+        cube3x3: [
+            { time: "16.00", dnf: false, masDos: false, scramble: "TARDE", date: "August 10, 2026 at 9:53 PM" },
+            { time: "10.00", dnf: false, masDos: false, scramble: "PRIMERO", date: "August 10, 2026 at 9:50 PM" },
+            { time: "14.00", dnf: false, masDos: false, scramble: "MEDIO", date: "August 10, 2026 at 9:51 PM" },
+        ],
+        cube3x3_session2: [],
+        cube3x3_session3: [],
+        cube3x3_oh: [],
+        cube3x3_oh_session2: [],
+        cube3x3_oh_session3: [],
+        cube3x3_blind: [],
+        cube3x3_blind_session2: [],
+        cube3x3_blind_session3: [],
+        promDB: [],
+        configDB: [],
+        selects_db: [],
+    };
+
+    const snapshot = buildLegacySnapshot(raw);
+    assert.equal(snapshot.solves.length, 3);
+
+    assert.equal(snapshot.solves[0].scramble, "PRIMERO");
+    assert.equal(snapshot.solves[1].scramble, "MEDIO");
+    assert.equal(snapshot.solves[2].scramble, "TARDE");
+});
+
+test("legacy_snapshot: sort estable - bloques de misma fecha intercalados con fechas distintas", () => {
+    const raw = {
+        cube3x3: [
+            { time: "10.00", dnf: false, masDos: false, scramble: "9:50-A", date: "August 10, 2026 at 9:50 PM" },
+            { time: "11.00", dnf: false, masDos: false, scramble: "9:50-B", date: "August 10, 2026 at 9:50 PM" },
+            { time: "12.00", dnf: false, masDos: true,  scramble: "9:51-A", date: "August 10, 2026 at 9:51 PM" },
+            { time: "13.00", dnf: true,  masDos: false, scramble: "9:51-B", date: "August 10, 2026 at 9:51 PM" },
+            { time: "14.00", dnf: false, masDos: false, scramble: "9:50-C", date: "August 10, 2026 at 9:50 PM" },
+            { time: "15.00", dnf: true,  masDos: true,  scramble: "9:52-A", date: "August 10, 2026 at 9:52 PM" },
+        ],
+        cube3x3_session2: [],
+        cube3x3_session3: [],
+        cube3x3_oh: [],
+        cube3x3_oh_session2: [],
+        cube3x3_oh_session3: [],
+        cube3x3_blind: [],
+        cube3x3_blind_session2: [],
+        cube3x3_blind_session3: [],
+        promDB: [],
+        configDB: [],
+        selects_db: [],
+    };
+
+    const snapshot = buildLegacySnapshot(raw);
+    assert.equal(snapshot.solves.length, 6);
+
+    assert.equal(snapshot.solves[0].scramble, "9:50-A");
+    assert.equal(snapshot.solves[1].scramble, "9:50-B");
+    assert.equal(snapshot.solves[2].scramble, "9:50-C");
+    assert.equal(snapshot.solves[3].scramble, "9:51-A");
+    assert.equal(snapshot.solves[4].scramble, "9:51-B");
+    assert.equal(snapshot.solves[5].scramble, "9:52-A");
+});
