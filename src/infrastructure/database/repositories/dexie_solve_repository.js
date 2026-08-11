@@ -25,7 +25,7 @@ export class DexieSolveRepository extends SolveRepository {
 
   /** @inheritDoc */
   async listBySession(sessionId) {
-    const dtos = await this.#db.solves.where("sessionId").equals(sessionId).sortBy("id");
+    const dtos = await this.#db.solves.where("sessionId").equals(sessionId).sortBy("createdAt");
     return dtos.map(dtoToSolve);
   }
 
@@ -34,6 +34,7 @@ export class DexieSolveRepository extends SolveRepository {
     const dtos = await this.#db.solves
       .where("sessionId")
       .equals(sessionId)
+      .sortBy("createdAt")
       .reverse()
       .limit(limit)
       .toArray();
