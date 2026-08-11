@@ -70,6 +70,7 @@ export function buildLegacySnapshot(raw) {
 
   const solves = [];
   for (const sessionSolves of solvesBySession.values()) {
+    sessionSolves.sort((a, b) => a.createdAt - b.createdAt);
     solves.push(...sessionSolves);
   }
 
