@@ -40,6 +40,7 @@ export class ExportService {
       const sessionSolves = await this.#solveService.listForSession(session.id);
       for (const solve of sessionSolves) {
         solves.push({
+          id: solve.id,
           event: solve.event,
           modality: solve.modality,
           sessionName: session.name,
@@ -62,8 +63,8 @@ export class ExportService {
       })),
       solves,
       settings: {
-        config: await this.#settingsService.getConfig(),
-        averagePrefs: await this.#settingsService.getAveragePrefs(),
+        config: await this.#settingsService.exportConfig(),
+        averagePrefs: await this.#settingsService.exportAveragePrefs(),
       },
     });
 

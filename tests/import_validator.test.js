@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import { validateImportPayload } from "../src/domain/export/import_validator.js";
+import { listCombos } from "../src/domain/constants.js";
 
 function validSession(overrides = {}) {
   return {
@@ -16,6 +17,7 @@ function validSession(overrides = {}) {
 
 function validSolve(overrides = {}) {
   return {
+    id: "11111111-1111-4111-9111-111111111111",
     event: "3x3x3",
     modality: "standard",
     sessionName: "Session 1",
@@ -30,7 +32,7 @@ function validSolve(overrides = {}) {
 
 function validPayload(overrides = {}) {
   return {
-    version: 1,
+    version: 2,
     sessions: [validSession()],
     solves: [validSolve()],
     ...overrides,
@@ -39,9 +41,10 @@ function validPayload(overrides = {}) {
 
 test("valida un payload completo", () => {
   const result = validateImportPayload(validPayload());
-  assert.equal(result.version, 1);
+  assert.equal(result.version, 2);
   assert.equal(result.sessions.length, 1);
   assert.equal(result.solves.length, 1);
+  assert.equal(result.solves[0].id, "11111111-1111-4111-9111-111111111111");
 });
 
 test("rechaza payload que no es objeto", () => {
@@ -56,8 +59,8 @@ test("rechaza version faltante", () => {
 
 test("rechaza version no soportada", () => {
   assert.throws(
-    () => validateImportPayload(validPayload({ version: 2 })),
-    /Unsupported export version: 2/,
+    () => validateImportPayload(validPayload({ version: 1 })),
+    /Unsupported export version: 1/,
   );
 });
 
@@ -113,6 +116,39 @@ test("rechaza solve con penalizacion invalida", () => {
   );
 });
 
+test("rechaza solve sin id", () => {
+  assert.throws(
+    () => {
+      const solve = validSolve();
+      delete solve.id;
+      validateImportPayload(validPayload({ solves: [solve] }));
+    },
+    /Solve at index 0: id must be a valid UUID v4/,
+  );
+});
+
+test("rechaza solve con id invalido", () => {
+  assert.throws(
+    () => validateImportPayload(validPayload({ solves: [validSolve({ id: "not-a-uuid" })] })),
+    /Solve at index 0: id must be a valid UUID v4/,
+  );
+});
+
+test("rechaza solve con id que no es UUID v4", () => {
+  assert.throws(
+    () =>
+      validateImportPayload(
+        validPayload({ solves: [validSolve({ id: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa" })] }),
+      ),
+    /Solve at index 0: id must be a valid UUID v4/,
+  );
+});
+
+test("acepta solves con id duplicado (se resuelve en importacion)", () => {
+  const result = validateImportPayload(validPayload({ solves: [validSolve(), validSolve()] }));
+  assert.equal(result.solves.length, 2);
+});
+
 test("rechaza solve huerfano", () => {
   assert.throws(
     () =>
@@ -166,4 +202,210 @@ test("acepta payload sin settings", () => {
   delete payload.settings;
   const result = validateImportPayload(payload);
   assert.equal(result.settings, undefined);
+});
+
+// --- Adversarial / edge case tests below ---
+
+test("rechaza payload nulo", () => {
+  assert.throws(() => validateImportPayload(null), /Import payload must be an object/);
+});
+
+test("rechaza payload undefined", () => {
+  assert.throws(() => validateImportPayload(undefined), /Import payload must be an object/);
+});
+
+test("payload array deberia rechazarse como objeto invalido", () => {
+  assert.throws(() => validateImportPayload([]), /Import payload must be an object/);
+});
+
+test("rechaza payload que es un string JSON", () => {
+  assert.throws(() => validateImportPayload('{"version":2}'), /Import payload must be an object/);
+});
+
+test("rechaza version undefined", () => {
+  assert.throws(() => validateImportPayload(validPayload({ version: undefined })), /Invalid version: undefined/);
+});
+
+test("rechaza version negativa", () => {
+  assert.throws(() => validateImportPayload(validPayload({ version: -1 })), /Unsupported export version: -1/);
+});
+
+test("rechaza version decimal", () => {
+  assert.throws(() => validateImportPayload(validPayload({ version: 1.5 })), /Invalid version: 1.5/);
+});
+
+test("rechaza version como string", () => {
+  assert.throws(() => validateImportPayload(validPayload({ version: "1" })), /Invalid version: 1/);
+});
+
+test("rechaza exportedAt cero", () => {
+  assert.throws(() => validateImportPayload(validPayload({ exportedAt: 0 })), /Invalid exportedAt: 0/);
+});
+
+test("rechaza exportedAt negativo", () => {
+  assert.throws(() => validateImportPayload(validPayload({ exportedAt: -1 })), /Invalid exportedAt: -1/);
+});
+
+test("rechaza exportedAt decimal", () => {
+  assert.throws(() => validateImportPayload(validPayload({ exportedAt: 1.5 })), /Invalid exportedAt: 1.5/);
+});
+
+test("acepta exportedAt futuro", () => {
+  const future = Date.now() + 10_000_000;
+  const result = validateImportPayload(validPayload({ exportedAt: future }));
+  assert.equal(result.exportedAt, future);
+});
+
+test("rechaza sessions como null", () => {
+  assert.throws(() => validateImportPayload(validPayload({ sessions: null })), /Invalid sessions: must be an array/);
+});
+
+test("rechaza solves como undefined", () => {
+  assert.throws(() => validateImportPayload(validPayload({ solves: undefined })), /Invalid solves: must be an array/);
+});
+
+test("rechaza session que es string", () => {
+  assert.throws(
+    () => validateImportPayload(validPayload({ sessions: ["not an object"] })),
+    /Session at index 0 must be an object/,
+  );
+});
+
+test("rechaza session con createdAt cero", () => {
+  assert.throws(
+    () => validateImportPayload(validPayload({ sessions: [validSession({ createdAt: 0 })] })),
+    /Session at index 0: Invalid createdAt: 0/,
+  );
+});
+
+test("rechaza session con updatedAt negativo", () => {
+  assert.throws(
+    () => validateImportPayload(validPayload({ sessions: [validSession({ updatedAt: -5 })] })),
+    /Session at index 0: Invalid updatedAt: -5/,
+  );
+});
+
+test("rechaza session con name solo espacios", () => {
+  assert.throws(
+    () => validateImportPayload(validPayload({ sessions: [validSession({ name: "   " })] })),
+    /Session at index 0: name must be a non-empty string/,
+  );
+});
+
+test("rechaza session con id invalido", () => {
+  assert.throws(
+    () => validateImportPayload(validPayload({ sessions: [validSession({ id: "abc" })] })),
+    /Session at index 0: Invalid session id: abc/,
+  );
+});
+
+test("rechaza solve con timeMs negativo", () => {
+  assert.throws(
+    () => validateImportPayload(validPayload({ solves: [validSolve({ timeMs: -1 })] })),
+    /Solve at index 0: Invalid timeMs: -1/,
+  );
+});
+
+test("acepta solve con timeMs cero", () => {
+  const result = validateImportPayload(validPayload({ solves: [validSolve({ timeMs: 0 })] }));
+  assert.equal(result.solves[0].timeMs, 0);
+});
+
+test("acepta solve con timeMs muy grande", () => {
+  const big = Number.MAX_SAFE_INTEGER;
+  const result = validateImportPayload(validPayload({ solves: [validSolve({ timeMs: big })] }));
+  assert.equal(result.solves[0].timeMs, big);
+});
+
+test("rechaza solve con timeMs decimal", () => {
+  assert.throws(
+    () => validateImportPayload(validPayload({ solves: [validSolve({ timeMs: 12.5 })] })),
+    /Solve at index 0: Invalid timeMs: 12.5/,
+  );
+});
+
+test("rechaza solve con timeMs NaN", () => {
+  assert.throws(
+    () => validateImportPayload(validPayload({ solves: [validSolve({ timeMs: NaN })] })),
+    /Solve at index 0: Invalid timeMs: NaN/,
+  );
+});
+
+test("rechaza solve con createdAt cero", () => {
+  assert.throws(
+    () => validateImportPayload(validPayload({ solves: [validSolve({ createdAt: 0 })] })),
+    /Solve at index 0: Invalid createdAt: 0/,
+  );
+});
+
+test("rechaza solve con updatedAt negativo", () => {
+  assert.throws(
+    () => validateImportPayload(validPayload({ solves: [validSolve({ updatedAt: -1 })] })),
+    /Solve at index 0: Invalid updatedAt: -1/,
+  );
+});
+
+test("rechaza solve con scramble no string", () => {
+  assert.throws(
+    () => validateImportPayload(validPayload({ solves: [validSolve({ scramble: 123 })] })),
+    /Solve at index 0: scramble must be a string/,
+  );
+});
+
+test("acepta solve con scramble vacio", () => {
+  const result = validateImportPayload(validPayload({ solves: [validSolve({ scramble: "" })] }));
+  assert.equal(result.solves[0].scramble, "");
+});
+
+test("rechaza solve con penalty string vacio", () => {
+  assert.throws(
+    () => validateImportPayload(validPayload({ solves: [validSolve({ penalty: "" })] })),
+    /Solve at index 0: Invalid penalty: ""/,
+  );
+});
+
+test("rechaza solve huerfano con sessionName que existe en DB pero no en payload", () => {
+  assert.throws(
+    () => validateImportPayload(validPayload({ solves: [validSolve({ sessionName: "Otra sesion" })] })),
+    /references unknown session "Otra sesion"/,
+  );
+});
+
+test("payload con campo extra de primer nivel deberia rechazarse", () => {
+  assert.throws(
+    () => validateImportPayload(validPayload({ extraField: "unexpected" })),
+    /Unknown payload key|extraField/,
+  );
+});
+
+test("rechaza settings null", () => {
+  assert.throws(() => validateImportPayload(validPayload({ settings: null })), /settings must be an object/);
+});
+
+test("settings array deberia rechazarse", () => {
+  assert.throws(() => validateImportPayload(validPayload({ settings: [] })), /settings must be an object/);
+});
+
+test("rechaza settings con averagePrefs vacio que no es modo valido", () => {
+  assert.throws(
+    () => validateImportPayload(validPayload({ settings: { averagePrefs: { Ao5: "" } } })),
+    /Invalid mode for "Ao5": ""/,
+  );
+});
+
+test("rechaza config con inspection como string", () => {
+  assert.throws(
+    () => validateImportPayload(validPayload({ settings: { config: { inspection: "true" } } })),
+    /config.inspection must be a boolean/,
+  );
+});
+
+test("valida todos los eventos y modalidades permitidas", () => {
+  for (const { event, modality } of listCombos()) {
+    const payload = validPayload({
+      sessions: [validSession({ event, modality })],
+      solves: [validSolve({ event, modality })],
+    });
+    assert.doesNotThrow(() => validateImportPayload(payload));
+  }
 });

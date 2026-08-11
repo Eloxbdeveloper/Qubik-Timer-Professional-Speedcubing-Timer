@@ -1,5 +1,6 @@
 import { isValidCombo } from "../constants.js";
 import { Penalty } from "../values/penalty.js";
+import { isValidUuid } from "../../utils/uuid.js";
 import { ValidationError } from "../errors.js";
 
 /** @param {number} value @param {string} field */
@@ -42,7 +43,9 @@ export class Solve {
     createdAt,
     updatedAt,
   }) {
-    if (id !== null) assertPositiveInt(id, "id");
+    if (id !== null && !isValidUuid(id)) {
+      throw new ValidationError(`Invalid solve id: ${id}`);
+    }
     assertPositiveInt(sessionId, "sessionId");
     if (!isValidCombo(event, modality)) {
       throw new ValidationError(`Invalid combo: "${event}/${modality}"`);
@@ -69,7 +72,7 @@ export class Solve {
     Object.freeze(this);
   }
 
-  /** @returns {number | null} */
+  /** @returns {string | null} */
   get id() {
     return this.#id;
   }

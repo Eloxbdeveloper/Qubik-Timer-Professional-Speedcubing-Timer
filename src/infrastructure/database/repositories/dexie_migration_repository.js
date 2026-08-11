@@ -2,6 +2,7 @@ import { MigrationRepository } from "../../../application/repositories/migration
 import { SETTINGS_KEYS } from "../settings_keys.js";
 import { createSessionDto } from "../dto/session_dto.js";
 import { createSolveDto } from "../dto/solve_dto.js";
+import { randomUuid } from "../../../utils/uuid.js";
 
 /**
  * Implementación de MigrationRepository sobre Dexie.
@@ -48,6 +49,7 @@ export class DexieMigrationRepository extends MigrationRepository {
           if (sessionId === undefined) continue;
           await this.#db.solves.add(
             createSolveDto({
+              id: randomUuid(),
               sessionId,
               event: solve.event,
               modality: solve.modality,

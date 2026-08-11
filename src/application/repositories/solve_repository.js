@@ -32,7 +32,7 @@ export class SolveRepository {
   }
 
   /**
-   * @param {number} id
+   * @param {string} id
    * @param {null | "+2" | "DNF"} penaltyValue Valor ya validado.
    * @returns {Promise<void>}
    */
@@ -41,7 +41,26 @@ export class SolveRepository {
   }
 
   /**
-   * @param {number} id
+   * Busca varios solves por sus UUIDs.
+   * @param {string[]} ids
+   * @returns {Promise<import("../../../domain/entities/solve.js").Solve[]>} Solo los encontrados (sin nulls).
+   */
+  async findByIds(ids) {
+    throw new Error("SolveRepository#findByIds is not implemented");
+  }
+
+  /**
+   * Reemplaza un solve existente por una nueva version de la entidad.
+   * El solve debe tener un id valido y existir en persistencia.
+   * @param {import("../../../domain/entities/solve.js").Solve} solve
+   * @returns {Promise<void>}
+   */
+  async update(solve) {
+    throw new Error("SolveRepository#update is not implemented");
+  }
+
+  /**
+   * @param {string} id
    * @returns {Promise<void>}
    */
   async delete(id) {

@@ -24,11 +24,14 @@ export class DexieImportRepository extends ImportRepository {
    *
    * `solvesToCreate` contiene `sessionName`; el repositorio lo resuelve al
    * `sessionId` real combinando las sesiones existentes con las nuevas.
+   * `solvesToUpdate` ya contiene `sessionId` (resuelto desde la BD) porque un
+   * solve existente no debe cambiar de sesion durante la importacion.
    */
-  async importBatch({ sessionsToCreate, existingSessionIds, solvesToCreate }) {
+  async importBatch({ sessionsToCreate, existingSessionIds, solvesToCreate, solvesToUpdate }) {
     return this.#db.transaction("rw", this.#db.sessions, this.#db.solves, async () => {
       let sessionsImported = 0;
       let solvesImported = 0;
+      let solvesUpdated = 0;
 
       /** @type {Map<string, number>} */
       const sessionIds = new Map(existingSessionIds);
@@ -55,6 +58,7 @@ export class DexieImportRepository extends ImportRepository {
         }
 
         const dto = createSolveDto({
+          id: solve.id,
           sessionId,
           event: solve.event,
           modality: solve.modality,
@@ -68,7 +72,32 @@ export class DexieImportRepository extends ImportRepository {
         solvesImported++;
       }
 
-      return { sessionsImported, solvesImported };
+      for (const solve of solvesToUpdate) {
+        const dto = createSolveDto({
+          id: solve.id,
+          sessionId: solve.sessionId,
+          event: solve.event,
+          modality: solve.modality,
+          timeMs: solve.timeMs,
+          scramble: solve.scramble,
+          penalty: solve.penalty,
+          createdAt: solve.createdAt,
+          updatedAt: solve.updatedAt,
+        });
+        await this.#db.solves.update(dto.id, {
+          sessionId: dto.sessionId,
+          event: dto.event,
+          modality: dto.modality,
+          timeMs: dto.timeMs,
+          scramble: dto.scramble,
+          penalty: dto.penalty,
+          createdAt: dto.createdAt,
+          updatedAt: dto.updatedAt,
+        });
+        solvesUpdated++;
+      }
+
+      return { sessionsImported, solvesImported, solvesUpdated };
     });
   }
 }

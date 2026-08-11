@@ -49,6 +49,11 @@ export class SettingsService {
     return { ...DEFAULT_CONFIG, ...config };
   }
 
+  /** @returns {Promise<object>} Solo los valores persistidos, sin defaults. */
+  async exportConfig() {
+    return this.#repository.get(this.#keys.CONFIG, {});
+  }
+
   /** @param {object} config */
   async setConfig(config) {
     if (typeof config.visualization !== "undefined" && !VISUALIZATION_VALUES.includes(config.visualization)) {
@@ -66,6 +71,11 @@ export class SettingsService {
   async getAveragePrefs() {
     const prefs = await this.#repository.get(this.#keys.AVERAGE_PREFS, {});
     return { ...DEFAULT_AVERAGE_PREFS, ...prefs };
+  }
+
+  /** @returns {Promise<object>} Solo los valores persistidos, sin defaults. */
+  async exportAveragePrefs() {
+    return this.#repository.get(this.#keys.AVERAGE_PREFS, {});
   }
 
   /** @param {object} prefs */

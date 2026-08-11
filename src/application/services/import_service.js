@@ -1,7 +1,7 @@
 import { Session } from "../../domain/entities/session.js";
 import { ValidationError } from "../../domain/errors.js";
 import { validateImportPayload } from "../../domain/export/import_validator.js";
-import { findNewSolves } from "../../domain/export/import_deduplicator.js";
+import { indexByUuid, classifySolves } from "../../domain/export/import_deduplicator.js";
 import { MAX_SESSIONS_PER_EVENT } from "../../domain/constants.js";
 
 /**
@@ -46,7 +46,7 @@ export class ImportService {
    * @param {string} jsonString
    * @param {object} [options]
    * @param {boolean} [options.importSettings=false]
-   * @returns {Promise<{ sessionsImported: number, sessionsReused: number, sessionsSkipped: number, solvesImported: number, solvesSkipped: number, warnings: string[] }>}
+   * @returns {Promise<{ sessionsImported: number, sessionsReused: number, sessionsSkipped: number, solvesImported: number, solvesUpdated: number, solvesSkipped: number, warnings: string[] }>}
    */
   async import(jsonString, { importSettings = false } = {}) {
     if (typeof jsonString !== "string") {
@@ -63,12 +63,17 @@ export class ImportService {
     const { sessions, solves, settings } = validateImportPayload(payload);
 
     const { sessionsToCreate, existingSessionIds, warnings } = await this.#resolveSessions(sessions);
-    const solvesToCreate = await this.#resolveSolves(solves, existingSessionIds, sessionsToCreate);
+    const { solvesToCreate, solvesToUpdate, solvesSkipped } = await this.#resolveSolves(
+      solves,
+      existingSessionIds,
+      sessionsToCreate,
+    );
 
     const result = await this.#importRepository.importBatch({
       sessionsToCreate,
       existingSessionIds,
       solvesToCreate,
+      solvesToUpdate,
     });
 
     if (importSettings && settings) {
@@ -80,7 +85,8 @@ export class ImportService {
       sessionsReused: existingSessionIds.size,
       sessionsSkipped: sessions.length - result.sessionsImported - existingSessionIds.size,
       solvesImported: result.solvesImported,
-      solvesSkipped: solves.length - result.solvesImported,
+      solvesUpdated: result.solvesUpdated,
+      solvesSkipped,
       warnings,
     };
   }
@@ -133,18 +139,29 @@ export class ImportService {
   }
 
   /**
-   * Filtra solves duplicados contra los ya existentes en cada sesion.
+   * Clasifica solves entrantes en insertar / actualizar / ignorar usando
+   * el UUID como identidad y updatedAt para resolver conflictos.
+   *
+   * Los solves a actualizar ya llevan su sessionId resuelto desde la BD;
+   * los solves a insertar conservan sessionName para que el repositorio
+   * resuelva el sessionId despues de crear las sesiones nuevas.
    */
   async #resolveSolves(payloadSolves, existingSessionIds, sessionsToCreate) {
-    /** @type {Map<string, object[]>} */
-    const solvesBySession = new Map();
-    for (const solve of payloadSolves) {
-      const key = sessionKey(solve);
-      if (!solvesBySession.has(key)) {
-        solvesBySession.set(key, []);
-      }
-      solvesBySession.get(key).push(solve);
-    }
+    const incomingByUuid = indexByUuid(payloadSolves);
+    const incomingUuids = Array.from(incomingByUuid.keys());
+
+    const existingSolves = await this.#solveService.findByIds(incomingUuids);
+    const existingByUuid = new Map(
+      existingSolves.map((solve) => [
+        solve.id,
+        { updatedAt: solve.updatedAt, sessionId: solve.sessionId },
+      ]),
+    );
+
+    const { toInsert, toUpdate: uuidsToUpdate, skipped } = classifySolves(
+      incomingByUuid,
+      existingByUuid,
+    );
 
     const newSessionKeys = new Set(
       sessionsToCreate.map((session) =>
@@ -154,27 +171,29 @@ export class ImportService {
 
     /** @type {object[]} */
     const solvesToCreate = [];
+    /** @type {object[]} */
+    const solvesToUpdate = [];
+    let solvesSkipped = skipped;
 
-    for (const [key, sessionSolves] of solvesBySession) {
+    for (const solve of toInsert) {
+      const key = sessionKey(solve);
       const isExisting = existingSessionIds.has(key);
       const isNew = newSessionKeys.has(key);
 
       if (!isExisting && !isNew) {
-        // La sesion fue omitida por limite; todos sus solves se ignoran.
+        // La sesion fue omitida por limite; el solve se ignora.
+        solvesSkipped++;
         continue;
       }
-
-      let existingSolves = [];
-      if (isExisting) {
-        const sessionId = existingSessionIds.get(key);
-        existingSolves = await this.#solveService.listForSession(sessionId);
-      }
-
-      const newSolves = findNewSolves(existingSolves, sessionSolves);
-      solvesToCreate.push(...newSolves);
+      solvesToCreate.push(solve);
     }
 
-    return solvesToCreate;
+    for (const solve of uuidsToUpdate) {
+      const existing = /** @type {{ sessionId: number }} */ (existingByUuid.get(solve.id));
+      solvesToUpdate.push({ ...solve, sessionId: existing.sessionId });
+    }
+
+    return { solvesToCreate, solvesToUpdate, solvesSkipped };
   }
 
   /**
@@ -182,11 +201,11 @@ export class ImportService {
    */
   async #importSettings(settings) {
     if (settings.config) {
-      const current = await this.#settingsService.getConfig();
+      const current = await this.#settingsService.exportConfig();
       await this.#settingsService.setConfig({ ...current, ...settings.config });
     }
     if (settings.averagePrefs) {
-      const current = await this.#settingsService.getAveragePrefs();
+      const current = await this.#settingsService.exportAveragePrefs();
       await this.#settingsService.setAveragePrefs({ ...current, ...settings.averagePrefs });
     }
   }

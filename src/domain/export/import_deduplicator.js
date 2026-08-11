@@ -1,15 +1,18 @@
 /**
- * Deduplicacion de solves basada en el identificador compuesto:
- * event + modality + scramble + createdAt.
- * Funciones puras, sin dependencias de infraestructura.
+ * Deduplicacion de solves.
+ * La identidad principal es el UUID del solve; el fingerprint compuesto
+ * (event + modality + scramble + createdAt) se conserva solo como auxiliar
+ * de diagnostico.
  */
 
 /**
  * @typedef {object} SolveLike
+ * @property {string} id UUID del solve.
  * @property {string} event
  * @property {string} modality
  * @property {string} scramble
  * @property {number} createdAt
+ * @property {number} updatedAt
  */
 
 /**
@@ -51,4 +54,48 @@ export function groupSolvesByFingerprint(solves) {
     groups.get(key).push(solve);
   }
   return groups;
+}
+
+/**
+ * Indexa solves por UUID. Si un mismo UUID aparece varias veces, conserva
+ * la version con el updatedAt mas reciente.
+ *
+ * @param {SolveLike[]} solves
+ * @returns {Map<string, SolveLike>}
+ */
+export function indexByUuid(solves) {
+  const map = new Map();
+  for (const solve of solves) {
+    const existing = map.get(solve.id);
+    if (!existing || solve.updatedAt > existing.updatedAt) {
+      map.set(solve.id, solve);
+    }
+  }
+  return map;
+}
+
+/**
+ * Clasifica solves entrantes frente a los existentes.
+ *
+ * @param {Map<string, SolveLike>} incoming Indexados por UUID.
+ * @param {Map<string, { updatedAt: number }>} existing UUID -> { updatedAt } de la BD.
+ * @returns {{ toInsert: SolveLike[], toUpdate: SolveLike[], skipped: number }}
+ */
+export function classifySolves(incoming, existing) {
+  const toInsert = [];
+  const toUpdate = [];
+  let skipped = 0;
+
+  for (const [uuid, solve] of incoming) {
+    const current = existing.get(uuid);
+    if (!current) {
+      toInsert.push(solve);
+    } else if (solve.updatedAt > current.updatedAt) {
+      toUpdate.push(solve);
+    } else {
+      skipped++;
+    }
+  }
+
+  return { toInsert, toUpdate, skipped };
 }

@@ -19,8 +19,8 @@ export class DexieSolveRepository extends SolveRepository {
   /** @inheritDoc */
   async add(solve) {
     const dto = solveToDto(solve);
-    const id = await this.#db.solves.add(dto);
-    return dtoToSolve(createSolveDto({ ...dto, id }));
+    await this.#db.solves.add(dto);
+    return dtoToSolve(dto);
   }
 
   /** @inheritDoc */
@@ -43,6 +43,27 @@ export class DexieSolveRepository extends SolveRepository {
   /** @inheritDoc */
   async updatePenalty(id, penaltyValue) {
     await this.#db.solves.update(id, { penalty: penaltyValue, updatedAt: Date.now() });
+  }
+
+  /** @inheritDoc */
+  async findByIds(ids) {
+    const dtos = await this.#db.solves.bulkGet(ids);
+    return dtos.filter((dto) => dto !== undefined).map(dtoToSolve);
+  }
+
+  /** @inheritDoc */
+  async update(solve) {
+    const dto = solveToDto(solve);
+    await this.#db.solves.update(dto.id, {
+      sessionId: dto.sessionId,
+      event: dto.event,
+      modality: dto.modality,
+      timeMs: dto.timeMs,
+      scramble: dto.scramble,
+      penalty: dto.penalty,
+      createdAt: dto.createdAt,
+      updatedAt: dto.updatedAt,
+    });
   }
 
   /** @inheritDoc */

@@ -10,8 +10,8 @@ export const DATABASE_NAME = "qubik_timer";
  */
 export function createDatabase(name = DATABASE_NAME) {
   const db = new Dexie(name);
-  db.version(1).stores({
-    solves: "++id, sessionId, createdAt",
+  db.version(2).stores({
+    solves: "id, sessionId, createdAt",
     sessions: "++id, [event+modality]",
     settings: "key",
   });

@@ -1,5 +1,6 @@
 import { isEvent, listModalities, PENALTY_VALUES } from "../constants.js";
 import { ValidationError } from "../errors.js";
+import { isValidUuid } from "../../utils/uuid.js";
 import { createSessionDto } from "../../infrastructure/database/dto/session_dto.js";
 import { EXPORT_VERSION } from "./export_builder.js";
 
@@ -14,6 +15,7 @@ import { EXPORT_VERSION } from "./export_builder.js";
 
 /**
  * @typedef {object} ImportSolve
+ * @property {string} id UUID del solve.
  * @property {string} event
  * @property {string} modality
  * @property {string} sessionName
@@ -24,6 +26,7 @@ import { EXPORT_VERSION } from "./export_builder.js";
  * @property {number} updatedAt
  */
 
+const VALID_ROOT_KEYS = Object.freeze(["version", "exportedAt", "sessions", "solves", "settings"]);
 const VALID_SETTING_KEYS = Object.freeze(["config", "averagePrefs"]);
 const CONFIG_KEYS = Object.freeze(["inspection", "hideTime", "manualInput", "visualization"]);
 const AVERAGE_KEYS = Object.freeze(["Mo3", "Ao5", "Ao12", "Ao25", "Ao50", "Ao100"]);
@@ -38,11 +41,13 @@ const VISUALIZATION_VALUES = Object.freeze(["2D", "3D"]);
  * @returns {ImportPayload}
  */
 export function validateImportPayload(raw) {
-  if (raw === null || typeof raw !== "object") {
+  if (raw === null || typeof raw !== "object" || Array.isArray(raw)) {
     throw new ValidationError("Import payload must be an object");
   }
 
   const payload = /** @type {object} */ (raw);
+
+  assertNoUnknownRootKeys(payload);
 
   assertFieldExists(payload, "version");
   assertFieldExists(payload, "sessions");
@@ -97,6 +102,7 @@ function validateSolve(item, index) {
   }
 
   const {
+    id,
     event,
     modality,
     sessionName,
@@ -107,6 +113,9 @@ function validateSolve(item, index) {
     updatedAt,
   } = item;
 
+  if (!isValidUuid(id)) {
+    throw new ValidationError(`Solve at index ${index}: id must be a valid UUID v4`);
+  }
   if (typeof sessionName !== "string" || sessionName.trim() === "") {
     throw new ValidationError(
       `Solve at index ${index}: sessionName must be a non-empty string`,
@@ -137,6 +146,7 @@ function validateSolve(item, index) {
   }
 
   return {
+    id,
     event,
     modality,
     sessionName: sessionName.trim(),
@@ -149,7 +159,7 @@ function validateSolve(item, index) {
 }
 
 function validateSettings(raw) {
-  if (raw === null || typeof raw !== "object") {
+  if (raw === null || typeof raw !== "object" || Array.isArray(raw)) {
     throw new ValidationError("settings must be an object");
   }
 
@@ -215,6 +225,14 @@ function assertNoOrphanSolves(solves, sessions) {
         `Solve at index ${i} references unknown session "${solve.sessionName}" ` +
           `for combo ${solve.event}/${solve.modality}`,
       );
+    }
+  }
+}
+
+function assertNoUnknownRootKeys(payload) {
+  for (const key of Object.keys(payload)) {
+    if (!VALID_ROOT_KEYS.includes(key)) {
+      throw new ValidationError(`Unknown payload key: "${key}"`);
     }
   }
 }

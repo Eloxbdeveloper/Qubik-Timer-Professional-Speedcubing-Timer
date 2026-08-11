@@ -7,7 +7,7 @@ import { ValidationError } from "../errors.js";
  * @property {number} version Version del schema de exportacion.
  * @property {number} exportedAt Epoch ms de cuando se genero el archivo.
  * @property {ExportSession[]} sessions Sesiones exportadas (sin id local).
- * @property {ExportSolve[]} solves Solves exportados (sin id ni sessionId locales).
+ * @property {ExportSolve[]} solves Solves exportados (sin sessionId local).
  * @property {ExportSettings} [settings] Ajustes exportados.
  */
 
@@ -22,6 +22,7 @@ import { ValidationError } from "../errors.js";
 
 /**
  * @typedef {object} ExportSolve
+ * @property {string} id UUID unico e inmutable del solve.
  * @property {string} event
  * @property {string} modality
  * @property {string} sessionName Nombre de la sesion a la que pertenece dentro del mismo combo.
@@ -38,7 +39,7 @@ import { ValidationError } from "../errors.js";
  * @property {object} averagePrefs
  */
 
-export const EXPORT_VERSION = 1;
+export const EXPORT_VERSION = 2;
 export const EXPORT_FILENAME = "qubik-timer-backup.json";
 
 /**

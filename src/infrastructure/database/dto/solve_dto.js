@@ -1,11 +1,12 @@
 import { isEvent, listModalities, PENALTY_VALUES } from "../../../domain/constants.js";
 import { ValidationError } from "../../../domain/errors.js";
+import { isValidUuid } from "../../../utils/uuid.js";
 
 /**
  * DTO de persistencia de un solve. Es el shape almacenado en la tabla `solves`
  * y la frontera entre infraestructura y el resto de la aplicación.
  * @typedef {object} SolveDto
- * @property {number} id
+ * @property {string} id
  * @property {number} sessionId
  * @property {string} event
  * @property {string} modality
@@ -32,7 +33,7 @@ export function createSolveDto({
   createdAt,
   updatedAt,
 }) {
-  if (id !== undefined && (!Number.isInteger(id) || id <= 0)) {
+  if (id !== undefined && !isValidUuid(id)) {
     throw new ValidationError(`Invalid solve id: ${id}`);
   }
   if (!Number.isInteger(sessionId) || sessionId <= 0) {
