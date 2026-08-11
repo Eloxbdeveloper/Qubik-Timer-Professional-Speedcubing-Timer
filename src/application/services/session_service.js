@@ -11,6 +11,7 @@ import {
   NotFoundError,
   ValidationError,
 } from "../../domain/errors.js";
+import { validateSessionName } from "../../domain/validators.js";
 
 /**
  * Casos de uso de sesiones. Orquesta el repositorio inyectado; no conoce Dexie.
@@ -79,8 +80,9 @@ export class SessionService {
    * @returns {Promise<Session>}
    */
   async renameSession(id, name) {
+    const normalizedName = validateSessionName(name);
     await this.assertSessionExists(id);
-    return this.#repository.rename(id, name);
+    return this.#repository.rename(id, normalizedName);
   }
 
   /**

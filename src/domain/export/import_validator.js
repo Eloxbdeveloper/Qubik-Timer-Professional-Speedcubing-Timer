@@ -2,6 +2,7 @@ import { isEvent, listModalities, PENALTY_VALUES } from "../constants.js";
 import { ValidationError } from "../errors.js";
 import { isValidUuid } from "../../utils/uuid.js";
 import { createSessionDto } from "../../infrastructure/database/dto/session_dto.js";
+import { validateSessionName } from "../validators.js";
 import { EXPORT_VERSION } from "./export_builder.js";
 
 /**
@@ -27,6 +28,8 @@ import { EXPORT_VERSION } from "./export_builder.js";
  */
 
 const VALID_ROOT_KEYS = Object.freeze(["version", "exportedAt", "sessions", "solves", "settings"]);
+const VALID_SESSION_KEYS = Object.freeze(["event", "modality", "name", "createdAt", "updatedAt"]);
+const VALID_SOLVE_KEYS = Object.freeze(["id", "event", "modality", "sessionName", "timeMs", "scramble", "penalty", "createdAt", "updatedAt"]);
 const VALID_SETTING_KEYS = Object.freeze(["config", "averagePrefs"]);
 const CONFIG_KEYS = Object.freeze(["inspection", "hideTime", "manualInput", "visualization"]);
 const AVERAGE_KEYS = Object.freeze(["Mo3", "Ao5", "Ao12", "Ao25", "Ao50", "Ao100"]);
@@ -89,6 +92,7 @@ function validateSession(item, index) {
   if (item === null || typeof item !== "object") {
     throw new ValidationError(`Session at index ${index} must be an object`);
   }
+  assertNoUnknownKeys(item, VALID_SESSION_KEYS, `Session at index ${index}`);
   try {
     const dto = createSessionDto(item);
     assertTemporalCoherence(dto.createdAt, dto.updatedAt, `Session at index ${index}`);
@@ -102,6 +106,8 @@ function validateSolve(item, index) {
   if (item === null || typeof item !== "object") {
     throw new ValidationError(`Solve at index ${index} must be an object`);
   }
+
+  assertNoUnknownKeys(item, VALID_SOLVE_KEYS, `Solve at index ${index}`);
 
   const {
     id,
@@ -118,10 +124,10 @@ function validateSolve(item, index) {
   if (!isValidUuid(id)) {
     throw new ValidationError(`Solve at index ${index}: id must be a valid UUID v4`);
   }
-  if (typeof sessionName !== "string" || sessionName.trim() === "") {
-    throw new ValidationError(
-      `Solve at index ${index}: sessionName must be a non-empty string`,
-    );
+  try {
+    validateSessionName(sessionName);
+  } catch (error) {
+    throw new ValidationError(`Solve at index ${index}: ${error.message}`);
   }
   if (!isEvent(event)) {
     throw new ValidationError(`Solve at index ${index}: Unknown event: "${event}"`);
@@ -152,7 +158,7 @@ function validateSolve(item, index) {
     id,
     event,
     modality,
-    sessionName: sessionName.trim(),
+    sessionName: validateSessionName(sessionName),
     timeMs,
     scramble,
     penalty,
@@ -233,9 +239,13 @@ function assertNoOrphanSolves(solves, sessions) {
 }
 
 function assertNoUnknownRootKeys(payload) {
-  for (const key of Object.keys(payload)) {
-    if (!VALID_ROOT_KEYS.includes(key)) {
-      throw new ValidationError(`Unknown payload key: "${key}"`);
+  assertNoUnknownKeys(payload, VALID_ROOT_KEYS);
+}
+
+function assertNoUnknownKeys(obj, allowedKeys, context) {
+  for (const key of Object.keys(obj)) {
+    if (!allowedKeys.includes(key)) {
+      throw new ValidationError(`${context ?? "object"}: Unknown key "${key}"`);
     }
   }
 }

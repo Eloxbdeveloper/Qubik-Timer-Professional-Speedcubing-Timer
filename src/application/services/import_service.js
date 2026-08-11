@@ -4,6 +4,8 @@ import { validateImportPayload } from "../../domain/export/import_validator.js";
 import { indexByUuid, classifySolves } from "../../domain/export/import_deduplicator.js";
 import { MAX_SESSIONS_PER_EVENT } from "../../domain/constants.js";
 
+const MAX_RETRY_ATTEMPTS = 3;
+
 /**
  * Caso de uso: importar datos desde un archivo JSON de forma no destructiva.
  * No conoce ni IndexedDB ni el DOM; delega la persistencia atomica en ImportRepository.
@@ -62,34 +64,56 @@ export class ImportService {
 
     const { sessions, solves, settings } = validateImportPayload(payload);
 
-    const { sessionsToCreate, existingSessionIds, warnings } = await this.#resolveSessions(sessions);
-    const { solvesToCreate, solvesToUpdate, solvesSkipped, solvesDiscardedBySessionLimit } = await this.#resolveSolves(
-      solves,
-      existingSessionIds,
-      sessionsToCreate,
-    );
-
-    const result = await this.#importRepository.importBatch({
-      sessionsToCreate,
-      existingSessionIds,
-      solvesToCreate,
-      solvesToUpdate,
-    });
+    const result = await this.#executeImport(sessions, solves);
 
     if (importSettings && settings) {
       await this.#importSettings(settings);
     }
 
-    return {
-      sessionsImported: result.sessionsImported,
-      sessionsReused: existingSessionIds.size,
-      sessionsSkipped: sessions.length - result.sessionsImported - existingSessionIds.size,
-      solvesImported: result.solvesImported,
-      solvesUpdated: result.solvesUpdated,
-      solvesSkipped,
-      solvesDiscardedBySessionLimit,
-      warnings,
-    };
+    return result;
+  }
+
+  /**
+   * Ejecuta la fase de resolucion + escritura con reintentos para manejar
+   * escrituras concurrentes (race condition entre pestañas o llamadas paralelas).
+   */
+  async #executeImport(sessions, solves) {
+    let lastError;
+
+    for (let attempt = 0; attempt < MAX_RETRY_ATTEMPTS; attempt++) {
+      const { sessionsToCreate, existingSessionIds, warnings } = await this.#resolveSessions(sessions);
+      const { solvesToCreate, solvesToUpdate, solvesSkipped, solvesDiscardedBySessionLimit } = await this.#resolveSolves(
+        solves,
+        existingSessionIds,
+        sessionsToCreate,
+      );
+
+      try {
+        const result = await this.#importRepository.importBatch({
+          sessionsToCreate,
+          existingSessionIds,
+          solvesToCreate,
+          solvesToUpdate,
+        });
+
+        return {
+          sessionsImported: result.sessionsImported,
+          sessionsReused: existingSessionIds.size,
+          sessionsSkipped: sessions.length - result.sessionsImported - existingSessionIds.size,
+          solvesImported: result.solvesImported,
+          solvesUpdated: result.solvesUpdated,
+          solvesSkipped,
+          solvesDiscardedBySessionLimit,
+          warnings,
+        };
+      } catch (error) {
+        lastError = error;
+      }
+    }
+
+    throw new ValidationError(
+      `Import failed after ${MAX_RETRY_ATTEMPTS} attempts: ${lastError.message}`,
+    );
   }
 
   /**
@@ -109,7 +133,7 @@ export class ImportService {
         payloadSession.event,
         payloadSession.modality,
       );
-      const match = existing.find((session) => session.name === payloadSession.name);
+      const match = existing.find((session) => session.name.trim() === payloadSession.name);
 
       if (match) {
         existingSessionIds.set(sessionKey(payloadSession), match.id);

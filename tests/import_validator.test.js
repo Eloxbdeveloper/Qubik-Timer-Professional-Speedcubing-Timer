@@ -98,7 +98,7 @@ test("rechaza session con modalidad invalida", () => {
 test("rechaza solve con sessionName vacio", () => {
   assert.throws(
     () => validateImportPayload(validPayload({ solves: [validSolve({ sessionName: "" })] })),
-    /Solve at index 0: sessionName must be a non-empty string/,
+    /Solve at index 0: Session name must be a non-empty string/,
   );
 });
 
@@ -312,14 +312,14 @@ test("acepta session con createdAt anterior a updatedAt", () => {
 test("rechaza session con name solo espacios", () => {
   assert.throws(
     () => validateImportPayload(validPayload({ sessions: [validSession({ name: "   " })] })),
-    /Session at index 0: name must be a non-empty string/,
+    /Session at index 0: Session name must be a non-empty string/,
   );
 });
 
-test("rechaza session con id invalido", () => {
+test("rechaza session con clave desconocida", () => {
   assert.throws(
-    () => validateImportPayload(validPayload({ sessions: [validSession({ id: "abc" })] })),
-    /Session at index 0: Invalid session id: abc/,
+    () => validateImportPayload(validPayload({ sessions: [validSession({ extraField: "bad" })] })),
+    /Session at index 0: Unknown key "extraField"/,
   );
 });
 

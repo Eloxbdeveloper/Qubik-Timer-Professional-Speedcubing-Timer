@@ -1,5 +1,6 @@
 import { isEvent, listModalities } from "../../../domain/constants.js";
 import { ValidationError } from "../../../domain/errors.js";
+import { validateSessionName } from "../../../domain/validators.js";
 
 /**
  * DTO de persistencia de una sesión. Es el shape almacenado en la tabla `sessions`
@@ -35,9 +36,7 @@ export function createSessionDto({
   if (!listModalities(event).includes(modality)) {
     throw new ValidationError(`Invalid modality "${modality}" for event "${event}"`);
   }
-  if (typeof name !== "string" || name.trim() === "") {
-    throw new ValidationError("name must be a non-empty string");
-  }
+  const normalizedName = validateSessionName(name);
   if (!Number.isInteger(createdAt) || createdAt <= 0) {
     throw new ValidationError(`Invalid createdAt: ${createdAt}`);
   }
@@ -45,5 +44,5 @@ export function createSessionDto({
     throw new ValidationError(`Invalid updatedAt: ${updatedAt}`);
   }
 
-  return { id, event, modality, name, createdAt, updatedAt };
+  return { id, event, modality, name: normalizedName, createdAt, updatedAt };
 }

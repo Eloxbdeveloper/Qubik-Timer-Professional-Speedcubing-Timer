@@ -723,14 +723,16 @@ test("resuelve sessionName con espacios al importar", async () => {
     name: "  Session 1  ",
   });
 
+  assert.equal(session.name, "Session 1");
+
   const payload = payloadWithSessionAndSolve({ name: "Session 1" }, { sessionName: "Session 1" });
   const result = await importService.import(JSON.stringify(payload));
-  assert.equal(result.sessionsReused, 0);
-  assert.equal(result.sessionsImported, 1);
+  assert.equal(result.sessionsReused, 1);
+  assert.equal(result.sessionsImported, 0);
 
   const sessions = await services.sessionService.listAll();
-  assert.equal(sessions.length, 2);
-  assert.ok(sessions.some((s) => s.name === "  Session 1  "));
+  assert.equal(sessions.length, 1);
+  assert.ok(sessions.some((s) => s.name === "Session 1"));
 });
 
 // --- Tests de identidad por UUID y resolucion de conflictos ---

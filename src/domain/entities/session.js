@@ -1,5 +1,6 @@
 import { isValidCombo } from "../constants.js";
 import { ValidationError } from "../errors.js";
+import { validateSessionName } from "../validators.js";
 
 /** @param {number} value @param {string} field */
 function assertPositiveInt(value, field) {
@@ -25,16 +26,14 @@ export class Session {
     if (!isValidCombo(event, modality)) {
       throw new ValidationError(`Invalid combo: "${event}/${modality}"`);
     }
-    if (typeof name !== "string" || name.trim() === "") {
-      throw new ValidationError("name must be a non-empty string");
-    }
+    const normalizedName = validateSessionName(name);
     assertPositiveInt(createdAt, "createdAt");
     assertPositiveInt(updatedAt, "updatedAt");
 
     this.#id = id;
     this.#event = event;
     this.#modality = modality;
-    this.#name = name;
+    this.#name = normalizedName;
     this.#createdAt = createdAt;
     this.#updatedAt = updatedAt;
     Object.freeze(this);
