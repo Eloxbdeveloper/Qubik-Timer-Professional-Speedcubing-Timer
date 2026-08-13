@@ -689,6 +689,8 @@
         max-width: 100% !important;
         font-size: clamp(13px, 3.5vw, 16px) !important;
         min-height: auto;
+        max-height: clamp(80px, 20vh, 140px);
+        overflow-y: auto;
         padding: 4px;
     }
 
