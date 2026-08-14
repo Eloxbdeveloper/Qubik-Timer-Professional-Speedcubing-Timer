@@ -679,19 +679,24 @@
         display: flex;
         flex-direction: column;
         align-items: center;
+        justify-content: flex-end;
         width: 90%;
         flex-shrink: 0;
         margin-top: 2em;
+        height: calc(6em + 48px);
+        font-size: clamp(13px, 3.5vw, 16px);
     }
 
     .notacion {
         width: 100% !important;
         max-width: 100% !important;
         font-size: clamp(13px, 3.5vw, 16px) !important;
-        min-height: auto;
-        max-height: clamp(80px, 20vh, 140px);
-        overflow-y: auto;
+        min-height: 0;
+        max-height: 6em;
         padding: 4px;
+        overflow-y: auto;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
     }
 
     .time {
@@ -714,6 +719,7 @@
     .botones {
         flex-direction: row;
         justify-content: center;
+        margin: 0;
     }
 
     .btn2 {
