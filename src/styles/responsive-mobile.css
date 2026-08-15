@@ -944,7 +944,21 @@
         width: clamp(300px, 94vw, 560px) !important;
         height: auto !important;
         min-height: 0;
-        max-height: calc(100dvh - 2 * var(--modal-gutter));
+        /* Doble limite: la tarjeta nunca excede el viewport (termino vh) ni
+           crece mas alla de un tope razonable (~70vh, max 640px) para dejar
+           aire visible alrededor en tablets y pantallas altas */
+        max-height: min(
+            calc(100vh - 2 * var(--modal-gutter)),
+            clamp(420px, 70vh, 640px)
+        );
+        max-height: min(
+            calc(100svh - 2 * var(--modal-gutter)),
+            clamp(420px, 70svh, 640px)
+        );
+        max-height: min(
+            calc(100dvh - 2 * var(--modal-gutter)),
+            clamp(420px, 70dvh, 640px)
+        );
         box-sizing: border-box;
         overflow: hidden;
         justify-content: flex-start !important;
@@ -955,6 +969,8 @@
     .card_stats .text_card {
         margin-top: clamp(24px, 7vmin, 40px) !important;
         padding-bottom: clamp(4px, 1vmin, 7px) !important;
+        /* Solo la lista se comprime cuando la tarjeta esta al tope */
+        flex-shrink: 0;
     }
 
     .card_stats .avgtext_card,
@@ -965,12 +981,14 @@
 
     .date_stats {
         font-size: clamp(12px, 2.2vmin, 15px);
+        flex-shrink: 0;
     }
 
     .typecube_stats {
         width: auto;
         padding: clamp(4px, 1.2vmin, 6px) clamp(12px, 2.6vmin, 16px);
         margin-top: clamp(6px, 1.6vmin, 10px);
+        flex-shrink: 0;
     }
 
     /* La lista absorbe la altura restante de la tarjeta: sin scroll cuando
@@ -999,18 +1017,20 @@
     /* --- Modal de configuracion --- */
 
     .config-card {
-        width: clamp(280px, 88vw, 480px) !important;
+        width: clamp(300px, 90vw, 520px) !important;
         height: auto !important;
         min-height: 0;
+        max-height: calc(100vh - 2 * var(--modal-gutter));
+        max-height: calc(100svh - 2 * var(--modal-gutter));
         max-height: calc(100dvh - 2 * var(--modal-gutter));
         box-sizing: border-box;
         border-radius: 20px;
-        padding: clamp(16px, 4vmin, 24px) clamp(14px, 3vmin, 22px);
+        padding: clamp(18px, 4.5vmin, 28px) clamp(14px, 3vmin, 22px);
     }
 
     .config-title {
         font-size: clamp(17px, 3.6vmin, 22px);
-        margin-bottom: clamp(10px, 2vmin, 15px);
+        margin-bottom: clamp(12px, 2.4vmin, 18px);
     }
 
     .config-text {
@@ -1018,7 +1038,7 @@
     }
 
     .config-item {
-        padding: clamp(10px, 2.2vmin, 14px) clamp(6px, 1.4vmin, 10px);
+        padding: clamp(11px, 2.4vmin, 15px) clamp(6px, 1.4vmin, 10px);
     }
 
     .config-close {
@@ -1292,18 +1312,18 @@
     /* --- Modal de configuracion --- */
 
     .config-card {
-        width: clamp(420px, 60vw, 640px) !important;
+        width: clamp(460px, 64vw, 720px) !important;
         border-radius: 24px;
-        padding: clamp(20px, 4vmin, 32px) clamp(18px, 3.4vmin, 28px);
+        padding: clamp(24px, 4.5vmin, 40px) clamp(20px, 3.8vmin, 32px);
     }
 
     .config-title {
         font-size: clamp(18px, 3.6vmin, 24px);
-        margin-bottom: clamp(10px, 2.4vmin, 18px);
+        margin-bottom: clamp(12px, 2.8vmin, 22px);
     }
 
     .config-item {
-        padding: clamp(12px, 2.6vmin, 16px) clamp(8px, 1.8vmin, 12px);
+        padding: clamp(14px, 2.8vmin, 18px) clamp(8px, 1.8vmin, 12px);
     }
 
     /* --- Modal de donaciones --- */
