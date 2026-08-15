@@ -367,7 +367,6 @@
     .notacion {
         width: 75%;
         font-size: 15px !important;
-        max-height: 7em;
         overflow-y: auto;
     }
 
