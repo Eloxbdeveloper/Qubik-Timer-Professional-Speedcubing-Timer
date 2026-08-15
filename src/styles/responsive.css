@@ -340,4 +340,54 @@
     }
 }
 
+/* ==========================================================================
+   SECCIÓN: MEDIA QUERY - PANTALLAS COMPACTAS DE ESCRITORIO
+   Solo aplica si se cumplen TODAS las condiciones (AND): ancho entre 1000px
+   y 1366px Y altura máxima de 800px. Esto excluye cualquier pantalla Full HD
+   (1920x1080), incluso con DevTools abiertas (altura ~700px), porque el ancho
+   de 1920px nunca coincide. Corrige 1280x720, 1366x768 y 1024x768.
+   ========================================================================== */
+@media screen and (min-width: 1000px) and (max-width: 1366px) and (max-height: 800px) {
+
+    /* --- VISOR DEL CUBO: más pequeño y pegado a la esquina --- */
+    .cubo {
+        width: clamp(170px, 15vw, 210px);
+        height: 24%;
+        left: 56px;
+    }
+
+    /* --- BLOQUE SCRAMBLE: menos desplazado, más estrecho y más alto --- */
+    .scramble-menu {
+        width: 58%;
+        right: 100px;
+        height: 52%;
+    }
+
+    /* --- NOTACIÓN: texto compacto con tope y scroll interno --- */
+    .notacion {
+        width: 75%;
+        font-size: 15px !important;
+        max-height: 7em;
+        overflow-y: auto;
+    }
+
+    /* --- CRONÓMETRO Y BOTONES COMPACTOS --- */
+    .time {
+        font-size: 88px;
+    }
+
+    .btn2 {
+        height: 36px;
+        width: 36px;
+        margin: 8px;
+        margin-bottom: 4px;
+    }
+
+    /* --- MODO MANUAL ACORDE --- */
+    .manually_times {
+        font-size: 48px;
+        width: 60%;
+    }
+}
+
 
