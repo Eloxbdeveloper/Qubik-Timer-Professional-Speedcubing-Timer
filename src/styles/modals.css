@@ -633,6 +633,17 @@
     max-height: 80%;
 }
 
+/**
+ * El area de secciones deja de ocupar el 100% del card: crece con el
+ * contenido y solo se comprime (y hace scroll) cuando el card alcanza
+ * su max-height. El aviso de resultado queda fuera, como pie fijo.
+ */
+.data-card .config-scroll {
+    height: auto;
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
 .data-section {
     display: flex;
     flex-direction: column;
@@ -720,6 +731,7 @@
 }
 
 .data-result {
+    flex-shrink: 0;
     margin-top: 10px;
     padding: 12px;
     border-radius: 10px;

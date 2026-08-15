@@ -38,11 +38,11 @@ export function createDataOverlay() {
 
   scroll.appendChild(buildExportSection(resultBox));
   scroll.appendChild(buildImportSection(resultBox));
-  scroll.appendChild(resultBox);
 
   card.appendChild(btnClose);
   card.appendChild(title);
   card.appendChild(scroll);
+  card.appendChild(resultBox);
   overlay.appendChild(card);
   contenedor.appendChild(overlay);
 

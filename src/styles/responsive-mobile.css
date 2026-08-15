@@ -1302,3 +1302,19 @@
         height: 26px;
     }
 }
+
+/* ==========================================================================
+   SECCION: MODAL DE DATOS (IMPORT/EXPORT) — ALTURA DINAMICA EN MOVIL
+   Reemplaza el height fijo en % heredado de .config-card por altura de
+   contenido con tope dinamico respecto al viewport (dvh con fallback vh).
+   El margen (-32px) evita que toque los bordes y el scroll interno del
+   .config-scroll solo aparece cuando el contenido supera el tope.
+   ========================================================================== */
+@media screen and (max-width: 1000px) {
+    .config-card.data-card {
+        height: auto !important;
+        min-height: 0;
+        max-height: calc(100vh - 32px);
+        max-height: calc(100dvh - 32px);
+    }
+}
