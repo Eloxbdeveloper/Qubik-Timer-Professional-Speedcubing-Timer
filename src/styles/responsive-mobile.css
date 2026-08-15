@@ -969,13 +969,13 @@
         width: auto;
         height: auto;
         padding: 8px;
+        --modal-gutter: 8px;
         z-index: 110;
     }
 
     .card {
         width: 96% !important;
         height: auto;
-        max-height: 82vh;
         border-radius: 20px;
         padding: 8px;
     }

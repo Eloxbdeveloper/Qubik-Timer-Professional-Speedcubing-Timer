@@ -15,10 +15,14 @@
     /* Mantenemos el scroll en el overlay para que actúe como ventana contenedora */
     overflow-y: auto;
     display: flex;
-    /* Cambiamos a flex-start con padding vertical para que si el contenido es más grande que la pantalla, se pueda hacer scroll desde arriba sin cortar el inicio */
+    /* Margen de seguridad reutilizable alrededor del modal. Se escala con el
+       viewport (16px en pantallas pequeñas, 40px en grandes) para que la
+       tarjeta siempre conserve espacio visible a su alrededor. */
+    --modal-gutter: clamp(16px, 4vmin, 40px);
+    padding: var(--modal-gutter);
+
     justify-content: center;
     align-items: center;
-    padding: 40px 0;
 
     background: rgba(0, 0, 0, 0.75);
     backdrop-filter: blur(6px);
@@ -33,8 +37,14 @@
     width: 40%;
     /* La altura se adapta estrictamente al contenido de cada cubo */
     height: auto;
-    /* Eliminamos cualquier scroll interno en la card */
-    overflow-y: visible;
+    /* Tope de tamaño relativo al viewport: la tarjeta nunca crece más allá
+       del área disponible entre los márgenes del overlay. Si el contenido
+       excede, se desplaza dentro de .scramble_card. */
+    max-height: calc(100vh - 2 * var(--modal-gutter));
+    max-height: calc(100dvh - 2 * var(--modal-gutter));
+    box-sizing: border-box;
+    /* El excedente se gestiona internamente, nunca fuera de la tarjeta */
+    overflow: hidden;
 
     margin: auto;
     border-radius: 30px;
@@ -62,7 +72,9 @@
     align-items: center;
 
     width: 100%;
-    height: 8%;
+    height: auto;
+    /* La cabecera no se encoge cuando la tarjeta alcanza su tope de altura */
+    flex-shrink: 0;
 
     position: relative;
     padding: 10px 14px;
@@ -142,6 +154,8 @@
     display: flex;
     flex-direction: column;
     margin: 0 auto;
+    /* El bloque de tiempo/fecha/botones permanece visible y sin encoger */
+    flex-shrink: 0;
 }
 
 /**
@@ -216,6 +230,34 @@
     flex-direction: column;
     align-items: center !important;
     margin-top: 10px;
+
+    /* Zona de desbordamiento controlado: conserva su tamaño natural cuando
+       el contenido cabe y se encoge (activando scroll interno) cuando la
+       tarjeta alcanza el tope de altura del viewport. */
+    flex: 0 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
+}
+
+/* Personalización de la barra de desplazamiento interna (estilo Webkit) */
+.scramble_card::-webkit-scrollbar {
+    width: 7px;
+}
+
+.scramble_card::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.scramble_card::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 999px;
+}
+
+.scramble_card::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.25);
 }
 
 .cubo_card {
