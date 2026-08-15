@@ -474,11 +474,30 @@
                 if (!isLocalDev) {
                     window.addEventListener("load", async () => {
                         try {
-                            await navigator.serviceWorker.register("/sw.js", {
-                                scope: "/",
-                                updateViaCache: "none",
-                            });
+                            const registration =
+                                await navigator.serviceWorker.register(
+                                    "/sw.js",
+                                    {
+                                        scope: "/",
+                                        updateViaCache: "none",
+                                    },
+                                );
                             console.log("Service Worker registrado.");
+
+                            window.addEventListener("online", () =>
+                                registration.update(),
+                            );
+                            document.addEventListener(
+                                "visibilitychange",
+                                () => {
+                                    if (
+                                        document.visibilityState ===
+                                        "visible"
+                                    ) {
+                                        registration.update();
+                                    }
+                                },
+                            );
                         } catch (error) {
                             console.error(
                                 "Error registrando el Service Worker:",

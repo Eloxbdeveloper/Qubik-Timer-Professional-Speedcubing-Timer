@@ -1,12 +1,15 @@
-const CACHE_NAME = "qubik-timer-v2";
+const CACHE_NAME = "qubik-timer-v3";
 const ASSETS = [
     "/",
     "/index.html",
     "/manifest.json",
+    "/src/application/repositories/import_repository.js",
     "/src/application/repositories/migration_repository.js",
     "/src/application/repositories/session_repository.js",
     "/src/application/repositories/settings_repository.js",
     "/src/application/repositories/solve_repository.js",
+    "/src/application/services/export_service.js",
+    "/src/application/services/import_service.js",
     "/src/application/services/migration_service.js",
     "/src/application/services/session_service.js",
     "/src/application/services/settings_service.js",
@@ -14,6 +17,7 @@ const ASSETS = [
     "/src/averages/average_render.js",
     "/src/averages/average_state.js",
     "/src/configuration/create_config_overlay.js",
+    "/src/configuration/create_data_overlay.js",
     "/src/configuration/create_donate_overlay.js",
     "/src/core/container.js",
     "/src/core/main.js",
@@ -24,7 +28,11 @@ const ASSETS = [
     "/src/domain/entities/session.js",
     "/src/domain/entities/solve.js",
     "/src/domain/errors.js",
+    "/src/domain/export/export_builder.js",
+    "/src/domain/export/import_deduplicator.js",
+    "/src/domain/export/import_validator.js",
     "/src/domain/stats/wca_stats.js",
+    "/src/domain/validators.js",
     "/src/domain/values/penalty.js",
     "/src/fonts/Inter-400.woff2",
     "/src/fonts/Oxanium-200.woff2",
@@ -46,11 +54,14 @@ const ASSETS = [
     "/src/infrastructure/database/dto/solve_dto.js",
     "/src/infrastructure/database/mappers/session_mapper.js",
     "/src/infrastructure/database/mappers/solve_mapper.js",
+    "/src/infrastructure/database/repositories/dexie_import_repository.js",
     "/src/infrastructure/database/repositories/dexie_migration_repository.js",
     "/src/infrastructure/database/repositories/dexie_session_repository.js",
     "/src/infrastructure/database/repositories/dexie_settings_repository.js",
     "/src/infrastructure/database/repositories/dexie_solve_repository.js",
     "/src/infrastructure/database/settings_keys.js",
+    "/src/infrastructure/files/file_reader.js",
+    "/src/infrastructure/files/file_writer.js",
     "/src/infrastructure/migration/legacy_combo_map.js",
     "/src/infrastructure/migration/legacy_db.js",
     "/src/infrastructure/migration/legacy_settings_mapper.js",
@@ -78,71 +89,145 @@ const ASSETS = [
     "/src/styles/timer.css",
     "/src/utils/solve_format.js",
     "/src/utils/time_format.js",
-    "/src/vendor/big-puzzle-orientation-ZVZQJEF5-MHKBJ5FA.js",
+    "/src/utils/uuid.js",
     "/src/vendor/big-puzzle-orientation-ZVZQJEF5-UEGTTTE2.js",
-    "/src/vendor/chunk-2VGVFR3M.js",
     "/src/vendor/chunk-3EJWSGTU.js",
     "/src/vendor/chunk-4GBS2WJF.js",
     "/src/vendor/chunk-5TFWV6XN.js",
-    "/src/vendor/chunk-72WKQOAE.js",
     "/src/vendor/chunk-A44VYEQZ.js",
-    "/src/vendor/chunk-CE43FJS3.js",
-    "/src/vendor/chunk-DUDDEJ5D.js",
     "/src/vendor/chunk-EW2V7OVK.js",
     "/src/vendor/chunk-IQQWQQOL.js",
     "/src/vendor/chunk-P2IIHONG.js",
-    "/src/vendor/chunk-PG5J7XIK.js",
     "/src/vendor/chunk-REJGHR4C.js",
     "/src/vendor/chunk-SQE76S5B.js",
     "/src/vendor/chunk-V5XZP4BB.js",
     "/src/vendor/chunk-ZZXIABPY.js",
     "/src/vendor/dexie.js",
-    "/src/vendor/inside-Q56GLXG4-QPGK2Y3U.js",
     "/src/vendor/inside-Q56GLXG4-TS5HR3WO.js",
-    "/src/vendor/puzzle-geometry-5XR5XHPQ.js",
     "/src/vendor/puzzle-geometry-SOXRKG6Z.js",
-    "/src/vendor/puzzles-dynamic-3x3x3-FYXD7SIU-N7WVG43D.js",
     "/src/vendor/puzzles-dynamic-3x3x3-FYXD7SIU-UFCB4LPA.js",
-    "/src/vendor/puzzles-dynamic-4x4x4-REUXFQJ4-KLPI32ZM.js",
     "/src/vendor/puzzles-dynamic-4x4x4-REUXFQJ4-R4RRUEUC.js",
-    "/src/vendor/puzzles-dynamic-megaminx-2LVHIDL4-LTLX2WAK.js",
     "/src/vendor/puzzles-dynamic-megaminx-2LVHIDL4-MR3ULVUA.js",
-    "/src/vendor/puzzles-dynamic-side-events-IMYJ533P-5AKNSFWU.js",
     "/src/vendor/puzzles-dynamic-side-events-IMYJ533P-SBC7VKGC.js",
     "/src/vendor/puzzles-dynamic-unofficial-P3TW433I-IT2OA5W3.js",
-    "/src/vendor/puzzles-dynamic-unofficial-P3TW433I-UV4JBSY7.js",
     "/src/vendor/scramble.js",
-    "/src/vendor/search-dynamic-sgs-side-events-GB4WAJ7I-H75GJBIG.js",
     "/src/vendor/search-dynamic-sgs-side-events-GB4WAJ7I-U3BFKVHG.js",
     "/src/vendor/search-dynamic-sgs-unofficial-2CECFBP3-5HH7VYK6.js",
-    "/src/vendor/search-dynamic-sgs-unofficial-2CECFBP3-6BXUUKLT.js",
-    "/src/vendor/search-dynamic-solve-3x3x3-B2L4IN34-QCYJVDOI.js",
     "/src/vendor/search-dynamic-solve-3x3x3-B2L4IN34-TLCG63RG.js",
     "/src/vendor/search-dynamic-solve-4x4x4-E576AITS-K4V65RDG.js",
-    "/src/vendor/search-dynamic-solve-4x4x4-E576AITS-QJ5T5CFO.js",
-    "/src/vendor/search-dynamic-solve-fto-UZMNOI6U-L4STEH73.js",
     "/src/vendor/search-dynamic-solve-fto-UZMNOI6U-MCO7UWTA.js",
-    "/src/vendor/search-dynamic-solve-master_tetraminx-GIS7T5B7-73IK7TRZ.js",
     "/src/vendor/search-dynamic-solve-master_tetraminx-GIS7T5B7-7WXJL7M4.js",
-    "/src/vendor/search-worker-entry-5WYDJZUA.js",
     "/src/vendor/search-worker-entry-BCDC455U.js",
-    "/src/vendor/twips-YHXBF55O-GHY3BYWJ.js",
     "/src/vendor/twips-YHXBF55O-MGEM2NWF.js",
     "/src/vendor/twips_wasm_bg-RWVQBVBA-5YCKA6O5-PUC2RXRB.js",
-    "/src/vendor/twips_wasm_bg-RWVQBVBA-5YCKA6O5-X2GYS3XR.js",
     "/src/vendor/twisty-dynamic-3d-VGZIQ64W-6HLCMV5J.js",
-    "/src/vendor/twisty-dynamic-3d-VGZIQ64W-QLCESXDF.js",
     "/src/vendor/twisty.js",
     "/sw.js",
 ];
 
-self.addEventListener("install", (event) => {
-    self.skipWaiting();
-    event.waitUntil(
-        caches.open(CACHE_NAME).then((cache) => {
-            return cache.addAll(ASSETS);
-        }),
+const IMMUTABLE_EXCEPTIONS = new Set([
+    "/src/vendor/twisty.js",
+    "/src/vendor/scramble.js",
+    "/src/vendor/dexie.js",
+]);
+
+const NETWORK_TIMEOUT_MS = 6000;
+
+function isImmutableAsset(url) {
+    return (
+        url.pathname.startsWith("/src/vendor/") &&
+        url.pathname.endsWith(".js") &&
+        !IMMUTABLE_EXCEPTIONS.has(url.pathname)
     );
+}
+
+function fetchWithTimeout(request, timeoutMs) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    return fetch(request, {
+        signal: controller.signal,
+        cache: "no-cache",
+    }).finally(() => clearTimeout(timer));
+}
+
+function offlineResponse() {
+    return new Response("Sin conexión", {
+        status: 503,
+        statusText: "Service Unavailable",
+        headers: { "Content-Type": "text/plain; charset=utf-8" },
+    });
+}
+
+function cacheAndRespond(event, request, response) {
+    const clone = response.clone();
+    event.waitUntil(
+        caches.open(CACHE_NAME).then((cache) => cache.put(request, clone)),
+    );
+    return response;
+}
+
+function networkFirst(event, request, fallbackUrl) {
+    return (async () => {
+        try {
+            const response = await fetchWithTimeout(
+                request,
+                NETWORK_TIMEOUT_MS,
+            );
+            if (response && response.ok) {
+                return cacheAndRespond(event, request, response);
+            }
+        } catch (error) {}
+
+        const cached = await caches.match(request);
+        if (cached) return cached;
+
+        if (fallbackUrl) {
+            const fallback = await caches.match(fallbackUrl);
+            if (fallback) return fallback;
+        }
+
+        return offlineResponse();
+    })();
+}
+
+function cacheFirst(event, request) {
+    return (async () => {
+        const cached = await caches.match(request);
+        if (cached) return cached;
+
+        try {
+            const response = await fetch(request);
+            if (response && response.ok) {
+                return cacheAndRespond(event, request, response);
+            }
+        } catch (error) {
+            return offlineResponse();
+        }
+
+        return new Response("Not Found", {
+            status: 404,
+            statusText: "Not Found",
+            headers: { "Content-Type": "text/plain; charset=utf-8" },
+        });
+    })();
+}
+
+self.addEventListener("install", (event) => {
+    event.waitUntil(
+        caches.open(CACHE_NAME).then((cache) =>
+            Promise.allSettled(
+                ASSETS.map((asset) =>
+                    cache.add(asset).catch((error) => {
+                        console.warn(
+                            `[sw] no se pudo precachear ${asset}:`,
+                            error,
+                        );
+                    }),
+                ),
+            ),
+        ),
+    );
+    self.skipWaiting();
 });
 
 self.addEventListener("activate", (event) => {
@@ -165,49 +250,27 @@ self.addEventListener("message", (event) => {
 });
 
 self.addEventListener("fetch", (event) => {
-    if (event.request.method !== "GET") return;
+    const request = event.request;
 
-    event.respondWith(
-        caches.match(event.request).then((cached) => {
-            const networkFetch = fetch(event.request)
-                .then((response) => {
-                    if (response.ok) {
-                        const clone = response.clone();
-                        caches.open(CACHE_NAME).then((cache) => {
-                            cache.put(event.request, clone);
-                        });
-                    }
-                    return response;
-                })
-                .catch(() => undefined);
+    if (request.method !== "GET") return;
 
-            if (cached) return cached;
+    const url = new URL(request.url);
+    if (url.origin !== self.location.origin) return;
 
-            if (event.request.mode === "navigate") {
-                return networkFetch.then((response) => {
-                    if (response && response.ok) return response;
-                    return caches.match("/index.html").then((fallback) => {
-                        return (
-                            fallback ||
-                            new Response("", {
-                                status: 408,
-                                statusText: "Request Timeout",
-                            })
-                        );
-                    });
-                });
-            }
+    if (url.search) {
+        event.respondWith(fetch(request));
+        return;
+    }
 
-            return networkFetch.then((response) => {
-                if (response && response.ok) return response;
-                return (
-                    cached ||
-                    new Response("", {
-                        status: 408,
-                        statusText: "Request Timeout",
-                    })
-                );
-            });
-        }),
-    );
+    if (request.mode === "navigate") {
+        event.respondWith(networkFirst(event, request, "/index.html"));
+        return;
+    }
+
+    if (isImmutableAsset(url)) {
+        event.respondWith(cacheFirst(event, request));
+        return;
+    }
+
+    event.respondWith(networkFirst(event, request, null));
 });
