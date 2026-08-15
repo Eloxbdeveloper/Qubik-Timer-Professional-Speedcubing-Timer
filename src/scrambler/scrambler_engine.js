@@ -43,10 +43,8 @@ export const moves = [
 const twistyPlayer = document.querySelector(".cubo twisty-player");
 
 // Módulo bundleado localmente (scripts/build-vendor.js) para no depender de cdn.cubing.net.
-const URL_MODULO_CUBING = new URL(
-    "../vendor/scramble.js",
-    import.meta.url,
-).href;
+const URL_MODULO_CUBING = new URL("../vendor/scramble.js", import.meta.url)
+    .href;
 
 // Promesa cacheada del import dinámico: si falla se reinicia a null para reintentar de verdad.
 let modCubingPromise = null;
@@ -64,7 +62,10 @@ async function esperarTwistyDefinido() {
         await Promise.race([
             customElements.whenDefined("twisty-player"),
             new Promise((_, reject) =>
-                setTimeout(() => reject(new Error("timeout")), TIMEOUT_VISOR_MS),
+                setTimeout(
+                    () => reject(new Error("timeout")),
+                    TIMEOUT_VISOR_MS,
+                ),
             ),
         ]);
         return true;
@@ -103,13 +104,13 @@ function mostrarAvisoLocal() {
         aviso.className = "aviso-local";
         const texto = document.createElement("span");
         texto.textContent =
-            "El generador oficial no está disponible y se usó un scramble de respaldo local. ";
+            "The official generator is unavailable, so a local backup scramble was used. Please reload or ";
         const enlace = document.createElement("a");
         enlace.className = "aviso-local-link";
         enlace.href = URL_REPORTE;
         enlace.target = "_blank";
         enlace.rel = "noopener";
-        enlace.textContent = "Reportar error";
+        enlace.textContent = "report the issue.";
         aviso.appendChild(texto);
         aviso.appendChild(enlace);
         notacion.insertAdjacentElement("afterend", aviso);

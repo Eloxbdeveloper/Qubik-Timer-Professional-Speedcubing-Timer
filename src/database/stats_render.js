@@ -11,7 +11,11 @@ import {
     bestWindowAverage,
     sessionMean,
 } from "../domain/stats/wca_stats.js";
-import { formatTime, formatAverageTime, formatSolveDate } from "../utils/solve_format.js";
+import {
+    formatTime,
+    formatAverageTime,
+    formatSolveDate,
+} from "../utils/solve_format.js";
 import { PENALTY } from "../domain/constants.js";
 
 /** Tamaño de ventana por métrica de promedio. */
@@ -30,7 +34,11 @@ function formatStat(value) {
  */
 function calcularSegmento(stats, actual, newestFirst, times) {
     if (stats === "Media") {
-        return { value: sessionMean(times), solves: newestFirst.slice(), startIndex: 0 };
+        return {
+            value: sessionMean(times),
+            solves: newestFirst.slice(),
+            startIndex: 0,
+        };
     }
 
     const n = MEDIA_N[stats];
@@ -45,7 +53,11 @@ function calcularSegmento(stats, actual, newestFirst, times) {
     const best = bestWindowAverage(times, n);
     if (!best) {
         if (times.length >= n) {
-            return { value: "DNF", solves: newestFirst.slice(0, n), startIndex: 0 };
+            return {
+                value: "DNF",
+                solves: newestFirst.slice(0, n),
+                startIndex: 0,
+            };
         }
         return { value: null, solves: [], startIndex: 0 };
     }
@@ -127,18 +139,19 @@ export async function crearCardStats(stats, actual) {
     listStats.classList.add("list_stats");
 
     // Resuelve la estadística solicitada sobre los datos de la sesión activa
-    const { value, solves: segmento, startIndex } = calcularSegmento(
-        stats,
-        actual,
-        newestFirst,
-        times,
-    );
+    const {
+        value,
+        solves: segmento,
+        startIndex,
+    } = calcularSegmento(stats, actual, newestFirst, times);
 
     avgStats.textContent = formatStat(value);
 
     // Asigna la fecha de referencia (el solve más reciente del segmento)
     if (segmento.length > 0) {
-        dateStats.textContent = formatSolveDate(newestFirst[startIndex].createdAt);
+        dateStats.textContent = formatSolveDate(
+            newestFirst[startIndex].createdAt,
+        );
     }
 
     // Renderizado secuencial de cada solve implicado en el promedio
@@ -192,7 +205,7 @@ export async function crearCardStats(stats, actual) {
 
     // --- Enrutador de Categorías: Asigna el nombre descriptivo de la estadística ---
     if (stats == "Media") {
-        avgText.textContent = "Session Mean: ";
+        avgText.textContent = "Mean: ";
     } else if (stats == "Mo3") {
         avgText.textContent = "Mean of 3: ";
     } else if (stats == "Ao5") {

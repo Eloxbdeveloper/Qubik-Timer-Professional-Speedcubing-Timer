@@ -38,20 +38,20 @@ const PATCH_TWISTY_2D = `
 `;
 
 await build({
-  entryPoints: {
-    twisty: "cubing/twisty",
-    scramble: "cubing/scramble",
-    dexie: "dexie",
-  },
-  bundle: true,
-  format: "esm",
-  splitting: true,
-  platform: "browser",
-  target: ["es2022"],
-  minify: true,
-  sourcemap: false,
-  outdir: OUTDIR,
-  logLevel: "info",
+    entryPoints: {
+        twisty: "cubing/twisty",
+        scramble: "cubing/scramble",
+        dexie: "dexie",
+    },
+    bundle: true,
+    format: "esm",
+    splitting: true,
+    platform: "browser",
+    target: ["es2022"],
+    minify: true,
+    sourcemap: false,
+    outdir: OUTDIR,
+    logLevel: "info",
 });
 
 fs.appendFileSync(path.join(OUTDIR, "twisty.js"), PATCH_TWISTY_2D);
