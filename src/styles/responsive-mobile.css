@@ -673,26 +673,34 @@
         justify-content: flex-start;
         flex: 1;
         min-height: 0;
+        /* Reserva la zona fija del cubo para que el bloque anclado
+           scramble-botones-contador nunca quede debajo de .cube-stats-row */
+        padding-bottom: calc(
+            clamp(170px, 36vh, 440px) + 56px +
+                env(safe-area-inset-bottom, 0px)
+        );
     }
 
     .scramble-header {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: flex-end;
-        width: 90%;
-        flex-shrink: 0;
-        margin-top: 2em;
-        height: calc(6em + clamp(40px, 5vmin, 64px));
+        /* Libera la notación y los botones como items directos del
+           scramble-menu para agrupar los botones con el contador */
+        display: contents;
         font-size: clamp(13px, 2.6vmin, 22px);
     }
 
     .notacion {
-        width: 100% !important;
+        width: 90% !important;
         max-width: 100% !important;
         font-size: clamp(13px, 2.6vmin, 22px) !important;
         min-height: 0;
-        max-height: 6em;
+        /* Crece con el espacio vertical; el clamp la detiene antes de chocar
+           con los selects y el scroll interno absorbe el excedente */
+        max-height: clamp(6em, 12vh, 22em);
+        /* Margen superior auto: todo el espacio libre queda por encima del
+           scramble, de modo que al crecer toma espacio de arriba sin mover
+           los botones ni el contador. Margen inferior mínimo para quedar
+           pegado a los botones. */
+        margin: auto auto clamp(4px, 0.6vh, 8px);
         padding: clamp(4px, 0.7vmin, 8px);
         overflow-y: auto;
         scrollbar-width: thin;
@@ -700,13 +708,26 @@
     }
 
     .time {
-        font-size: clamp(56px, 14vmin, 120px) !important;
-        margin: 0 auto !important;
+        /* Relativa a la altura del viewport, con guarda de ancho (16vw) para
+           no desbordar en pantallas altas y estrechas */
+        font-size: clamp(56px, min(12vh, 16vw), 150px) !important;
+        /* Sin márgenes automáticos: el contador queda fijo justo debajo de
+           los botones, anclado sobre la reserva del cubo */
+        margin: 0 !important;
+        flex-shrink: 0;
     }
 
     .manually_times {
-        font-size: clamp(32px, 8vmin, 64px);
+        font-size: clamp(32px, min(8vmin, 7vh), 64px);
         width: 85%;
+        flex-shrink: 0;
+    }
+
+    /* Con .scramble-header en display:contents el wrapper del input manual
+       pasa a ser item directo del scramble-menu: anclado igual que el
+       contador para que nunca se comprima */
+    .manually-group {
+        flex-shrink: 0;
     }
 
     .toast {
@@ -719,17 +740,20 @@
     .botones {
         flex-direction: row;
         justify-content: center;
+        /* Pegados al scramble (arriba) y al contador (abajo), sin moverlos */
         margin: 0;
+        flex-shrink: 0;
     }
 
     .botones .icon {
-        width: clamp(20px, 4vmin, 30px);
-        height: clamp(20px, 4vmin, 30px);
+        width: clamp(20px, min(4.5vh, 6.5vw), 36px);
+        height: clamp(20px, min(4.5vh, 6.5vw), 36px);
     }
 
     .btn2 {
-        height: clamp(36px, 5.5vmin, 52px);
-        width: clamp(36px, 5.5vmin, 52px);
+        /* Relativa a la altura del viewport con guarda de ancho */
+        height: clamp(36px, min(5.5vh, 9vw), 64px);
+        width: clamp(36px, min(5.5vh, 9vw), 64px);
         margin: clamp(6px, 1vmin, 14px) clamp(6px, 1vmin, 12px);
         margin-bottom: clamp(4px, 0.6vmin, 8px);
     }
@@ -1325,20 +1349,17 @@
 }
 
 /* ==========================================================================
-   SECCION: TABLETS — REDISTRIBUCION DEL ESPACIO VERTICAL
+   SECCION: TABLETS — AJUSTES DE ESPACIADO
    Con viewports de tablet (600-1000px de ancho y al menos 600px de alto)
-   los gaps entre secciones crecen con la altura (vh) para absorber la banda
-   vacia que queda entre el bloque del timer y la fila fija del cubo. El gap
-   se limita para no invadir la zona ocupada por el cubo en tablets de
-   ~1024px de alto (donde el cubo de 36vh deja menos margen libre).
+   se reduce la separación entre el scramble, los botones y el contador,
+   que quedan anclados sobre la zona del cubo (reservada en el bloque
+   movil con padding-bottom).
    ========================================================================== */
 @media screen and (min-width: 600px) and (max-width: 1000px) and (min-height: 600px) {
     .scramble-menu {
-        gap: clamp(6px, 2vh, 32px);
-    }
-
-    .scramble-header {
-        margin-top: 0;
+        /* Separación mínima entre el bloque scramble-botones-contador,
+           que queda anclado sobre la zona del cubo */
+        gap: clamp(2px, 0.6vh, 8px);
     }
 
     .manually_times {
