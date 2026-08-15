@@ -41,6 +41,7 @@
        del área disponible entre los márgenes del overlay. Si el contenido
        excede, se desplaza dentro de .scramble_card. */
     max-height: calc(100vh - 2 * var(--modal-gutter));
+    max-height: calc(100svh - 2 * var(--modal-gutter));
     max-height: calc(100dvh - 2 * var(--modal-gutter));
     box-sizing: border-box;
     /* El excedente se gestiona internamente, nunca fuera de la tarjeta */
@@ -283,6 +284,12 @@
     color: #dcdcdc;
 }
 
+/* Scrambles largos (cubos 5x5/6x6/7x7): tipografia reducida para que la
+   combinacion completa quepa en la tarjeta sin recortes */
+.card.big-cube .combination_card {
+    font-size: 14px !important;
+}
+
 /* ==========================================================================
    SECCIÓN: PANEL DE ESTADÍSTICAS GLOBAL (MODAL DE PROMEDIOS)
    ========================================================================== */
@@ -449,6 +456,13 @@
     justify-content: center;
     align-items: center;
 
+    /* Margen de seguridad compartido con .overlay_card; escala con el
+       viewport para que las tarjetas de configuracion y donaciones
+       conserven espacio visible a su alrededor. */
+    --modal-gutter: clamp(16px, 4vmin, 40px);
+    padding: var(--modal-gutter);
+    box-sizing: border-box;
+
     background: rgba(0, 0, 0, 0.75);
     backdrop-filter: blur(6px);
     z-index: 3;
@@ -531,7 +545,10 @@
 .config-card .config-scroll {
     display: flex;
     flex-direction: column;
-    height: 100%;
+    /* Absorbe la altura restante de la tarjeta; solo scrollea cuando los
+       items realmente no caben (last resort) */
+    flex: 1 1 auto;
+    min-height: 0;
     overflow-y: auto;
     padding-right: 6px;
 }

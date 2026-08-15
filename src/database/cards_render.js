@@ -188,6 +188,12 @@ export const crearCard = async (solve, modificable = true) => {
         puzzleId = config.puzzleId;
     }
 
+    // Los scrambles de cubos grandes son mucho mas largos: se marca la
+    // tarjeta para reducir el font-size de la combinacion
+    if (["5x5x5", "6x6x6", "7x7x7", "megaminx"].includes(puzzleId)) {
+        card.classList.add("big-cube");
+    }
+
     twistyplayer.setAttribute("puzzle", puzzleId)
     // Aplica la preferencia global recuperada directamente al reproductor de esta carta
     twistyplayer.setAttribute("visualization", preferenciaGlobal);

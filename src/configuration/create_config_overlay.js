@@ -50,6 +50,12 @@ export function createConfigOverlay() {
     card.appendChild(btnClose);
     card.appendChild(title);
 
+    // Zona con scroll propio: aloja las filas de configuracion sin deformar
+    // el modal y solo se desplaza cuando el contenido no cabe en el viewport
+    const scroll = document.createElement("div");
+    scroll.classList.add("config-scroll");
+    card.appendChild(scroll);
+
     // Mapeo estructural de opciones vinculado directamente con las claves de configuración
     const items = [
         {
@@ -146,7 +152,7 @@ export function createConfigOverlay() {
             });
         }
 
-        card.appendChild(item);
+        scroll.appendChild(item);
     });
 
     overlay.appendChild(card);
