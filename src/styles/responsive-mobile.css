@@ -393,7 +393,7 @@
     }
 
     /* ----------------------------------------------------------------------
-        7. ESTADO VACIO DEL ARCHIVADOR
+       7. ESTADO VACIO DEL ARCHIVADOR
        ---------------------------------------------------------------------- */
 
     .archivador.vacio {
@@ -1113,11 +1113,11 @@
     }
 
     /* ----------------------------------------------------------------------
-        8. DURANTE LA RESOLUCION — SOLO EL CRONOMETRO
-        El overlay (.ocultar, z-index 2) se eleva por encima de todos los
-        elementos fijos/anclados del móvil (bottom sheets, barra del cubo,
-        hamburger, navbar) y el tiempo se mantiene en la capa superior.
-        ---------------------------------------------------------------------- */
+       8. DURANTE LA RESOLUCION — SOLO EL CRONOMETRO
+       El overlay (.ocultar, z-index 2) se eleva por encima de todos los
+       elementos fijos/anclados del móvil (bottom sheets, barra del cubo,
+       hamburger, navbar) y el tiempo se mantiene en la capa superior.
+       ---------------------------------------------------------------------- */
 
     .ocultar.activo {
         z-index: 200;
@@ -1360,5 +1360,98 @@
         width: clamp(140px, min(26vh, 24vw), 240px) !important;
         height: clamp(140px, min(26vh, 24vw), 240px) !important;
         border-radius: 20px !important;
+    }
+
+    /* ----------------------------------------------------------------------
+       NAVBAR — OFF-CANVAS ESCALADO
+       Con mas espacio disponible la barra crece proporcionalmente: ancho
+       fluido respecto al viewport, textos e iconos mas grandes y la lista
+       reparte el alto sobrante anclando Donate/Settings en la parte baja.
+       ---------------------------------------------------------------------- */
+
+    .navbar {
+        width: clamp(280px, 36vw, 380px) !important;
+        /* Anclada a los bordes visibles del viewport: 100vh puede medir mas
+           que la zona visible cuando el navegador muestra su barra inferior,
+           con top/bottom la barra abarca siempre justo la pantalla visible */
+        top: 0;
+        bottom: 0;
+        height: auto !important;
+        padding: clamp(76px, 9vh, 100px) clamp(16px, 2.5vw, 28px)
+            calc(clamp(24px, 4vh, 40px) + env(safe-area-inset-bottom, 0px))
+            !important;
+    }
+
+    .navbar:hover {
+        width: clamp(280px, 36vw, 380px) !important;
+    }
+
+    .navbar .navbar__logo {
+        width: 80%;
+        height: clamp(48px, 7vh, 72px);
+        margin-top: 0;
+        margin-bottom: clamp(24px, 6vh, 56px);
+    }
+
+    .navbar:hover .navbar__logo {
+        transform: scale(1.1);
+    }
+
+    .navbar__list {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+        min-height: 0;
+        width: 100%;
+        overflow-y: auto;
+    }
+
+    .navbar__item {
+        min-height: clamp(52px, 7.5vh, 68px);
+        margin: clamp(4px, 0.8vh, 8px) 0;
+        border-radius: clamp(16px, 2vw, 20px);
+    }
+
+    .navbar__item .icon {
+        width: clamp(26px, 3.8vw, 38px);
+        height: clamp(26px, 3.8vw, 38px);
+        min-width: 26px;
+    }
+
+    .navbar__label {
+        font-size: clamp(16px, 2.2vw, 20px);
+        margin-left: clamp(16px, 2.4vw, 24px);
+    }
+
+    /* El espacio sobrante se absorbe bajo GitHub (cuarto desde el final en
+       esta rama, que tiene un item extra "Data"): las redes quedan arriba y
+       Donate/Settings/Data anclados abajo sin salirse de la barra */
+    .navbar__item:nth-last-child(4) {
+        margin-bottom: auto;
+    }
+
+    .navbar__item:nth-last-child(2) {
+        margin-top: clamp(4px, 0.8vh, 8px);
+    }
+
+    /* Respiro inferior para que Settings no quede pegado al borde de la
+       barra ni bajo la interfaz del navegador */
+    .navbar__item:last-child {
+        margin-bottom: clamp(8px, 1.5vh, 16px);
+    }
+
+    .hamburger-btn {
+        top: clamp(14px, 2vmin, 20px);
+        left: clamp(14px, 2vmin, 20px);
+        width: clamp(48px, 7vmin, 72px);
+        height: clamp(48px, 7vmin, 72px);
+        gap: clamp(6px, 1vmin, 10px);
+        border-radius: 14px;
+    }
+
+    .hamburger-btn span {
+        width: clamp(24px, 3.4vmin, 36px);
+        height: clamp(2px, 0.4vmin, 4px);
+        border-radius: 3px;
     }
 }
