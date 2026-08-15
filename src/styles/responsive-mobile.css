@@ -52,12 +52,12 @@
         top: 12px;
         left: 12px;
         z-index: 101;
-        width: 42px;
-        height: 42px;
+        width: clamp(42px, 6.5vmin, 64px);
+        height: clamp(42px, 6.5vmin, 64px);
         flex-direction: column;
         justify-content: center;
         align-items: center;
-        gap: 5px;
+        gap: clamp(5px, 0.8vmin, 8px);
         background: rgba(255, 255, 255, 0.05);
         border: 1px solid rgba(255, 255, 255, 0.1);
         border-radius: 12px;
@@ -68,8 +68,8 @@
 
     .hamburger-btn span {
         display: block;
-        width: 22px;
-        height: 2px;
+        width: clamp(22px, 3.2vmin, 32px);
+        height: clamp(2px, 0.35vmin, 3px);
         background: #d0d0d0;
         border-radius: 2px;
         transition:
@@ -138,8 +138,8 @@
     }
 
     .navbar__item .icon {
-        width: 22px;
-        height: 22px;
+        width: clamp(22px, 3vmin, 30px);
+        height: clamp(22px, 3vmin, 30px);
         min-width: 22px;
     }
 
@@ -605,8 +605,8 @@
         top: auto !important;
         display: flex;
         justify-content: center;
-        gap: 10px;
-        padding: 16px 16px 8px;
+        gap: clamp(8px, 1.6vmin, 20px);
+        padding: clamp(10px, 2vmin, 20px) 16px clamp(6px, 1vmin, 12px);
         margin-left: 0;
         width: 100%;
         flex-shrink: 0;
@@ -618,12 +618,12 @@
     .select_modalidad,
     .select_sesiones {
         flex: 0 1 auto;
-        max-width: 155px;
+        max-width: clamp(155px, 24vmin, 320px);
         min-width: 0;
         width: auto;
-        height: 32px;
-        font-size: 12px;
-        padding: 5px 28px 5px 12px;
+        height: clamp(32px, 6.25vmin, 52px);
+        font-size: clamp(12px, 1.9vmin, 20px);
+        padding: clamp(5px, 0.8vmin, 10px) 28px clamp(5px, 0.8vmin, 10px) 12px;
         overflow: hidden;
         text-overflow: ellipsis;
     }
@@ -683,29 +683,29 @@
         width: 90%;
         flex-shrink: 0;
         margin-top: 2em;
-        height: calc(6em + 48px);
-        font-size: clamp(13px, 3.5vw, 16px);
+        height: calc(6em + clamp(40px, 5vmin, 64px));
+        font-size: clamp(13px, 2.6vmin, 22px);
     }
 
     .notacion {
         width: 100% !important;
         max-width: 100% !important;
-        font-size: clamp(13px, 3.5vw, 16px) !important;
+        font-size: clamp(13px, 2.6vmin, 22px) !important;
         min-height: 0;
         max-height: 6em;
-        padding: 4px;
+        padding: clamp(4px, 0.7vmin, 8px);
         overflow-y: auto;
         scrollbar-width: thin;
         scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
     }
 
     .time {
-        font-size: clamp(56px, 14vw, 90px) !important;
+        font-size: clamp(56px, 14vmin, 120px) !important;
         margin: 0 auto !important;
     }
 
     .manually_times {
-        font-size: clamp(32px, 8vw, 48px);
+        font-size: clamp(32px, 8vmin, 64px);
         width: 85%;
     }
 
@@ -722,11 +722,16 @@
         margin: 0;
     }
 
+    .botones .icon {
+        width: clamp(20px, 4vmin, 30px);
+        height: clamp(20px, 4vmin, 30px);
+    }
+
     .btn2 {
-        height: 36px;
-        width: 36px;
-        margin: 8px 6px;
-        margin-bottom: 4px;
+        height: clamp(36px, 5.5vmin, 52px);
+        width: clamp(36px, 5.5vmin, 52px);
+        margin: clamp(6px, 1vmin, 14px) clamp(6px, 1vmin, 12px);
+        margin-bottom: clamp(4px, 0.6vmin, 8px);
     }
 
     /* ----------------------------------------------------------------------
@@ -738,21 +743,21 @@
         flex-direction: row;
         align-items: center;
         justify-content: center;
-        gap: 14px;
+        gap: clamp(10px, 2vmin, 28px);
         position: fixed;
         left: 0;
         right: 0;
         bottom: calc(48px + env(safe-area-inset-bottom, 0px) + 8px);
         z-index: 30;
         box-sizing: border-box;
-        padding: 0 16px;
+        padding: 0 clamp(16px, 3vmin, 48px);
         pointer-events: none;
     }
 
     .cube-stats-row .cubo {
         flex: 0 0 auto;
-        width: min(46vw, 38vh);
-        max-width: 50%;
+        width: min(52vw, 44vh);
+        max-width: 55%;
         min-width: 0;
         height: auto;
         transform: none;
@@ -772,7 +777,7 @@
 
     .cube-stats-row .cubo twisty-player {
         width: 100%;
-        height: clamp(170px, 36vh, 300px);
+        height: clamp(170px, 36vh, 440px);
     }
 
     .cube-stats-row .stats-inline {
@@ -780,11 +785,11 @@
         max-width: 50%;
         min-width: 0;
         box-sizing: border-box;
-        padding: 8px 10px;
+        padding: clamp(8px, 1.5vmin, 18px) 10px;
         display: flex;
         flex-direction: column;
         justify-content: center;
-        gap: 6px;
+        gap: clamp(6px, 1.2vmin, 14px);
         pointer-events: auto;
     }
 
@@ -799,7 +804,7 @@
     }
 
     .quick-stat-label {
-        font-size: clamp(10px, 2.5vw, 13px);
+        font-size: clamp(10px, 1.9vmin, 15px);
         text-transform: uppercase;
         letter-spacing: 0.5px;
         color: #8f8f8f;
@@ -809,7 +814,7 @@
 
     .quick-stat-value {
         font-family: "Oxanium", sans-serif;
-        font-size: clamp(16px, 4.5vw, 26px);
+        font-size: clamp(16px, 3.6vmin, 28px);
         font-weight: 600;
         color: #f5f5f5;
         text-align: right;
@@ -865,17 +870,17 @@
     }
 
     .archivador {
-        gap: 5px;
+        gap: clamp(5px, 0.8vmin, 10px);
     }
 
     .indice,
     .tiempo {
-        font-size: 14px;
+        font-size: clamp(14px, 2.2vmin, 22px);
     }
 
     .mini_btn {
-        font-size: 12px;
-        padding: 4px 5px;
+        font-size: clamp(12px, 1.9vmin, 18px);
+        padding: clamp(4px, 0.7vmin, 8px) clamp(5px, 0.8vmin, 10px);
     }
 
     /* ----------------------------------------------------------------------
@@ -920,8 +925,8 @@
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
         grid-template-rows: repeat(3, minmax(0, 1fr));
-        gap: 6px;
-        padding: 6px;
+        gap: clamp(6px, 1.2vmin, 14px);
+        padding: 4px 10px 10px;
         height: calc(100% - 32px);
         width: 100%;
     }
@@ -945,16 +950,16 @@
     }
 
     .promedios.expanded .time_promedio {
-        font-size: 14px !important;
+        font-size: clamp(14px, 2.4vmin, 26px) !important;
     }
 
     .promedios.expanded .promedios_ao5:nth-child(2) .time_promedio {
-        font-size: 24px !important;
-        margin-bottom: 40px;
+        font-size: clamp(26px, 4.8vmin, 48px) !important;
+        margin-bottom: 10px;
     }
 
     .promedios.expanded .promedios_ao5 select {
-        font-size: 9px;
+        font-size: clamp(9px, 1.6vmin, 16px);
         margin: 4px 8px;
         padding: 4px;
     }
@@ -1316,5 +1321,31 @@
         min-height: 0;
         max-height: calc(100vh - 32px);
         max-height: calc(100dvh - 32px);
+    }
+}
+
+/* ==========================================================================
+   SECCION: TABLETS — REDISTRIBUCION DEL ESPACIO VERTICAL
+   Con viewports de tablet (600-1000px de ancho y al menos 600px de alto)
+   los gaps entre secciones crecen con la altura (vh) para absorber la banda
+   vacia que queda entre el bloque del timer y la fila fija del cubo. El gap
+   se limita para no invadir la zona ocupada por el cubo en tablets de
+   ~1024px de alto (donde el cubo de 36vh deja menos margen libre).
+   ========================================================================== */
+@media screen and (min-width: 600px) and (max-width: 1000px) and (min-height: 600px) {
+    .scramble-menu {
+        gap: clamp(6px, 2vh, 32px);
+    }
+
+    .scramble-header {
+        margin-top: 0;
+    }
+
+    .manually_times {
+        margin: clamp(8px, 1.5vh, 20px) auto;
+    }
+
+    .selects_category {
+        gap: clamp(12px, 2.2vw, 28px);
     }
 }
