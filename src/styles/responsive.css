@@ -249,7 +249,7 @@
     /* --- MODAL DETALLE DE SOLVE (.card) --- */
     .card {
         width: 38%;
-        height: 88%;
+        height: auto;
     }
 
     .time_card {

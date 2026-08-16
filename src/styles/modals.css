@@ -21,8 +21,17 @@
     --modal-gutter: clamp(16px, 4vmin, 40px);
     padding: var(--modal-gutter);
 
-    justify-content: center;
-    align-items: center;
+    /* El centrado se delega a los hijos con margin: auto: cuando el contenido
+       cabe queda centrado y cuando excede, los margenes colapsan a 0 y el
+       scroll del overlay muestra el contenido desde arriba sin recortes */
+    justify-content: flex-start;
+    align-items: flex-start;
+
+    /* El scroll vive en el overlay (nunca dentro de la tarjeta del solve) */
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
 
     background: rgba(0, 0, 0, 0.75);
     backdrop-filter: blur(6px);
@@ -30,22 +39,42 @@
     z-index: 3;
 }
 
+/* Scrollbar fina integrada con la estetica oscura de la app */
+.overlay_card::-webkit-scrollbar {
+    width: 7px;
+}
+
+.overlay_card::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.overlay_card::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 999px;
+}
+
+.overlay_card::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.25);
+}
+
+/* La pantalla "Mobile Version Not Available" se centra por margen, igual
+   que el resto de hijos del overlay */
+.overlay_card .mobile-card {
+    margin: auto;
+}
+
 .card {
     display: flex;
     flex-direction: column;
 
     width: 40%;
-    /* La altura se adapta estrictamente al contenido de cada cubo */
+    /* La altura se adapta estrictamente al contenido de cada cubo: si el
+       contenido excede el viewport, el overlay scrollea */
     height: auto;
-    /* Tope de tamaño relativo al viewport: la tarjeta nunca crece más allá
-       del área disponible entre los márgenes del overlay. Si el contenido
-       excede, se desplaza dentro de .scramble_card. */
-    max-height: calc(100vh - 2 * var(--modal-gutter));
-    max-height: calc(100svh - 2 * var(--modal-gutter));
-    max-height: calc(100dvh - 2 * var(--modal-gutter));
     box-sizing: border-box;
-    /* El excedente se gestiona internamente, nunca fuera de la tarjeta */
-    overflow: hidden;
+    /* Centrado seguro: centra cuando cabe y colapsa al inicio cuando el
+       contenido desborda para que el scroll del overlay lo alcance */
+    margin: auto;
 
     margin: auto;
     border-radius: 30px;
@@ -232,33 +261,9 @@
     align-items: center !important;
     margin-top: 10px;
 
-    /* Zona de desbordamiento controlado: conserva su tamaño natural cuando
-       el contenido cabe y se encoge (activando scroll interno) cuando la
-       tarjeta alcanza el tope de altura del viewport. */
-    flex: 0 1 auto;
-    min-height: 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    scrollbar-width: thin;
-    scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
-}
-
-/* Personalización de la barra de desplazamiento interna (estilo Webkit) */
-.scramble_card::-webkit-scrollbar {
-    width: 7px;
-}
-
-.scramble_card::-webkit-scrollbar-track {
-    background: transparent;
-}
-
-.scramble_card::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.15);
-    border-radius: 999px;
-}
-
-.scramble_card::-webkit-scrollbar-thumb:hover {
-    background: rgba(255, 255, 255, 0.25);
+    /* Altura natural: el cubo y el scramble crecen completos y el excedente
+       lo gestiona el scroll del overlay, sin barra interna */
+    flex: 0 0 auto;
 }
 
 .cubo_card {
