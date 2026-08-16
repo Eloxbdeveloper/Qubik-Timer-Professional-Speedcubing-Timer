@@ -27,7 +27,7 @@ const estadoErrorNotacion = createNotacionErrorState({
     esEditable: () => !notacion.readOnly && isEditable,
 });
 
-const twistyPlayer = document.querySelector(".cubo twisty-player");
+export const twistyPlayer = document.querySelector(".cubo twisty-player");
 const select_evento = document.querySelector(".select_evento");
 const select_modalidad = document.querySelector(".select_modalidad");
 

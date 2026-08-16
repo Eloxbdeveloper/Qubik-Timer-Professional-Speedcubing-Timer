@@ -240,3 +240,28 @@
     background-color: orange;
     border: 1px solid orange;
 }
+
+/* ==========================================================================
+   SECCIÓN: PANTALLA COMPLETA DEL VISOR PRINCIPAL (FULLSCREEN)
+   ========================================================================== */
+
+/*
+ * El visor entra en fullscreen por doble clic sobre .cubo. El pseudo
+ * :fullscreen solo aplica durante la sesión, por lo que el estado normal
+ * del cubo no cambia. El fondo opaco es necesario porque el visor usa
+ * `background="none"` y de lo contrario se transparentaría la app.
+ */
+.cubo .cube_image:fullscreen {
+    display: grid;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border-radius: 0;
+    background: #0f0f0f;
+}
+
+/* Fondo del top layer durante la transición de entrada/salida */
+.cubo .cube_image::backdrop {
+    background: #0f0f0f;
+}
