@@ -4,7 +4,10 @@
  * Doble clic sobre .cubo: activa temporalmente el panel de controles de
  * cubing.js (control-panel="bottom-row") y pone el <twisty-player> en
  * pantalla completa. Al salir de fullscreen —por cualquier vía (botón de
- * cubing.js, Esc, API del navegador...)— el panel vuelve a "none".
+ * cubing.js, Esc, API del navegador...)— el panel vuelve a "none" y el
+ * visor salta al final del scramble (igual que el botón Skip to End), para
+ * dejar el cubo ordenado aunque el usuario haya estado jugando con los
+ * controles.
  *
  * El elemento a pantalla completa es el propio <twisty-player> para que el
  * botón de fullscreen del panel de cubing.js actúe de forma nativa sobre el
@@ -34,6 +37,29 @@ function sincronizarPanel() {
         "control-panel",
         enFullscreen ? PANEL_FULLSCREEN : PANEL_NORMAL,
     );
+}
+
+/**
+ * Estado de fullscreen del visor en el último evento del navegador. Permite
+ * distinguir la entrada de la salida (en la salida el fullscreenElement ya
+ * es null).
+ */
+let enFullscreen = false;
+
+/**
+ * Reacciona a los cambios de fullscreen: al salir, restaura el panel y
+ * salta al final del scramble para dejar el cubo ordenado, igual que si se
+ * pulsara el botón Skip to End del panel.
+ */
+function sincronizarFullscreen() {
+    const ahoraEnFullscreen = elementoFullscreen() === twistyPlayer;
+
+    if (enFullscreen && !ahoraEnFullscreen) {
+        twistyPlayer?.jumpToEnd?.({ flash: true });
+    }
+
+    enFullscreen = ahoraEnFullscreen;
+    sincronizarPanel();
 }
 
 /**
@@ -87,6 +113,6 @@ export function initCubeFullscreen() {
     // Única fuente de verdad de la salida de fullscreen: el evento del
     // navegador cubre el botón de cubing.js, Esc, la API y cambios de
     // pestaña que fuercen la salida (burbujea hasta document).
-    document.addEventListener("fullscreenchange", sincronizarPanel);
-    document.addEventListener("webkitfullscreenchange", sincronizarPanel);
+    document.addEventListener("fullscreenchange", sincronizarFullscreen);
+    document.addEventListener("webkitfullscreenchange", sincronizarFullscreen);
 }
