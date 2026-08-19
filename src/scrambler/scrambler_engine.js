@@ -2,9 +2,11 @@ import { movesRL, movesUD, movesFB } from "./rotations.js";
 import { colors } from "./cube_render.js";
 import { getCombo } from "../sessions/sessions.js";
 import { getScrambleConfig } from "../domain/constants.js";
+import { eventLabel } from "../sessions/combo.js";
 import { cubo } from "./cube_render.js";
-import { isEditable } from "./render.js"; // Importamos el estado de edición si lo necesitas, o lo validamos con readOnly
+import { isEditable } from "./render.js";
 import { scrambleLocal } from "./scramble_local.js";
+import { createScrambleFlow } from "./scramble_flow.js";
 
 export const notacion = document.querySelector(".notacion");
 
@@ -40,7 +42,10 @@ export const moves = [
     "B'",
     "B2",
 ];
+
 const twistyPlayer = document.querySelector(".cubo twisty-player");
+const select_evento = document.querySelector(".select_evento");
+const select_modalidad = document.querySelector(".select_modalidad");
 
 // Módulo bundleado localmente (scripts/build-vendor.js) para no depender de cdn.cubing.net.
 const URL_MODULO_CUBING = new URL("../vendor/scramble.js", import.meta.url)
@@ -126,9 +131,19 @@ function ocultarAvisoLocal() {
  * Intenta generar el scramble con el módulo bundleado y, si falla la descarga
  * del módulo o de los chunks dinámicos, reintenta y acaba devolviendo ""
  * para usar el respaldo local.
+ *
+ * @param {string} idEvento
+ * @param {() => boolean} [debeContinuar] Si devuelve false, se abandona el
+ *   bucle de reintentos de forma cooperativa (generación obsoleta).
  */
-async function randomScrambleConRespaldo(idEvento) {
+async function randomScrambleConRespaldo(idEvento, debeContinuar) {
     for (let intento = 1; intento <= 3; intento++) {
+        if (debeContinuar && !debeContinuar()) {
+            console.debug(
+                `[scramble] Reintento ${intento} abortado para "${idEvento}" (generación obsoleta).`,
+            );
+            return "";
+        }
         try {
             if (!modCubingPromise) {
                 modCubingPromise = import(URL_MODULO_CUBING);
@@ -150,62 +165,95 @@ async function randomScrambleConRespaldo(idEvento) {
     return "";
 }
 
-export async function generador() {
-    const { event, modality } = getCombo();
-    const config = getScrambleConfig(event, modality);
-    let algoritmo = "";
+/** @returns {{ event: string, modality: string } | null} */
+function getComboSeleccionado() {
+    if (!select_evento?.value || !select_modalidad?.value) return null;
+    return {
+        event: select_evento.value,
+        modality: select_modalidad.value,
+    };
+}
 
-    if (config) {
-        if (twistyPlayer) {
-            // Atributo: sobrevive a la actualización del custom element y se
-            // aplica aunque el módulo del visor aún no haya terminado de cargar.
-            twistyPlayer.setAttribute("puzzle", config.puzzleId);
-        }
-
-        algoritmo = await randomScrambleConRespaldo(config.cubingId);
-
-        if (!algoritmo) {
-            console.warn(
-                `[scramble] Módulo cubing no disponible, usando scramble local para "${event}".`,
-            );
-            algoritmo = scrambleLocal(event, modality);
-            mostrarAvisoLocal();
-        } else {
-            ocultarAvisoLocal();
-        }
+/**
+ * Genera el algoritmo para un combo capturado (no lee el combo actual).
+ * @param {{ event: string, modality: string }} combo
+ * @param {{ isCurrent(): boolean }} token
+ */
+async function generarScramble(combo, token) {
+    const config = getScrambleConfig(combo.event, combo.modality);
+    if (!config) {
+        return { algoritmo: "", usadoLocal: false };
     }
 
-    if (event == "7x7x7") {
+    const algoritmo = await randomScrambleConRespaldo(
+        config.cubingId,
+        token.isCurrent.bind(token),
+    );
+
+    if (!algoritmo) {
+        console.warn(
+            `[scramble] Módulo cubing no disponible, usando scramble local para "${combo.event}".`,
+        );
+        return {
+            algoritmo: scrambleLocal(combo.event, combo.modality),
+            usadoLocal: true,
+        };
+    }
+
+    return { algoritmo, usadoLocal: false };
+}
+
+/**
+ * Muestra el estado de "generando" sincrónicamente al inicio de cada solicitud.
+ * Importante: solo la última solicitud puede escribir, por lo que este estado
+ * siempre refleja el combo más reciente solicitado.
+ */
+function mostrarPendiente(combo) {
+    const config = getScrambleConfig(combo.event, combo.modality);
+    if (twistyPlayer && config) {
+        // Cambiamos el puzzle inmediatamente para no mostrar el scramble del
+        // evento anterior sobre el puzzle nuevo (BUG-01 Caso A).
+        twistyPlayer.setAttribute("puzzle", config.puzzleId);
+        twistyPlayer.removeAttribute("alg");
+    }
+
+    notacion.classList.add("notacion--pendiente");
+    notacion.value = `Generating ${eventLabel(combo.event)} scramble…`;
+    ajustarAlturaNotacion();
+}
+
+/**
+ * Aplica un resultado validado a la UI. Solo se ejecuta tras pasar el gate de
+ * secuencia y la validación contra el combo seleccionado.
+ * @param {{ event: string, modality: string }} combo
+ * @param {{ algoritmo: string, usadoLocal: boolean }} resultado
+ */
+async function aplicarScramble(combo, resultado) {
+    const { algoritmo, usadoLocal } = resultado;
+
+    if (usadoLocal) {
+        mostrarAvisoLocal();
+    } else {
+        ocultarAvisoLocal();
+    }
+
+    // No sobrescribimos ediciones manuales activas.
+    if (!isEditable && notacion) {
+        notacion.value = algoritmo
+            .replace(/[\r\n]+/g, " ")
+            .replace(/\s+/g, " ")
+            .trim();
+    }
+
+    notacion.classList.remove("notacion--pendiente");
+
+    if (combo.event == "7x7x7") {
         notacion.style.fontSize = "16px";
-    } else if (event == "6x6x6" || event == "Megaminx") {
+    } else if (combo.event == "6x6x6" || combo.event == "Megaminx") {
         notacion.style.fontSize = "17px";
     } else {
         notacion.style.fontSize = "20px";
     }
-
-    return algoritmo;
-}
-
-export async function scrambler() {
-    let algoritmo;
-    try {
-        algoritmo = await generador();
-    } catch (err) {
-        console.error("[scramble] Error inesperado generando scramble:", err);
-        const { event, modality } = getCombo();
-        algoritmo = scrambleLocal(event, modality);
-        mostrarAvisoLocal();
-    }
-
-    if (!algoritmo) {
-        const { event, modality } = getCombo();
-        algoritmo = scrambleLocal(event, modality);
-    }
-
-    notacion.value = algoritmo
-        .replace(/[\r\n]+/g, " ")
-        .replace(/\s+/g, " ")
-        .trim();
 
     ajustarAlturaNotacion();
 
@@ -219,6 +267,31 @@ export async function scrambler() {
             mostrarAvisoVisor();
         }
     }
+}
+
+const flow = createScrambleFlow({
+    generar: generarScramble,
+    aplicar: aplicarScramble,
+    mostrarPendiente,
+    getComboSeleccionado,
+    getComboPorDefecto: () => getCombo(),
+    comboLabel: (combo) => `${combo.event} (${combo.modality})`,
+});
+
+/**
+ * Indica si hay una generación pendiente que aún no ha aplicado en la UI.
+ */
+export function scramblePendiente() {
+    return flow.estaPendiente();
+}
+
+/**
+ * Solicita un scramble. Si se pasa un combo explícito, se usa ese snapshot;
+ * en caso contrario se captura el combo por defecto en el momento de la llamada.
+ * @param {{ event: string, modality: string }} [combo]
+ */
+export async function scrambler(combo) {
+    await flow.solicitar(combo);
 }
 
 // ESCUCHADOR EN TIEMPO REAL: Solo actúa si el input NO está en readonly (es decir, cuando le diste a editar)

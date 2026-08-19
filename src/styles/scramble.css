@@ -61,12 +61,16 @@
     white-space: pre-wrap;
     overflow-wrap: break-word;
     overflow-y: hidden; /* Oculta barras de scroll internas innecesarias */
-    
     text-align: center;
-    /* Evita que los márgenes verticales absorban el alto libre del contenedor. */
     margin: 0 auto;
-
     opacity: .9;
+}
+
+/* Estado mientras se genera el scramble para el evento actual (BUG-01). */
+.notacion--pendiente {
+    opacity: 0.65;
+    font-style: italic;
+    cursor: wait;
 }
 
 /**

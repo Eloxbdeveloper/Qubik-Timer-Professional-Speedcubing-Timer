@@ -1,4 +1,4 @@
-import { generador, scrambler } from "./scrambler_engine.js";
+import { scrambler, scramblePendiente } from "./scrambler_engine.js";
 import { cubo } from "./cube_render.js";
 
 const notacion = document.querySelector(".notacion");
@@ -32,6 +32,7 @@ export function eventosScramble() {
 
     // === Botón 3: Copiar la combinación ===
     menuScramble[2].addEventListener("click", (e) => {
+        if (scramblePendiente()) return; // Evita copiar el placeholder.
         if (notacion.value) {
             navigator.clipboard.writeText(notacion.value);
             const boton = e.currentTarget;

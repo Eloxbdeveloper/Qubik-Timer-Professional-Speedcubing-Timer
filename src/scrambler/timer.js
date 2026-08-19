@@ -1,6 +1,6 @@
 import { menuScramble, isEditable } from "./render.js";
 import { contenedor, refreshSolveList } from "../database/DB_render.js";
-import { notacion } from "./scrambler_engine.js";
+import { notacion, scramblePendiente } from "./scrambler_engine.js";
 import { getActiveCombo, getActiveSessionId } from "../sessions/active.js";
 import { getContainer } from "../core/container.js";
 import { formatMsToTime, parseManualEntry } from "../utils/time_format.js";
@@ -259,8 +259,13 @@ export function eventosTimer() {
             // Re-despliega de vuelta los elementos difuminados de la UI
             if (ocultar_elementos) ocultar_elementos.classList.remove("activo");
 
-            // Empaqueta el solve con el shape nuevo y lo persiste (adapter legacy temporal)
-            guardarSolve(elapsedMs, penalizacion, notacion.value);
+            // Empaqueta el solve con el shape nuevo y lo persiste (adapter legacy temporal).
+            // Si el scramble aún se está generando, no guardamos para evitar datos corruptos.
+            if (scramblePendiente()) {
+                showToast("Scramble not ready, try again.", "error");
+            } else {
+                guardarSolve(elapsedMs, penalizacion, notacion.value);
+            }
 
             resetPenalties();
             menuScramble[0].click(); // Genera automáticamente el nuevo scramble consecutivo
@@ -351,11 +356,16 @@ export function eventosTimer() {
             const entrada = parseManualEntry(manually_times.value);
 
             if (entrada) {
-                guardarSolve(entrada.timeMs, entrada.penalty, notacion.value);
-                manually_times.value = ""; // Limpia la caja tras guardar
-                menuScramble[0].click(); // Fuerza la renovación del scramble actual
-                showToast("Solve saved", "success");
-                flashManual("success");
+                if (scramblePendiente()) {
+                    showToast("Scramble not ready, try again.", "error");
+                    flashManual("error");
+                } else {
+                    guardarSolve(entrada.timeMs, entrada.penalty, notacion.value);
+                    manually_times.value = ""; // Limpia la caja tras guardar
+                    menuScramble[0].click(); // Fuerza la renovación del scramble actual
+                    showToast("Solve saved", "success");
+                    flashManual("success");
+                }
             } else {
                 manually_times.value = prevValue; // Conserva el texto para corregirlo
                 showToast("Invalid time", "error");

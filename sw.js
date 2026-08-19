@@ -70,6 +70,7 @@ const ASSETS = [
     "/src/scrambler/cube_render.js",
     "/src/scrambler/render.js",
     "/src/scrambler/rotations.js",
+    "/src/scrambler/scramble_flow.js",
     "/src/scrambler/scramble_local.js",
     "/src/scrambler/scrambler_engine.js",
     "/src/scrambler/scrambler_main.js",

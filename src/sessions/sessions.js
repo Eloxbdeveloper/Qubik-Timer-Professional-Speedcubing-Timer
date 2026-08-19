@@ -178,11 +178,15 @@ async function aplicarCambio() {
 
     if (!sessionId || Number.isNaN(sessionId)) return;
 
+    // Capturamos el combo visible para evitar lecturas tardías si el usuario
+    // cambia de evento mientras saveActive/recargarSolves están en vuelo.
+    const combo = { event, modality };
+
     await saveActive({ event, modality, sessionId });
     actualizarVisibilidadSelectorVisualizacion();
 
     await recargarSolves();
-    scrambler();
+    scrambler(combo);
 }
 
 /** Refresca las opciones de sesión del combo indicado. */
@@ -199,13 +203,14 @@ async function refrescarSelectSesiones(event, modality) {
 async function crearSesion() {
     const event = select_evento.value;
     const modality = select_modalidad.value || MODALITY.STANDARD;
+    const combo = { event, modality };
 
     try {
         const session = await getContainer().sessionService.createSession({ event, modality });
         await saveActive({ event, modality, sessionId: session.id });
         await refrescarSelectSesiones(event, modality);
         await recargarSolves();
-        scrambler();
+        scrambler(combo);
     } catch (error) {
         if (error && error.name === "MaxSessionsReachedError") {
             mostrarAvisoSesion(
@@ -279,7 +284,7 @@ async function eliminarSesion() {
 
     await refrescarSelectSesiones(event, modality);
     await recargarSolves();
-    scrambler();
+    scrambler(combo);
 }
 
 /* =========================================================
@@ -349,5 +354,5 @@ export async function syncSelects() {
 
     actualizarVisibilidadSelectorVisualizacion();
     await recargarSolves();
-    scrambler();
+    scrambler({ event, modality });
 }
