@@ -57,12 +57,6 @@
     background: rgba(255, 255, 255, 0.25);
 }
 
-/* La pantalla "Mobile Version Not Available" se centra por margen, igual
-   que el resto de hijos del overlay */
-.overlay_card .mobile-card {
-    margin: auto;
-}
-
 .card {
     display: flex;
     flex-direction: column;

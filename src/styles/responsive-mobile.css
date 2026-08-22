@@ -19,17 +19,6 @@
    Compacta el layout desktop sin reestructurar. Mantiene sidebar visible.
    ========================================================================== */
 @media screen and (max-width: 1000px) {
-    /* ----------------------------------------------------------------------
-       0. DESBLOQUEO DE LA INTERFAZ (anula el bloqueo mobile de 1000px)
-       ---------------------------------------------------------------------- */
-    .contenedor {
-        display: flex !important;
-    }
-
-    .mobile {
-        display: none !important;
-    }
-
     .overlay_card {
         position: fixed !important;
         inset: 0;

@@ -106,14 +106,6 @@ body {
 }
 
 /**
- * Componente o bloque exclusivo para dispositivos móviles.
- * Oculto por defecto en la disposición de escritorio (Desktop-first).
- */
-.mobile {
-    display: none;
-}
-
-/**
  * Capa de superposición (Overlay) utilizada para transiciones de pantalla o estados de carga.
  * NOTA DE ARQUITECTURA: Se reduce el z-index a 2 para alinearse con el nivel del Timer, 
  * permitiendo cubrir la aplicación de manera controlada sin romper el contexto de apilamiento global.
