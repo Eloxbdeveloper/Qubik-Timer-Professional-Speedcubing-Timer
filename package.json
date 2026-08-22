@@ -3,6 +3,7 @@
     "type": "module",
     "scripts": {
         "generate-assets": "node scripts/generate-assets.js",
+        "generate-solves": "node scripts/generate-solves-backup.js",
         "build:vendor": "node scripts/build-vendor.js",
         "test": "node --test"
     },
