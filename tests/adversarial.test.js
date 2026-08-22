@@ -15,6 +15,7 @@ import { ExportService } from "../src/application/services/export_service.js";
 import { ImportService } from "../src/application/services/import_service.js";
 import { SETTINGS_KEYS } from "../src/infrastructure/database/settings_keys.js";
 import { EXPORT_VERSION } from "../src/domain/export/export_builder.js";
+import { MAX_SESSIONS_PER_EVENT } from "../src/domain/constants.js";
 
 let dbCounter = 0;
 let globalUuidCounter = 100000;
@@ -32,10 +33,13 @@ function freshServices() {
   };
 }
 
-function mkImport(svc) {
+function mkImport(svc, opts = {}) {
   return new ImportService({
-    sessionService: svc.sessionService, solveService: svc.solveService,
-    settingsService: svc.settingsService, importRepository: svc.importRepository,
+    sessionService: svc.sessionService,
+    solveService: svc.solveService,
+    settingsService: svc.settingsService,
+    importRepository: svc.importRepository,
+    maxSessionsPerEvent: opts.maxSessionsPerEvent ?? MAX_SESSIONS_PER_EVENT,
   });
 }
 
@@ -171,7 +175,7 @@ test("ADV-CONC-04: importaciones paralelas con sesion al limite no sobrepasan MA
 });
 
 test("ADV-CONC-05: 5 importaciones paralelas del mismo archivo grande - idempotencia bajo concurrencia", async () => {
-  const svc = freshServices(); const imp = mkImport(svc);
+  const svc = freshServices(); const imp = mkImport(svc, { maxSessionsPerEvent: Infinity });
   const b = bigP(50,5); const json = JSON.stringify(payload(2,b.sessions,b.solves));
   let threw = false; let results = [];
   try {
@@ -188,12 +192,27 @@ test("ADV-CONC-05: 5 importaciones paralelas del mismo archivo grande - idempote
 });
 
 
+test("ADV-CONC-06: importaciones paralelas con nombres distintos respetan el limite de combo", async () => {
+  const svc = freshServices(); const imp = mkImport(svc);
+  const sessionsA = Array.from({ length: 10 }, (_, i) => mkSession(`A${i}`));
+  const sessionsB = Array.from({ length: 10 }, (_, i) => mkSession(`B${i}`));
+  const pA = payload(2, sessionsA, []);
+  const pB = payload(2, sessionsB, []);
+
+  await assert.doesNotReject(
+    () => Promise.all([imp.import(JSON.stringify(pA)), imp.import(JSON.stringify(pB))]),
+  );
+
+  const sessions = await svc.sessionService.listByCombo("3x3x3", "standard");
+  assert.equal(sessions.length, 10, "el combo no debe superar el limite");
+});
+
 // ============================================================
 // SECCION 2: DATASETS GRANDES
 // ============================================================
 
 async function measureImport(sessions, solves, label) {
-  const svc = freshServices(); const imp = mkImport(svc);
+  const svc = freshServices(); const imp = mkImport(svc, { maxSessionsPerEvent: Infinity });
   const json = JSON.stringify(payload(2, sessions, solves));
   const fileSizeKB = Buffer.byteLength(json, 'utf8') / 1024;
   const start = performance.now();
@@ -234,12 +253,12 @@ test("ADV-BIG-04: 25000 solves (5000 sesiones x 5) - prueba de estres", async ()
 });
 
 test("ADV-BIG-05: exportacion de dataset grande y reimportacion mantiene integridad", async () => {
-  const svc = freshServices(); const imp = mkImport(svc);
+  const svc = freshServices(); const imp = mkImport(svc, { maxSessionsPerEvent: Infinity });
   const b = bigP(500,5);
   await imp.import(JSON.stringify(payload(2,b.sessions,b.solves)));
   const exp = mkExport(svc);
   const exported = await exp.export();
-  const svc2 = freshServices(); const imp2 = mkImport(svc2);
+  const svc2 = freshServices(); const imp2 = mkImport(svc2, { maxSessionsPerEvent: Infinity });
   const r = await imp2.import(exported.content);
   assert.equal(r.solvesImported, 2500);
   const sessions = await svc2.sessionService.listAll(); assert.equal(sessions.length, 500);
@@ -248,7 +267,7 @@ test("ADV-BIG-05: exportacion de dataset grande y reimportacion mantiene integri
 });
 
 test("ADV-BIG-06: importaciones consecutivas de archivos con UUIDs unicos sin degradacion", async () => {
-  const svc = freshServices(); const imp = mkImport(svc);
+  const svc = freshServices(); const imp = mkImport(svc, { maxSessionsPerEvent: Infinity });
   const times = [];
   for(let batch=0; batch<10; batch++) {
     const b = bigP(50,5);
@@ -273,7 +292,7 @@ function memUsage() {
 }
 
 test("ADV-MEM-01: consumo de memoria antes/despues de exportar dataset grande", async () => {
-  const svc = freshServices(); const imp = mkImport(svc);
+  const svc = freshServices(); const imp = mkImport(svc, { maxSessionsPerEvent: Infinity });
   const b = bigP(200,5);
   await imp.import(JSON.stringify(payload(2,b.sessions,b.solves)));
   if(global.gc) global.gc();
@@ -288,7 +307,7 @@ test("ADV-MEM-01: consumo de memoria antes/despues de exportar dataset grande", 
 test("ADV-MEM-02: consumo de memoria durante importacion grande", async () => {
   if(global.gc) global.gc();
   const before = memUsage();
-  const svc = freshServices(); const imp = mkImport(svc);
+  const svc = freshServices(); const imp = mkImport(svc, { maxSessionsPerEvent: Infinity });
   const b = bigP(1000,5);
   await imp.import(JSON.stringify(payload(2,b.sessions,b.solves)));
   const after = memUsage();
@@ -297,7 +316,7 @@ test("ADV-MEM-02: consumo de memoria durante importacion grande", async () => {
 });
 
 test("ADV-MEM-03: 5 exportaciones consecutivas - tendencia de memoria", async () => {
-  const svc = freshServices(); const imp = mkImport(svc);
+  const svc = freshServices(); const imp = mkImport(svc, { maxSessionsPerEvent: Infinity });
   const b = bigP(100,5);
   await imp.import(JSON.stringify(payload(2,b.sessions,b.solves)));
   const exp = mkExport(svc);
@@ -681,14 +700,15 @@ test("ADV-COMBO-02: UUIDs repetidos en mismo archivo - indexByUuid conserva upda
 });
 
 test("ADV-COMBO-03: importacion masiva seguida de importacion masiva con UUIDs unicos no duplica", async () => {
-  const svc = freshServices(); const imp = mkImport(svc);
+  const svc = freshServices(); const imp = mkImport(svc, { maxSessionsPerEvent: Infinity });
   const b1 = bigP(20,10);
   await imp.import(JSON.stringify(payload(2,b1.sessions,b1.solves)));
   const b2 = bigP(30,10);
   await imp.import(JSON.stringify(payload(2,b2.sessions,b2.solves)));
   const sessions = await svc.sessionService.listAll();
   let total = 0; for(const s of sessions) total += (await svc.solveService.listForSession(s.id)).length;
-  assert.equal(total, 400);
+  assert.equal(sessions.length, 30);
+  assert.equal(total, 500);
 });
 
 test("ADV-COMBO-04: archivo vacio no afecta estado existente", async () => {

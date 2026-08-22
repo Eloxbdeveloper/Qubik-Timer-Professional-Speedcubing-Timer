@@ -2,6 +2,7 @@ import { ImportRepository } from "../../../application/repositories/import_repos
 import { Session } from "../../../domain/entities/session.js";
 import { Solve } from "../../../domain/entities/solve.js";
 import { Penalty } from "../../../domain/values/penalty.js";
+import { MAX_SESSIONS_PER_EVENT } from "../../../domain/constants.js";
 import { createSessionDto } from "../dto/session_dto.js";
 import { createSolveDto } from "../dto/solve_dto.js";
 
@@ -27,7 +28,13 @@ export class DexieImportRepository extends ImportRepository {
    * `solvesToUpdate` ya contiene `sessionId` (resuelto desde la BD) porque un
    * solve existente no debe cambiar de sesion durante la importacion.
    */
-  async importBatch({ sessionsToCreate, existingSessionIds, solvesToCreate, solvesToUpdate }) {
+  async importBatch({
+    sessionsToCreate,
+    existingSessionIds,
+    solvesToCreate,
+    solvesToUpdate,
+    maxSessionsPerEvent = MAX_SESSIONS_PER_EVENT,
+  }) {
     return this.#db.transaction("rw", this.#db.sessions, this.#db.solves, async () => {
       let sessionsImported = 0;
       let solvesImported = 0;
@@ -67,6 +74,12 @@ export class DexieImportRepository extends ImportRepository {
         if (existing.some((s) => s.name === session.name)) {
           throw new Error(
             `Session "${session.name}" for ${session.event}/${session.modality} already exists`,
+          );
+        }
+
+        if (maxSessionsPerEvent !== Infinity && existing.length >= maxSessionsPerEvent) {
+          throw new Error(
+            `Max sessions (${maxSessionsPerEvent}) reached for combo ${session.event}/${session.modality}`,
           );
         }
 

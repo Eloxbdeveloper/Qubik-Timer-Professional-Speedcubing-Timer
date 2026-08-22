@@ -155,6 +155,11 @@ function buildImportSection(resultBox) {
         `Sessions: ${result.sessionsImported} imported, ${result.sessionsReused} reused, ${result.sessionsSkipped} skipped.`,
         `Solves: ${result.solvesImported} imported, ${result.solvesSkipped} skipped.`,
       ];
+      if (result.solvesDiscardedBySessionLimit > 0) {
+        messages.push(
+          `${result.solvesDiscardedBySessionLimit} solve(s) discarded because their session was skipped by the session limit.`,
+        );
+      }
       if (result.warnings.length > 0) {
         messages.push(...result.warnings);
       }

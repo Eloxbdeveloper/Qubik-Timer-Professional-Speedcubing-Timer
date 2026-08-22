@@ -94,6 +94,7 @@ export class ImportService {
           existingSessionIds,
           solvesToCreate,
           solvesToUpdate,
+          maxSessionsPerEvent: this.#maxSessionsPerEvent,
         });
 
         return {
@@ -118,7 +119,8 @@ export class ImportService {
 
   /**
    * Resuelve que sesiones ya existen y cuales deben crearse.
-   * Respeta el limite de sesiones por combo.
+   * Respeta el limite de sesiones por combo, acumulando las sesiones
+   * encoladas en la misma importacion para no superar el maximo.
    */
   async #resolveSessions(payloadSessions) {
     /** @type {Map<string, number>} */
@@ -128,20 +130,33 @@ export class ImportService {
     /** @type {string[]} */
     const warnings = [];
 
+    /** @type {Map<string, { existing: Session[]; pendingCount: number }>} */
+    const comboState = new Map();
+
     for (const payloadSession of payloadSessions) {
-      const existing = await this.#sessionService.listByCombo(
-        payloadSession.event,
-        payloadSession.modality,
+      const comboKey = `${payloadSession.event}|${payloadSession.modality}`;
+      let state = comboState.get(comboKey);
+      if (state === undefined) {
+        state = {
+          existing: await this.#sessionService.listByCombo(
+            payloadSession.event,
+            payloadSession.modality,
+          ),
+          pendingCount: 0,
+        };
+        comboState.set(comboKey, state);
+      }
+
+      const match = state.existing.find(
+        (session) => session.name.trim() === payloadSession.name,
       );
-      const match = existing.find((session) => session.name.trim() === payloadSession.name);
 
       if (match) {
         existingSessionIds.set(sessionKey(payloadSession), match.id);
         continue;
       }
 
-      const count = existing.length;
-      if (count >= this.#maxSessionsPerEvent) {
+      if (state.existing.length + state.pendingCount >= this.#maxSessionsPerEvent) {
         warnings.push(
           `Skipped session "${payloadSession.name}" for ${payloadSession.event}/${payloadSession.modality}: ` +
             `max sessions reached (${this.#maxSessionsPerEvent}).`,
@@ -158,6 +173,7 @@ export class ImportService {
           updatedAt: payloadSession.updatedAt,
         }),
       );
+      state.pendingCount++;
     }
 
     return { sessionsToCreate, existingSessionIds, warnings };

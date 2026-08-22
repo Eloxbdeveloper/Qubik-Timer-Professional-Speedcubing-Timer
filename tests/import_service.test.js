@@ -297,6 +297,246 @@ test("respeta limite maximo de sesiones por combo", async () => {
   assert.equal(result.warnings.length, 1);
 });
 
+test("limita a 10 sesiones nuevas cuando el payload trae 11 del mismo combo", async () => {
+  const services = createTestServices();
+  const importService = createImportService(services);
+
+  const sessions = Array.from({ length: 11 }, (_, i) => ({
+    event: "3x3x3",
+    modality: "standard",
+    name: `Session ${i + 1}`,
+    createdAt: i * 2 + 1,
+    updatedAt: i * 2 + 2,
+  }));
+  const payload = buildPayload({
+    sessions,
+    solves: [
+      {
+        id: "99999999-9999-4999-a999-999999999999",
+        event: "3x3x3",
+        modality: "standard",
+        sessionName: "Session 11",
+        timeMs: 999,
+        scramble: "R",
+        penalty: null,
+        createdAt: 300,
+        updatedAt: 301,
+      },
+    ],
+  });
+
+  const result = await importService.import(JSON.stringify(payload));
+  assert.equal(result.sessionsImported, 10);
+  assert.equal(result.sessionsSkipped, 1);
+  assert.equal(result.solvesImported, 0);
+  assert.equal(result.solvesDiscardedBySessionLimit, 1);
+  assert.equal(result.warnings.length, 1);
+
+  const combo = await services.sessionService.listByCombo("3x3x3", "standard");
+  assert.equal(combo.length, 10);
+  assert.ok(!combo.some((s) => s.name === "Session 11"));
+});
+
+test("omite sesiones sobrantes respetando el orden del archivo", async () => {
+  const services = createTestServices();
+  const importService = createImportService(services);
+
+  for (let i = 0; i < 8; i++) {
+    await services.sessionService.createSession({ event: "3x3x3", modality: "standard" });
+  }
+
+  const payload = buildPayload({
+    sessions: [
+      { event: "3x3x3", modality: "standard", name: "A", createdAt: 1, updatedAt: 2 },
+      { event: "3x3x3", modality: "standard", name: "B", createdAt: 3, updatedAt: 4 },
+      { event: "3x3x3", modality: "standard", name: "C", createdAt: 5, updatedAt: 6 },
+      { event: "3x3x3", modality: "standard", name: "D", createdAt: 7, updatedAt: 8 },
+    ],
+    solves: [],
+  });
+
+  const result = await importService.import(JSON.stringify(payload));
+  assert.equal(result.sessionsImported, 2);
+  assert.equal(result.sessionsSkipped, 2);
+
+  const names = (await services.sessionService.listByCombo("3x3x3", "standard"))
+    .map((s) => s.name);
+  assert.ok(names.includes("A"));
+  assert.ok(names.includes("B"));
+  assert.ok(!names.includes("C"));
+  assert.ok(!names.includes("D"));
+});
+
+test("el limite es independiente por evento", async () => {
+  const services = createTestServices();
+  const importService = createImportService(services);
+
+  const sessions = [
+    ...Array.from({ length: 11 }, (_, i) => ({
+      event: "3x3x3",
+      modality: "standard",
+      name: `S3 ${i + 1}`,
+      createdAt: i * 2 + 1,
+      updatedAt: i * 2 + 2,
+    })),
+    ...Array.from({ length: 5 }, (_, i) => ({
+      event: "2x2x2",
+      modality: "standard",
+      name: `S2 ${i + 1}`,
+      createdAt: i * 2 + 100,
+      updatedAt: i * 2 + 101,
+    })),
+  ];
+
+  const result = await importService.import(JSON.stringify(buildPayload({ sessions, solves: [] })));
+  assert.equal(result.sessionsImported, 15);
+  assert.equal(result.sessionsSkipped, 1);
+
+  assert.equal((await services.sessionService.listByCombo("3x3x3", "standard")).length, 10);
+  assert.equal((await services.sessionService.listByCombo("2x2x2", "standard")).length, 5);
+});
+
+test("el limite es independiente por modalidad", async () => {
+  const services = createTestServices();
+  const importService = createImportService(services);
+
+  const sessions = [
+    ...Array.from({ length: 11 }, (_, i) => ({
+      event: "3x3x3",
+      modality: "standard",
+      name: `Std ${i + 1}`,
+      createdAt: i * 2 + 1,
+      updatedAt: i * 2 + 2,
+    })),
+    ...Array.from({ length: 5 }, (_, i) => ({
+      event: "3x3x3",
+      modality: "blindfolded",
+      name: `Bld ${i + 1}`,
+      createdAt: i * 2 + 100,
+      updatedAt: i * 2 + 101,
+    })),
+  ];
+
+  const result = await importService.import(JSON.stringify(buildPayload({ sessions, solves: [] })));
+  assert.equal(result.sessionsImported, 15);
+  assert.equal(result.sessionsSkipped, 1);
+
+  assert.equal((await services.sessionService.listByCombo("3x3x3", "standard")).length, 10);
+  assert.equal((await services.sessionService.listByCombo("3x3x3", "blindfolded")).length, 5);
+});
+
+test("las sesiones existentes no consumen cupo al importar", async () => {
+  const services = createTestServices();
+  const importService = createImportService(services);
+
+  for (let i = 0; i < 10; i++) {
+    await services.sessionService.createSession({
+      event: "3x3x3",
+      modality: "standard",
+      name: `Existing ${i + 1}`,
+    });
+  }
+
+  const payload = buildPayload({
+    sessions: [
+      ...Array.from({ length: 10 }, (_, i) => ({
+        event: "3x3x3",
+        modality: "standard",
+        name: `Existing ${i + 1}`,
+        createdAt: i * 2 + 1,
+        updatedAt: i * 2 + 2,
+      })),
+      { event: "3x3x3", modality: "standard", name: "Extra", createdAt: 1, updatedAt: 2 },
+    ],
+    solves: [],
+  });
+
+  const result = await importService.import(JSON.stringify(payload));
+  assert.equal(result.sessionsImported, 0);
+  assert.equal(result.sessionsReused, 10);
+  assert.equal(result.sessionsSkipped, 1);
+
+  const combo = await services.sessionService.listByCombo("3x3x3", "standard");
+  assert.equal(combo.length, 10);
+});
+
+test("importa solves de sesiones creadas y descarta solves de sesiones omitidas por limite", async () => {
+  const services = createTestServices();
+  const importService = createImportService(services);
+
+  const sessions = Array.from({ length: 11 }, (_, i) => ({
+    event: "3x3x3",
+    modality: "standard",
+    name: `S${i}`,
+    createdAt: i * 2 + 1,
+    updatedAt: i * 2 + 2,
+  }));
+
+  const payload = buildPayload({
+    sessions,
+    solves: [
+      {
+        id: "aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa",
+        event: "3x3x3",
+        modality: "standard",
+        sessionName: "S0",
+        timeMs: 100,
+        scramble: "R",
+        penalty: null,
+        createdAt: 1000,
+        updatedAt: 1001,
+      },
+      {
+        id: "bbbbbbbb-bbbb-4bbb-bbbb-bbbbbbbbbbbb",
+        event: "3x3x3",
+        modality: "standard",
+        sessionName: "S10",
+        timeMs: 200,
+        scramble: "U",
+        penalty: null,
+        createdAt: 2000,
+        updatedAt: 2001,
+      },
+    ],
+  });
+
+  const result = await importService.import(JSON.stringify(payload));
+  assert.equal(result.sessionsImported, 10);
+  assert.equal(result.sessionsSkipped, 1);
+  assert.equal(result.solvesImported, 1);
+  assert.equal(result.solvesDiscardedBySessionLimit, 1);
+
+  const comboSessions = await services.sessionService.listByCombo("3x3x3", "standard");
+  const s0 = comboSessions.find((s) => s.name === "S0");
+  assert.ok(s0);
+  assert.equal((await services.solveService.listForSession(s0.id)).length, 1);
+});
+
+test("reimportar archivo parcial importado es idempotente", async () => {
+  const services = createTestServices();
+  const importService = createImportService(services);
+
+  const sessions = Array.from({ length: 11 }, (_, i) => ({
+    event: "3x3x3",
+    modality: "standard",
+    name: `Session ${i + 1}`,
+    createdAt: i * 2 + 1,
+    updatedAt: i * 2 + 2,
+  }));
+  const json = JSON.stringify(buildPayload({ sessions, solves: [] }));
+
+  const first = await importService.import(json);
+  assert.equal(first.sessionsImported, 10);
+  assert.equal(first.sessionsSkipped, 1);
+
+  const second = await importService.import(json);
+  assert.equal(second.sessionsImported, 0);
+  assert.equal(second.sessionsReused, 10);
+  assert.equal(second.sessionsSkipped, 1);
+
+  assert.equal((await services.sessionService.listByCombo("3x3x3", "standard")).length, 10);
+});
+
 // --- Sesiones duplicadas intra-payload (BUG-03) ---
 
 test("rechaza archivo con sesiones duplicadas y no escribe nada", async () => {

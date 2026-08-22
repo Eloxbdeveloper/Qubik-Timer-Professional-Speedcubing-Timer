@@ -51,12 +51,13 @@ function createExportService(services) {
   });
 }
 
-function createImportService(services) {
+function createImportService(services, opts = {}) {
   return new ImportService({
     sessionService: services.sessionService,
     solveService: services.solveService,
     settingsService: services.settingsService,
     importRepository: services.importRepository,
+    maxSessionsPerEvent: opts.maxSessionsPerEvent,
   });
 }
 
@@ -187,7 +188,7 @@ test("roundtrip con todos los eventos y modalidades validas", async () => {
 
 test("importacion masiva no pierde datos", async () => {
   const services = await createTestServices();
-  const importService = createImportService(services);
+  const importService = createImportService(services, { maxSessionsPerEvent: Infinity });
 
   const sessions = [];
   const solves = [];
