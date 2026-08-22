@@ -1,4 +1,9 @@
 import { menuScramble, isEditable } from "./render.js";
+import {
+    BLOCKING_OVERLAY_SELECTOR,
+    hasOpenBottomSheet,
+    isTimerKeyboardBlocked,
+} from "./ui_state.js";
 import { contenedor, refreshSolveList } from "../database/DB_render.js";
 import { notacion, scramblePendiente } from "./scrambler_engine.js";
 import { getActiveCombo, getActiveSessionId } from "../sessions/active.js";
@@ -318,11 +323,7 @@ export function eventosTimer() {
 
     document.addEventListener("keydown", (e) => {
         // Si la edición manual externa está activa en el menú superior, cancela la lógica de arranque
-        if (
-            isEditable ||
-            (contenedor && contenedor.classList.contains("nav-open"))
-        )
-            return;
+        if (isEditable) return;
 
         // Cortafuegos secundario para campos editables ajenos a la lógica del cronómetro
         const esInput =
@@ -336,10 +337,15 @@ export function eventosTimer() {
             e.key === "Enter" || e.code === "Enter" || e.code === "NumpadEnter";
 
         if (esInput) {
-            // Si está enfocado en un input de guardado manual, la única tecla admitida para guardar es Enter
+            // Si está enfocado en un input de guardado manual, la única tecla admitida para guardar es Enter.
+            // Excepción deliberada: el guardado manual sigue funcionando aunque haya un overlay abierto.
             if (!(manualState && esEnter)) {
                 return;
             }
+        } else if (isTimerKeyboardBlocked({ contenedor, doc: document, isEditable })) {
+            // Con un overlay, bottom sheet o nav abiertos, el teclado del timer
+            // queda capturado: Space no arma/detiene y Escape no aborta solves.
+            return;
         }
 
         // Si la inserción manual está encendida, se bloquea el uso de la barra espaciadora para cronometrar
@@ -492,22 +498,42 @@ export function eventosTimer() {
         presionInicio = null;
     }
 
-    document.addEventListener("keyup", (e) => {
-        // Si editar está encendido, cancela de raíz cualquier alteración en la UI
-        if (isEditable) return;
+    // Reinicia el estado de pulsación cuando una liberación de Space es
+    // interceptada por la UI bloqueante. Evita arranques diferidos del timer
+    // cuando se abre un overlay con Space presionado y se suelta después.
+    function resetPressState() {
+        presionado = false;
+        presionInicio = null;
+        isArmed = false;
 
-        if (
+        if (enInspeccion) preparandoDesdeInspeccion = false;
+
+        if (!corriendo && !enInspeccion) {
+            cronometro.style.color = "#f5f5f5";
+            if (ocultar_elementos) ocultar_elementos.classList.remove("activo");
+        }
+    }
+
+    document.addEventListener("keyup", (e) => {
+        if (e.code !== "Space") return;
+
+        const esInput =
             document.activeElement.tagName === "INPUT" ||
             document.activeElement.tagName === "TEXTAREA" ||
             document.activeElement.isContentEditable ||
-            document.activeElement === notacion
+            document.activeElement === notacion;
+
+        // Cualquier estado de UI bloqueante (edición, foco en campos, overlays,
+        // sheets o nav) descarta la liberación y limpia pulsaciones armadas.
+        if (
+            esInput ||
+            isTimerKeyboardBlocked({ contenedor, doc: document, isEditable })
         ) {
+            resetPressState();
             return;
         }
 
-        if (e.code === "Space") {
-            handleRelease();
-        }
+        handleRelease();
     });
 
     /* =========================================================
@@ -519,14 +545,7 @@ export function eventosTimer() {
 
     function isInteractive(el) {
         return el.closest(
-            "button, select, textarea, input, .fila_front, .navbar, .promedios, .hamburger-btn, .stats-inline, .sheet-handle--stats, .overlay_card, .config-overlay, .cubo",
-        );
-    }
-
-    function sheetIsOpen() {
-        return !!(
-            document.querySelector(".fila_front.open") ||
-            document.querySelector(".promedios.expanded")
+            `button, select, textarea, input, .fila_front, .navbar, .promedios, .hamburger-btn, .stats-inline, .sheet-handle--stats, ${BLOCKING_OVERLAY_SELECTOR}, .cubo`,
         );
     }
 
@@ -537,7 +556,7 @@ export function eventosTimer() {
             manualState ||
             isInteractive(e.target) ||
             bloqueoInicio ||
-            sheetIsOpen()
+            hasOpenBottomSheet(document)
         )
             return;
         e.preventDefault();
@@ -550,7 +569,7 @@ export function eventosTimer() {
             isEditable ||
             manualState ||
             isInteractive(e.target) ||
-            sheetIsOpen()
+            hasOpenBottomSheet(document)
         )
             return;
         e.preventDefault();
@@ -558,14 +577,10 @@ export function eventosTimer() {
     });
 
     touchZone.addEventListener("touchcancel", () => {
-        presionado = false;
-        presionInicio = null;
-        isArmed = false;
+        resetPressState();
         if (!corriendo && !enInspeccion) {
             clearInterval(intervalo);
             cronometro.textContent = "0.00";
-            cronometro.style.color = "#f5f5f5";
-            if (ocultar_elementos) ocultar_elementos.classList.remove("activo");
         }
     });
 }
