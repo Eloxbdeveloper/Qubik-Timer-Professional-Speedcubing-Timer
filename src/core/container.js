@@ -13,6 +13,8 @@ import { SettingsService } from "../application/services/settings_service.js";
 import { MigrationService } from "../application/services/migration_service.js";
 import { ExportService } from "../application/services/export_service.js";
 import { ImportService } from "../application/services/import_service.js";
+import { BrowserWakeLockProvider } from "../infrastructure/browser/wake_lock_provider.js";
+import { WakeLockService } from "../application/services/wake_lock_service.js";
 
 /**
  * Composition Root: construye el grafo de dependencias e inyecta
@@ -26,6 +28,8 @@ export function createContainer(db = createDatabase()) {
   const settingsRepository = new DexieSettingsRepository(db);
   const migrationRepository = new DexieMigrationRepository(db);
   const importRepository = new DexieImportRepository(db);
+
+  const wakeLockProvider = new BrowserWakeLockProvider();
 
   const solveService = new SolveService(solveRepository);
   const sessionService = new SessionService(sessionRepository);
@@ -44,6 +48,7 @@ export function createContainer(db = createDatabase()) {
     settingsService,
     importRepository,
   });
+  const wakeLockService = new WakeLockService(wakeLockProvider);
 
   return Object.freeze({
     db,
@@ -58,6 +63,7 @@ export function createContainer(db = createDatabase()) {
     migrationService,
     exportService,
     importService,
+    wakeLockService,
   });
 }
 

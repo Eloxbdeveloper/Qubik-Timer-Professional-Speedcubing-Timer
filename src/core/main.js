@@ -53,6 +53,25 @@ async function iniciarApp() {
     // Aplica la configuración persistida del cronómetro (modo manual, ocultar tiempo, inspección)
     await checkManualInput();
     await refreshManualState();
+
+    // Mantiene la pantalla despierta mientras la app está visible y el usuario interactúa.
+    const wakeLockService = container.wakeLockService;
+
+    function ensureWakeLock() {
+        wakeLockService.ensureActive().catch(() => {});
+    }
+
+    ensureWakeLock();
+
+    ["pointerdown", "keydown", "touchstart", "click"].forEach((type) => {
+        document.addEventListener(type, ensureWakeLock, { once: true, passive: true });
+    });
+
+    document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") {
+            ensureWakeLock();
+        }
+    });
 }
 
 iniciarApp()
