@@ -149,6 +149,82 @@ test("acepta solves con id duplicado (se resuelve en importacion)", () => {
   assert.equal(result.solves.length, 2);
 });
 
+// --- Duplicados de sesion ---
+
+test("rechaza dos sesiones con la misma tripleta event/modality/name", () => {
+  assert.throws(
+    () => validateImportPayload(validPayload({ sessions: [validSession(), validSession()] })),
+    /Session at index 1 duplicates session at index 0: "Session 1" for 3x3x3\/standard/,
+  );
+});
+
+test("rechaza tres o mas sesiones con la misma tripleta", () => {
+  assert.throws(
+    () =>
+      validateImportPayload(
+        validPayload({ sessions: [validSession(), validSession(), validSession()] }),
+      ),
+    /Session at index 1 duplicates session at index 0/,
+  );
+});
+
+test("acepta sesiones con mismo nombre pero distinto evento", () => {
+  const result = validateImportPayload(
+    validPayload({
+      sessions: [
+        validSession({ event: "3x3x3", modality: "standard", name: "S" }),
+        validSession({ event: "2x2x2", modality: "standard", name: "S" }),
+      ],
+      solves: [validSolve({ event: "3x3x3", modality: "standard", sessionName: "S" })],
+    }),
+  );
+  assert.equal(result.sessions.length, 2);
+});
+
+test("acepta sesiones con mismo nombre y evento pero distinta modalidad", () => {
+  const result = validateImportPayload(
+    validPayload({
+      sessions: [
+        validSession({ event: "3x3x3", modality: "standard", name: "S" }),
+        validSession({ event: "3x3x3", modality: "blindfolded", name: "S" }),
+      ],
+      solves: [validSolve({ event: "3x3x3", modality: "standard", sessionName: "S" })],
+    }),
+  );
+  assert.equal(result.sessions.length, 2);
+});
+
+test("rechaza sesiones duplicadas que solo difieren en espacios", () => {
+  assert.throws(
+    () =>
+      validateImportPayload(
+        validPayload({
+          sessions: [
+            validSession({ name: "Session 1" }),
+            validSession({ name: "  Session 1  " }),
+          ],
+        }),
+      ),
+    /Session at index 1 duplicates session at index 0: "Session 1" for 3x3x3\/standard/,
+  );
+});
+
+test("rechaza payload mixto con sesiones validas y una duplicada", () => {
+  assert.throws(
+    () =>
+      validateImportPayload(
+        validPayload({
+          sessions: [
+            validSession({ name: "A" }),
+            validSession({ name: "B" }),
+            validSession({ name: "A" }),
+          ],
+        }),
+      ),
+    /Session at index 2 duplicates session at index 0: "A" for 3x3x3\/standard/,
+  );
+});
+
 test("rechaza solve huerfano", () => {
   assert.throws(
     () =>

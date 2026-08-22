@@ -36,7 +36,40 @@ export class DexieImportRepository extends ImportRepository {
       /** @type {Map<string, number>} */
       const sessionIds = new Map(existingSessionIds);
 
+      /**
+       * Cache por combo de las sesiones existentes dentro de la transaccion,
+       * para detectar duplicados creados concurrentemente sin repetir lecturas.
+       * @type {Map<string, {name:string}[]>}
+       */
+      const comboSessions = new Map();
+
+      /** Claves de sesion ya insertadas en esta transaccion (defensa en profundidad). */
+      const createdKeys = new Set();
+
       for (const session of sessionsToCreate) {
+        const key = sessionKey(session);
+        if (createdKeys.has(key)) {
+          throw new Error(
+            `Duplicate session "${session.name}" for ${session.event}/${session.modality}`,
+          );
+        }
+
+        const comboKey = `${session.event}|${session.modality}`;
+        let existing = comboSessions.get(comboKey);
+        if (existing === undefined) {
+          existing = await this.#db.sessions
+            .where("[event+modality]")
+            .equals([session.event, session.modality])
+            .toArray();
+          comboSessions.set(comboKey, existing);
+        }
+
+        if (existing.some((s) => s.name === session.name)) {
+          throw new Error(
+            `Session "${session.name}" for ${session.event}/${session.modality} already exists`,
+          );
+        }
+
         const dto = createSessionDto({
           event: session.event,
           modality: session.modality,
@@ -45,7 +78,9 @@ export class DexieImportRepository extends ImportRepository {
           updatedAt: session.updatedAt,
         });
         const id = await this.#db.sessions.add(dto);
-        sessionIds.set(sessionKey(dto), id);
+        sessionIds.set(key, id);
+        createdKeys.add(key);
+        existing.push({ name: dto.name });
         sessionsImported++;
       }
 

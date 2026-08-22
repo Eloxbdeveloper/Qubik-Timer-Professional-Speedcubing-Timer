@@ -297,6 +297,64 @@ test("respeta limite maximo de sesiones por combo", async () => {
   assert.equal(result.warnings.length, 1);
 });
 
+// --- Sesiones duplicadas intra-payload (BUG-03) ---
+
+test("rechaza archivo con sesiones duplicadas y no escribe nada", async () => {
+  const services = createTestServices();
+  const importService = createImportService(services);
+
+  const payload = buildPayload({
+    sessions: [
+      { event: "3x3x3", modality: "standard", name: "Session 1", createdAt: 1, updatedAt: 2 },
+      { event: "3x3x3", modality: "standard", name: "Session 1", createdAt: 3, updatedAt: 4 },
+    ],
+  });
+
+  await assert.rejects(
+    () => importService.import(JSON.stringify(payload)),
+    /Session at index 1 duplicates session at index 0/,
+  );
+
+  const sessions = await services.sessionService.listAll();
+  assert.equal(sessions.length, 0);
+  const solves = await services.solveService.findByIds(["11111111-1111-4111-9111-111111111111"]);
+  assert.equal(solves.length, 0);
+});
+
+test("rechazo por sesiones duplicadas no afecta datos existentes", async () => {
+  const services = createTestServices();
+  const importService = createImportService(services);
+
+  const existing = await services.sessionService.createSession({
+    event: "3x3x3",
+    modality: "standard",
+    name: "Existing",
+  });
+  await services.solveService.addSolve({
+    sessionId: existing.id,
+    event: "3x3x3",
+    modality: "standard",
+    timeMs: 5_000,
+    scramble: "KEEP",
+    penalty: null,
+  });
+
+  const payload = buildPayload({
+    sessions: [
+      { event: "3x3x3", modality: "standard", name: "Session 1", createdAt: 1, updatedAt: 2 },
+      { event: "3x3x3", modality: "standard", name: "Session 1", createdAt: 3, updatedAt: 4 },
+    ],
+  });
+
+  await assert.rejects(() => importService.import(JSON.stringify(payload)));
+
+  const sessions = await services.sessionService.listAll();
+  assert.equal(sessions.length, 1);
+  const stillExisting = await services.solveService.listForSession(existing.id);
+  assert.equal(stillExisting.length, 1);
+  assert.equal(stillExisting[0].scramble, "KEEP");
+});
+
 // --- Adversarial / edge case tests below ---
 
 function payloadWithSessionAndSolve(sessionOverrides = {}, solveOverrides = {}) {

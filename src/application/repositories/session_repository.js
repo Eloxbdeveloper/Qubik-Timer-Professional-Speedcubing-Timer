@@ -70,4 +70,15 @@ export class SessionRepository {
   async deleteCascade(id) {
     throw new Error("SessionRepository#deleteCascade is not implemented");
   }
+
+  /**
+   * Fusiona sesiones duplicadas dentro del mismo combo (misma tripleta
+   * event+modality+name). Mueve todos los solves a la sesión sobreviviente
+   * (menor id) y borra las cáscaras duplicadas. Idempotente: retorna 0 si
+   * no hay duplicados.
+   * @returns {Promise<{ merged: number }>} Número de grupos duplicados fusionados.
+   */
+  async mergeDuplicates() {
+    throw new Error("SessionRepository#mergeDuplicates is not implemented");
+  }
 }

@@ -23,12 +23,25 @@ async function iniciarApp() {
         console.error("Migración fallida:", migracion.error);
     }
 
+    // Limpieza one-time de sesiones duplicadas causadas por versiones anteriores
+    // (BUG-03) o provenientes de la migración legacy. Idempotente: si no hay
+    // duplicados no realiza escrituras.
+    await container.sessionService.mergeDuplicateSessions();
+
     // Seed de sesiones por defecto (solo si la tabla de sesiones está vacía)
     await container.sessionService.seedDefaults();
 
-    // Restaura la sesión activa persistida; si no existe (instalación nueva),
+    // Restaura (o inicializa) la sesión activa persistida. Si no existe
+    // (instalación nueva) o apuntaba a una sesión borrada en la limpieza,
     // activa la primera sesión del primer combo.
     let activo = await loadActive();
+    if (activo) {
+      try {
+        await container.sessionService.assertSessionExists(activo.sessionId);
+      } catch {
+        activo = null;
+      }
+    }
     if (!activo) {
         const sesiones = await container.sessionService.listByCombo(
             EVENTS[0],

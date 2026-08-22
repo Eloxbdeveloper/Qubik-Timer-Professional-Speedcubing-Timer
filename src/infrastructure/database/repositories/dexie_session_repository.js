@@ -68,4 +68,38 @@ export class DexieSessionRepository extends SessionRepository {
       await this.#db.sessions.delete(id);
     });
   }
+
+  /** @inheritDoc */
+  async mergeDuplicates() {
+    return this.#db.transaction("rw", this.#db.sessions, this.#db.solves, async () => {
+      const dtos = await this.#db.sessions.toArray();
+      /** @type {Map<string, number[]>} */
+      const groups = new Map();
+
+      for (const dto of dtos) {
+        const key = `${dto.event}|${dto.modality}|${dto.name}`;
+        if (!groups.has(key)) {
+          groups.set(key, []);
+        }
+        groups.get(key).push(dto.id);
+      }
+
+      let merged = 0;
+      for (const ids of groups.values()) {
+        if (ids.length < 2) continue;
+        ids.sort((a, b) => a - b);
+        const [keeper, ...orphans] = ids;
+
+        await this.#db.solves
+          .where("sessionId")
+          .anyOf(orphans)
+          .modify({ sessionId: keeper });
+
+        await this.#db.sessions.bulkDelete(orphans);
+        merged++;
+      }
+
+      return { merged };
+    });
+  }
 }

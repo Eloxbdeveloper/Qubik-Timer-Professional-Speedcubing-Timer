@@ -125,6 +125,16 @@ export class SessionService {
   }
 
   /**
+   * Fusiona sesiones duplicadas dentro de cada combo (misma tripleta
+   * event+modality+name). Mueve todos los solves a la sesión con menor id y
+   * elimina las cáscaras vacías. Idempotente.
+   * @returns {Promise<{ merged: number }>}
+   */
+  async mergeDuplicateSessions() {
+    return this.#repository.mergeDuplicates();
+  }
+
+  /**
    * @param {number} id
    * @returns {Promise<Session>}
    */

@@ -89,18 +89,49 @@ test("ADV-CONC-01: importaciones paralelas con misma sesion y UUIDs disjuntos", 
   const svc = freshServices(); const imp = mkImport(svc);
   const pA = payload(2, [mkSession("A")], [mkSolve(nextUuid(),"A")]);
   const pB = payload(2, [mkSession("A")], [mkSolve(nextUuid(),"A")]);
-  // En fake-indexeddb, cada transaccion es atomica pero la segunda puede
-  // intentar insertar la misma sesion y fallar con ConstraintError.
-  let threw = false;
-  try {
-    await Promise.all([imp.import(JSON.stringify(pA)), imp.import(JSON.stringify(pB))]);
-  } catch(e) { threw = true; }
+  // La guarda en transaccion + reintentos debe converger a una unica sesion
+  // con los dos solves; ninguna importacion debe lanzar al usuario.
+  await assert.doesNotReject(
+    () => Promise.all([imp.import(JSON.stringify(pA)), imp.import(JSON.stringify(pB))]),
+  );
   const sessions = await svc.sessionService.listAll();
-  const solves0 = sessions.length>0 ? await svc.solveService.listForSession(sessions[0].id) : [];
-  const solves1 = sessions.length>1 ? await svc.solveService.listForSession(sessions[1].id) : [];
-  const totalSolves = solves0.length + solves1.length;
-  // Si no lanzo, debe haber 1 sesion con 2 solves. Si lanzo, quedo inconsistente.
-  console.log("[CONC-01] threw=" + threw + " sessions=" + sessions.length + " totalSolves=" + totalSolves);
+  assert.equal(sessions.length, 1, "debe quedar exactamente 1 sesion");
+  const solves = await svc.solveService.listForSession(sessions[0].id);
+  assert.equal(solves.length, 2, "los solves de ambas importaciones deben unirse");
+});
+
+test("ADV-CONC-01b: importaciones paralelas con sesion compartida y tres solves disjuntos", async () => {
+  const svc = freshServices(); const imp = mkImport(svc);
+  const sessions = [mkSession("Shared")];
+  const solves = [
+    mkSolve(nextUuid(), "Shared"),
+    mkSolve(nextUuid(), "Shared"),
+    mkSolve(nextUuid(), "Shared"),
+  ];
+  const payloads = solves.map((solve) =>
+    payload(2, sessions, [solve]),
+  );
+  await assert.doesNotReject(
+    () => Promise.all(payloads.map((p) => imp.import(JSON.stringify(p)))),
+  );
+  const resultSessions = await svc.sessionService.listAll();
+  assert.equal(resultSessions.length, 1, "debe quedar 1 sesion");
+  const resultSolves = await svc.solveService.listForSession(resultSessions[0].id);
+  assert.equal(resultSolves.length, 3, "debe acumular los 3 solves");
+});
+
+test("ADV-CONC-01c: importaciones paralelas reutilizan sesion existente sin crear duplicados", async () => {
+  const svc = freshServices(); const imp = mkImport(svc);
+  await svc.sessionService.createSession({ event: "3x3x3", modality: "standard", name: "Existing" });
+  const pA = payload(2, [mkSession("Existing")], [mkSolve(nextUuid(), "Existing")]);
+  const pB = payload(2, [mkSession("Existing")], [mkSolve(nextUuid(), "Existing")]);
+  await assert.doesNotReject(
+    () => Promise.all([imp.import(JSON.stringify(pA)), imp.import(JSON.stringify(pB))]),
+  );
+  const resultSessions = await svc.sessionService.listAll();
+  assert.equal(resultSessions.length, 1, "no debe crear sesiones adicionales");
+  const resultSolves = await svc.solveService.listForSession(resultSessions[0].id);
+  assert.equal(resultSolves.length, 2, "debe acumular los 2 solves en la existente");
 });
 
 test("ADV-CONC-02: importaciones paralelas mismo UUID y sesion - race condition", async () => {

@@ -73,6 +73,8 @@ export function validateImportPayload(raw) {
     validateSolve(item, index),
   );
 
+  assertNoDuplicateSessions(sessions);
+
   const settings = payload.settings !== undefined
     ? validateSettings(payload.settings)
     : undefined;
@@ -218,6 +220,22 @@ function validateAveragePrefs(prefs) {
     if (!AVERAGE_MODES.includes(prefs[key])) {
       throw new ValidationError(`Invalid mode for "${key}": "${prefs[key]}"`);
     }
+  }
+}
+
+function assertNoDuplicateSessions(sessions) {
+  const seen = new Map();
+  for (let index = 0; index < sessions.length; index++) {
+    const session = sessions[index];
+    const key = sessionKey(session.event, session.modality, session.name);
+    if (seen.has(key)) {
+      throw new ValidationError(
+        `Session at index ${index} duplicates session at index ${seen.get(
+          key,
+        )}: "${session.name}" for ${session.event}/${session.modality}`,
+      );
+    }
+    seen.set(key, index);
   }
 }
 
