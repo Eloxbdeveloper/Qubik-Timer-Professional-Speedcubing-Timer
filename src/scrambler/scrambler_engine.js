@@ -214,7 +214,11 @@ function mostrarPendiente(combo) {
         // Cambiamos el puzzle inmediatamente para no mostrar el scramble del
         // evento anterior sobre el puzzle nuevo (BUG-01 Caso A).
         twistyPlayer.setAttribute("puzzle", config.puzzleId);
-        twistyPlayer.removeAttribute("alg");
+        // Workaround para cubing.js: removeAttribute("alg") deja el alg interno
+        // como null, y luego canReuseValue dispara null.isIdentical(...) al
+        // llegar el siguiente scramble. Una cadena vacía pasa por el parser y
+        // evita el crash, con el mismo efecto visual (cubo sin movimientos).
+        twistyPlayer.setAttribute("alg", "");
     }
 
     notacion.classList.add("notacion--pendiente");
