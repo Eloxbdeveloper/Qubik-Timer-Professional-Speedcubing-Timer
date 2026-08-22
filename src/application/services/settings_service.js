@@ -78,7 +78,12 @@ export class SettingsService {
     return this.#repository.get(this.#keys.AVERAGE_PREFS, {});
   }
 
-  /** @param {object} prefs */
+  /**
+   * Actualiza las preferencias de promedios de forma parcial.
+   * Fusiona las preferencias recibidas con las ya persistidas; las demás
+   * preferencias existentes se conservan intactas.
+   * @param {object} prefs
+   */
   async setAveragePrefs(prefs) {
     for (const key of Object.keys(prefs)) {
       if (!AVERAGE_KEYS.includes(key)) {
@@ -88,7 +93,8 @@ export class SettingsService {
         throw new ValidationError(`Invalid mode for "${key}": "${prefs[key]}"`);
       }
     }
-    await this.#repository.set(this.#keys.AVERAGE_PREFS, prefs);
+    const current = await this.#repository.get(this.#keys.AVERAGE_PREFS, {});
+    await this.#repository.set(this.#keys.AVERAGE_PREFS, { ...current, ...prefs });
   }
 
   /**
