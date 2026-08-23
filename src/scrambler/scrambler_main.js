@@ -4,6 +4,9 @@ import { eventosTimer } from "./timer.js";
 // Importa el controlador periférico encargado de acoplar los clicks de la barra de herramientas del scramble
 import { eventosScramble } from "./render.js";
 
+// Importa el control de pantalla completa del visor principal (doble clic sobre .cubo)
+import { initCubeFullscreen } from "./cube_fullscreen.js";
+
 /*
  * Listener: 'DOMContentLoaded' sobre la ventana global (window)
  * Actúa como el orquestador principal de arranque de la aplicación. Garantiza que toda la estructura de nodos
@@ -15,6 +18,9 @@ window.addEventListener("DOMContentLoaded", () => {
 
     // Acopla los listeners interactivos correspondientes a los botones de manipulacion del scramble (Copia, Nuevo, Edicion)
     eventosScramble();
+
+    // Acopla el gesto de doble clic sobre .cubo para pantalla completa + panel de controles
+    initCubeFullscreen();
 
     /* ======================================================================
      SECCION: CONTROLES RESPONSIVE MOVIL (HAMBURGER + BOTTOM SHEETS)

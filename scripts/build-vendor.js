@@ -2,6 +2,7 @@ import { build } from "esbuild";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { patchTwistyCSS } from "./patch-twisty-css.js";
 
 const ROOT_DIR = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const OUTDIR = path.join(ROOT_DIR, "src", "vendor");
@@ -55,5 +56,18 @@ await build({
 });
 
 fs.appendFileSync(path.join(OUTDIR, "twisty.js"), PATCH_TWISTY_2D);
+
+// Tema oscuro del panel de controles (scrubber + botones) del visor.
+// El CSS vive en Shadow DOMs cerrados del bundle, por lo que se parchea
+// aquí mismo tras cada build para que no se pierda al regenerar.
+{
+    const rutaTwisty = path.join(OUTDIR, "twisty.js");
+    const contenido = fs.readFileSync(rutaTwisty, "utf8");
+    const parcheado = patchTwistyCSS(contenido);
+    if (parcheado === contenido) {
+        console.warn("⚠ El parche del panel no modificó el bundle (¿versión distinta de cubing.js?).");
+    }
+    fs.writeFileSync(rutaTwisty, parcheado);
+}
 
 console.log(`✓ Vendor bundles generados en src/vendor/`);
