@@ -4,6 +4,8 @@ import { downloadTextFile } from "../infrastructure/files/file_writer.js";
 import { readFileAsText } from "../infrastructure/files/file_reader.js";
 import { syncSelects } from "../sessions/sessions.js";
 import { hideSplash, showSplash } from "../utils/splash.js";
+import { refreshManualState, toggleManualUI } from "../scrambler/timer.js";
+import { refreshAveragePrefsUI } from "../averages/average_render.js";
 
 const dataButton = document.querySelector(".js-open-data-modal");
 
@@ -155,6 +157,20 @@ function buildImportSection(resultBox) {
       });
 
       await syncSelects();
+
+      // Resincroniza estado en memoria y UI con la configuración importada.
+      // Reusa los mecanismos existentes (refreshManualState, toggleManualUI,
+      // refreshAveragePrefsUI) para evitar desincronización sin recargar.
+      if (settingsCheckbox.checked) {
+        try {
+          await refreshManualState();
+          const config = await getContainer().settingsService.getConfig();
+          toggleManualUI(config.manualInput === true);
+          await refreshAveragePrefsUI();
+        } catch (syncError) {
+          console.warn("Settings UI sync after import failed:", syncError);
+        }
+      }
 
       const messages = [
         `Sessions: ${result.sessionsImported} imported, ${result.sessionsReused} reused, ${result.sessionsSkipped} skipped.`,

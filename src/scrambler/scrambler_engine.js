@@ -4,6 +4,7 @@ import { eventLabel } from "../sessions/combo.js";
 import { isEditable } from "./render.js";
 import { scrambleLocal } from "./scramble_local.js";
 import { createScrambleFlow } from "./scramble_flow.js";
+import { createNotacionErrorState } from "./scramble_validation.js";
 
 export const notacion = document.querySelector(".notacion");
 
@@ -18,6 +19,13 @@ function ajustarAlturaNotacion() {
 
 ajustarAlturaNotacion();
 window.addEventListener("resize", ajustarAlturaNotacion);
+
+// Estado de error visual (borde rojo) para la notación manual inválida.
+// La validación real la hace el parser del vendor; esto solo refleja el resultado.
+const estadoErrorNotacion = createNotacionErrorState({
+    elemento: notacion,
+    esEditable: () => !notacion.readOnly && isEditable,
+});
 
 const twistyPlayer = document.querySelector(".cubo twisty-player");
 const select_evento = document.querySelector(".select_evento");
@@ -54,6 +62,30 @@ async function esperarTwistyDefinido() {
         return false;
     }
 }
+
+/**
+ * Suscribe el estado de error de la notación a la validación del vendor.
+ * El parser de cubing.js emite `{ alg, issues }` por cada algoritmo asignado
+ * al visor (addFreshListener entrega además el valor actual al registrarse),
+ * lo que da feedback en tiempo real mientras el usuario escribe.
+ */
+async function suscribirValidacionNotacion() {
+    if (!(await esperarTwistyDefinido())) return;
+    try {
+        twistyPlayer.experimentalModel?.puzzleAlg?.addFreshListener(
+            (resultado) => {
+                estadoErrorNotacion.sincronizar(resultado?.issues);
+            },
+        );
+    } catch (err) {
+        console.warn(
+            "[scramble] Validación de notación no disponible en el vendor:",
+            err,
+        );
+    }
+}
+
+suscribirValidacionNotacion();
 
 /** Muestra un aviso en el área del cubo si el visor no está disponible. */
 function mostrarAvisoVisor() {
@@ -263,6 +295,15 @@ const flow = createScrambleFlow({
  */
 export function scramblePendiente() {
     return flow.estaPendiente();
+}
+
+/**
+ * Retira el estado visual de error de la notación.
+ * Debe llamarse al salir del modo de edición manual para que el textarea
+ * recupere exactamente su apariencia normal.
+ */
+export function limpiarErrorNotacion() {
+    estadoErrorNotacion.limpiar();
 }
 
 /**

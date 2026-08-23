@@ -183,6 +183,22 @@ export const crearPromedios = async () => {
 };
 
 /**
+ * Sincroniza los selectores de promedio con la configuración persistida y
+ * refresca la visualización. Centraliza la lógica de resincronización
+ * tras un import de settings para evitar desincronización UI ↔ estado.
+ */
+export async function refreshAveragePrefsUI() {
+    const prefs = await getContainer().settingsService.getAveragePrefs();
+    for (const key of Object.keys(MEDIA_N)) {
+        if (selects[key]) {
+            const modo = prefs[key] ?? "current";
+            selects[key].value = modo === "best" ? "Best" : "Current";
+        }
+    }
+    await promedios_front();
+}
+
+/**
  * Función de actualización rápida (Hot-Update).
  * Vuelve a calcular y renderizar los textos de los promedios en la pantalla sin tener que reconstruir los nodos HTML.
  * Es invocada tras finalizar un solve o al alternar los selectores de tipo de vista.

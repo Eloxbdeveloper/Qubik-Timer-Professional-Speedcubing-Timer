@@ -82,6 +82,15 @@
     border-radius: 10px;
 }
 
+/**
+ * Notación inválida durante la edición manual (BUG-20 / MIS-04).
+ * Requiere `.borde_textarea`, de modo que fuera del modo edición la
+ * apariencia del textarea permanece intacta; con entrada válida no se aplica.
+ */
+.notacion.borde_textarea.notacion--error {
+    border-color: #ff6b6b;
+}
+
 /* En escritorio la caja se centra verticalmente y el contenido fluye en columna,
    adaptándose a la altura del viewport (ni muy arriba ni muy abajo).
    bottom: 8vh sube ligeramente la caja centrada para que el cronómetro (el

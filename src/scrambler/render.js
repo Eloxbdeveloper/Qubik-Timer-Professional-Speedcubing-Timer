@@ -1,4 +1,8 @@
-import { scrambler, scramblePendiente } from "./scrambler_engine.js";
+import {
+    limpiarErrorNotacion,
+    scrambler,
+    scramblePendiente,
+} from "./scrambler_engine.js";
 
 const notacion = document.querySelector(".notacion");
 
@@ -26,7 +30,10 @@ export function eventosScramble() {
         notacion.classList.toggle("borde_textarea");
         if (isEditable)
             notacion.focus(); // Transfiere el foco del teclado directamente al campo de texto
-        else notacion.blur(); // Retira el foco del cursor del elemento actual
+        else {
+            notacion.blur(); // Retira el foco del cursor del elemento actual
+            limpiarErrorNotacion();
+        }
     });
 
     // === Botón 3: Copiar la combinación ===
@@ -55,6 +62,7 @@ document.addEventListener("click", (e) => {
         isEditable = false;
         notacion.readOnly = true;
         notacion.classList.remove("borde_textarea");
+        limpiarErrorNotacion();
         notacion.blur();
     }
 });

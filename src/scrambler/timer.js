@@ -77,17 +77,21 @@ export async function refreshManualState() {
     Alinea el texto del cronómetro si las flags mutaron en plena ejecución
     ========================================================= */
     if (prevManual === true && manualState === false) {
-        cronometro.textContent = "0.00";
-        cronometro.style.color = "#f5f5f5";
+        if (cronometro) {
+            cronometro.textContent = "0.00";
+            cronometro.style.color = "#f5f5f5";
+        }
         inicio = null;
     }
 
     if (prevHide === true && hideTimeState === false) {
-        if (cronometro.textContent === "--") {
-            cronometro.textContent = "0.00";
-            inicio = null;
+        if (cronometro) {
+            if (cronometro.textContent === "--") {
+                cronometro.textContent = "0.00";
+                inicio = null;
+            }
+            cronometro.style.color = "#f5f5f5";
         }
-        cronometro.style.color = "#f5f5f5";
     }
 }
 
@@ -140,6 +144,7 @@ async function guardarSolve(timeMs, penalty, scramble) {
    la transición oculto -> visible para no robar foco en el polling de main.js.
 ========================================================= */
 export function toggleManualUI(show) {
+    if (!cronometro || !manually_times) return;
     const wasVisible = manually_times.style.display === "flex";
 
     cronometro.style.display = show ? "none" : "flex";
