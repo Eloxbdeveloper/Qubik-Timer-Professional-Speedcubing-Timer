@@ -13,8 +13,7 @@
  * botón de fullscreen del panel de cubing.js actúe de forma nativa sobre el
  * mismo elemento y comparta estado con el doble clic.
  */
-import { cubo } from "./cube_render.js";
-import { twistyPlayer } from "./scrambler_engine.js";
+import { cubo, twistyPlayer } from "./scrambler_engine.js";
 
 // Panel visible solo durante la sesión de fullscreen y estado normal.
 const PANEL_FULLSCREEN = "bottom-row";
