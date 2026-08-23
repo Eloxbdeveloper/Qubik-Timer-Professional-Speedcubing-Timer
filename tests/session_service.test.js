@@ -36,7 +36,7 @@ test("mergeDuplicateSessions no hace nada cuando no hay duplicados", async () =>
 });
 
 test("mergeDuplicateSessions fusiona dos sesiones duplicadas en la de menor id", async () => {
-  const { sessionService, solveService } = createServices();
+  const { db, sessionService, solveService } = createServices();
 
   const keeper = await sessionService.createSession({
     event: "3x3x3",
@@ -48,7 +48,8 @@ test("mergeDuplicateSessions fusiona dos sesiones duplicadas en la de menor id",
     modality: "standard",
     name: "Session 2",
   });
-  await sessionService.renameSession(orphan.id, "Dup");
+  // Crear duplicado directo via DB para probar merge (evita validación de renameSession)
+  await db.sessions.update(orphan.id, { name: "Dup" });
 
   const keeperSolve = await solveService.addSolve({
     sessionId: keeper.id,
@@ -81,7 +82,7 @@ test("mergeDuplicateSessions fusiona dos sesiones duplicadas en la de menor id",
 });
 
 test("mergeDuplicateSessions fusiona tres sesiones duplicadas", async () => {
-  const { sessionService, solveService } = createServices();
+  const { db, sessionService, solveService } = createServices();
 
   const s1 = await sessionService.createSession({
     event: "3x3x3",
@@ -98,8 +99,8 @@ test("mergeDuplicateSessions fusiona tres sesiones duplicadas", async () => {
     modality: "standard",
     name: "Session 3",
   });
-  await sessionService.renameSession(s2.id, "Multi");
-  await sessionService.renameSession(s3.id, "Multi");
+  await db.sessions.update(s2.id, { name: "Multi" });
+  await db.sessions.update(s3.id, { name: "Multi" });
 
   const solve2 = await solveService.addSolve({
     sessionId: s2.id,
@@ -132,7 +133,7 @@ test("mergeDuplicateSessions fusiona tres sesiones duplicadas", async () => {
 });
 
 test("mergeDuplicateSessions es idempotente", async () => {
-  const { sessionService, solveService } = createServices();
+  const { db, sessionService, solveService } = createServices();
 
   const s1 = await sessionService.createSession({
     event: "3x3x3",
@@ -144,7 +145,7 @@ test("mergeDuplicateSessions es idempotente", async () => {
     modality: "standard",
     name: "Session 2",
   });
-  await sessionService.renameSession(s2.id, "Dup");
+  await db.sessions.update(s2.id, { name: "Dup" });
   await solveService.addSolve({
     sessionId: s2.id,
     event: "3x3x3",
@@ -166,7 +167,7 @@ test("mergeDuplicateSessions es idempotente", async () => {
 });
 
 test("mergeDuplicateSessions maneja duplicados en combos diferentes", async () => {
-  const { sessionService, solveService } = createServices();
+  const { db, sessionService, solveService } = createServices();
 
   const a1 = await sessionService.createSession({
     event: "3x3x3",
@@ -178,7 +179,7 @@ test("mergeDuplicateSessions maneja duplicados en combos diferentes", async () =
     modality: "standard",
     name: "Session 2",
   });
-  await sessionService.renameSession(a2.id, "Shared");
+  await db.sessions.update(a2.id, { name: "Shared" });
   await solveService.addSolve({
     sessionId: a2.id,
     event: "3x3x3",
@@ -198,7 +199,7 @@ test("mergeDuplicateSessions maneja duplicados en combos diferentes", async () =
     modality: "standard",
     name: "Session 2",
   });
-  await sessionService.renameSession(b2.id, "Shared");
+  await db.sessions.update(b2.id, { name: "Shared" });
   await solveService.addSolve({
     sessionId: b2.id,
     event: "4x4x4",
@@ -222,7 +223,7 @@ test("mergeDuplicateSessions maneja duplicados en combos diferentes", async () =
 });
 
 test("mergeDuplicateSessions borra huérfanas sin solves", async () => {
-  const { sessionService } = createServices();
+  const { db, sessionService } = createServices();
 
   const keeper = await sessionService.createSession({
     event: "3x3x3",
@@ -234,7 +235,7 @@ test("mergeDuplicateSessions borra huérfanas sin solves", async () => {
     modality: "standard",
     name: "Session 2",
   });
-  await sessionService.renameSession(orphan.id, "Dup");
+  await db.sessions.update(orphan.id, { name: "Dup" });
 
   const result = await sessionService.mergeDuplicateSessions();
   assert.equal(result.merged, 1);

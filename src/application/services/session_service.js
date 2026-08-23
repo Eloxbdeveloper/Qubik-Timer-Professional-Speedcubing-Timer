@@ -6,6 +6,7 @@ import {
   listCombos,
 } from "../../domain/constants.js";
 import {
+  DuplicateSessionError,
   LastSessionError,
   MaxSessionsReachedError,
   NotFoundError,
@@ -63,11 +64,30 @@ export class SessionService {
         `Max sessions reached (${MAX_SESSIONS_PER_EVENT}) for "${event}/${modality}"`,
       );
     }
+
+    let finalName;
+    if (name !== undefined && name !== null) {
+      finalName = validateSessionName(name);
+      const sessions = await this.#repository.listByCombo(event, modality);
+      if (sessions.some((s) => s.name === finalName)) {
+        throw new DuplicateSessionError(
+          `A session named "${finalName}" already exists in "${event}/${modality}"`,
+        );
+      }
+    } else {
+      // Auto-numeración evitando colisión con nombres existentes (p. ej. tras borrados)
+      const sessions = await this.#repository.listByCombo(event, modality);
+      const existingNames = new Set(sessions.map((s) => s.name));
+      let n = count + 1;
+      while (existingNames.has(`Session ${n}`) && n <= MAX_SESSIONS_PER_EVENT + sessions.length + 10) n++;
+      finalName = `Session ${n}`;
+    }
+
     const now = Date.now();
     const session = new Session({
       event,
       modality,
-      name: name ?? `Session ${count + 1}`,
+      name: finalName,
       createdAt: now,
       updatedAt: now,
     });
@@ -81,7 +101,16 @@ export class SessionService {
    */
   async renameSession(id, name) {
     const normalizedName = validateSessionName(name);
-    await this.assertSessionExists(id);
+    const session = await this.assertSessionExists(id);
+    const sessionsInCombo = await this.#repository.listByCombo(session.event, session.modality);
+    const duplicate = sessionsInCombo.find(
+      (s) => s.id !== id && s.name === normalizedName,
+    );
+    if (duplicate) {
+      throw new DuplicateSessionError(
+        `A session named "${normalizedName}" already exists in "${session.event}/${session.modality}"`,
+      );
+    }
     return this.#repository.rename(id, normalizedName);
   }
 

@@ -17,3 +17,5 @@ export class NotFoundError extends DomainError {}
 export class MaxSessionsReachedError extends DomainError {}
 
 export class LastSessionError extends DomainError {}
+
+export class DuplicateSessionError extends ValidationError {}
