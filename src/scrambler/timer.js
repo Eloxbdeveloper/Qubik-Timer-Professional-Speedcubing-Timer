@@ -4,7 +4,9 @@ import {
     hasOpenBottomSheet,
     isTimerKeyboardBlocked,
 } from "./ui_state.js";
-import { contenedor, refreshSolveList } from "../database/DB_render.js";
+import { contenedor, appendNewSolve } from "../database/DB_render.js";
+import { getSessionStatsCache } from "../averages/session_stats_cache.js";
+import { promedios_front } from "../averages/average_render.js";
 import { notacion, scramblePendiente } from "./scrambler_engine.js";
 import { getActiveCombo, getActiveSessionId } from "../sessions/active.js";
 import { getContainer } from "../core/container.js";
@@ -99,8 +101,9 @@ function resetPenalties() {
 
 /* =========================================================
    GUARDAR SOLVE
-   Persiste el solve en el container (solveService) y refresca
-   el historial y los promedios. Fire-and-forget.
+   Persiste el solve en el container (solveService), actualiza
+   el caché de estadísticas y añade la fila de forma incremental.
+   Fire-and-forget.
 ========================================================= */
 async function guardarSolve(timeMs, penalty, scramble) {
     try {
@@ -111,7 +114,7 @@ async function guardarSolve(timeMs, penalty, scramble) {
         // Regla WCA 9f1: los tiempos individuales se truncan a centésimas de segundo.
         const truncatedMs = Math.floor(timeMs / 10) * 10;
 
-        await getContainer().solveService.addSolve({
+        const solve = await getContainer().solveService.addSolve({
             sessionId,
             event: combo.event,
             modality: combo.modality,
@@ -120,7 +123,11 @@ async function guardarSolve(timeMs, penalty, scramble) {
             penalty,
         });
 
-        await refreshSolveList();
+        // Actualización incremental: caché + 1 fila + promedios (sin re-renderizar todo).
+        const cache = getSessionStatsCache();
+        cache.append(solve);
+        appendNewSolve(solve);
+        await promedios_front();
     } catch (error) {
         console.error("Error al guardar el solve:", error);
     }

@@ -326,9 +326,10 @@ btn_eliminar?.addEventListener("click", eliminarSesion);
 /**
  * Hidrata los selectores a partir del estado activo persistido.
  * Invocado en el arranque por main.js una vez que la base está lista.
+ * @param {{ skipReload?: boolean }} [opts]
  * @returns {Promise<void>}
  */
-export async function syncSelects() {
+export async function syncSelects(opts = {}) {
     poblarEventos();
 
     const combo = getCombo();
@@ -353,6 +354,8 @@ export async function syncSelects() {
     await refrescarSelectSesiones(event, modality);
 
     actualizarVisibilidadSelectorVisualizacion();
-    await recargarSolves();
+    if (!opts.skipReload) {
+        await recargarSolves();
+    }
     scrambler({ event, modality });
 }

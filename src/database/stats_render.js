@@ -2,13 +2,11 @@ import { contenedor } from "./DB_render.js";
 import { crearCard } from "./cards_render.js";
 import { getCombo } from "../sessions/sessions.js";
 import { comboLabel } from "../sessions/combo.js";
-import { getContainer } from "../core/container.js";
-import { getActiveSessionId } from "../sessions/active.js";
+import { getSessionStatsCache } from "../averages/session_stats_cache.js";
 import {
     toEffectiveTimes,
     meanOf3,
     averageOfN,
-    bestWindowAverage,
     sessionMean,
 } from "../domain/stats/wca_stats.js";
 import {
@@ -21,11 +19,79 @@ import { PENALTY } from "../domain/constants.js";
 /** Tamaño de ventana por métrica de promedio. */
 const MEDIA_N = { Mo3: 3, Ao5: 5, Ao12: 12, Ao25: 25, Ao50: 50, Ao100: 100 };
 
+/** Filas iniciales y bloque para el modal "Media". */
+const MEDIA_MODAL_WINDOW = 200;
+const MEDIA_MODAL_CHUNK = 200;
+
 /** Formatea un valor de estadística (ms) a su representación visual. */
 function formatStat(value) {
     if (value === null) return "--";
     if (value === "DNF") return "DNF";
     return formatAverageTime(value);
+}
+
+/**
+ * Renderiza un bloque de filas de solves dentro del modal de estadísticas.
+ * @param {HTMLElement} listStats
+ * @param {import("../domain/entities/solve.js").Solve[]} newestFirst
+ * @param {(number|null)[]} times
+ * @param {number} startIndex índice en newest-first donde empieza el bloque
+ * @param {number} count cuántas filas renderizar
+ * @param {HTMLElement | null} beforeNode nodo antes del cual insertar (null = al final)
+ */
+function renderModalRows(listStats, newestFirst, times, startIndex, count, beforeNode = null) {
+    const fragment = document.createDocumentFragment();
+    for (let i = 0; i < count; i++) {
+        const solveIndex = startIndex + i;
+        if (solveIndex >= newestFirst.length) break;
+        const solve = newestFirst[solveIndex];
+
+        const solveStats = document.createElement("div");
+        solveStats.classList.add("solve_stats");
+
+        const textList = document.createElement("div");
+        textList.classList.add("text_list");
+
+        const indexStats = document.createElement("span");
+        indexStats.classList.add("index_stats");
+
+        // Índice visual 1-based (1 = más antiguo).
+        const realIndex = times.length - solveIndex;
+        indexStats.textContent = realIndex + ". ";
+
+        const timeStats = document.createElement("span");
+        timeStats.classList.add("time_stats");
+
+        textList.append(indexStats, timeStats);
+
+        const btnView = document.createElement("button");
+        btnView.classList.add("btn_card_end");
+        btnView.textContent = "View Solve";
+
+        solveStats.append(textList, btnView);
+        fragment.appendChild(solveStats);
+
+        if (solve.isDnf) {
+            timeStats.textContent = "DNF";
+            timeStats.style.color = "red";
+        } else if (solve.penalty.value === PENALTY.PLUS_TWO) {
+            timeStats.textContent = formatTime(solve.effectiveTimeMs);
+            timeStats.style.color = "orange";
+        } else {
+            timeStats.textContent = formatTime(solve.effectiveTimeMs);
+            timeStats.style.color = "#00b85c";
+        }
+
+        btnView.addEventListener("click", async () => {
+            await crearCard(solve, false);
+        });
+    }
+
+    if (beforeNode) {
+        listStats.insertBefore(fragment, beforeNode);
+    } else {
+        listStats.appendChild(fragment);
+    }
 }
 
 /**
@@ -36,7 +102,7 @@ function calcularSegmento(stats, actual, newestFirst, times) {
     if (stats === "Media") {
         return {
             value: sessionMean(times),
-            solves: newestFirst.slice(),
+            solves: newestFirst,
             startIndex: 0,
         };
     }
@@ -50,7 +116,8 @@ function calcularSegmento(stats, actual, newestFirst, times) {
         return { value, solves: newestFirst.slice(0, n), startIndex: 0 };
     }
 
-    const best = bestWindowAverage(times, n);
+    const statsData = getSessionStatsCache().getStats();
+    const best = statsData.bestWindows[n];
     if (!best) {
         if (times.length >= n) {
             return {
@@ -75,12 +142,9 @@ function calcularSegmento(stats, actual, newestFirst, times) {
   diferenciando de forma lógica entre el promedio actual ("Current") y el mejor histórico ("Best").
 */
 export async function crearCardStats(stats, actual) {
-    const sessionId = getActiveSessionId();
-    const solves = sessionId
-        ? await getContainer().solveService.listForSession(sessionId)
-        : [];
-    const newestFirst = [...solves].reverse();
-    const times = toEffectiveTimes(newestFirst);
+    const cache = getSessionStatsCache();
+    const newestFirst = cache.solvesNewestFirst;
+    const times = cache.times;
 
     // Contenedor principal de fondo oscuro (modal/overlay) para bloquear la vista trasera
     const overlayCard = document.createElement("div");
@@ -154,53 +218,40 @@ export async function crearCardStats(stats, actual) {
         );
     }
 
-    // Renderizado secuencial de cada solve implicado en el promedio
-    for (let i = 0; i < segmento.length; i++) {
-        const solve = segmento[i];
+    if (stats === "Media") {
+        // Media de sesión: ventana con "Ver más" para no renderizar miles de filas.
+        let rendered = 0;
+        const loadMore = document.createElement("button");
+        loadMore.classList.add("btn_card_end", "media-load-more");
+        loadMore.type = "button";
 
-        const solveStats = document.createElement("div");
-        solveStats.classList.add("solve_stats");
+        const updateLoadMore = () => {
+            const remaining = newestFirst.length - rendered;
+            if (remaining <= 0) {
+                loadMore.remove();
+                return;
+            }
+            loadMore.textContent = `Ver más (${remaining} restantes)`;
+        };
 
-        const textList = document.createElement("div");
-        textList.classList.add("text_list");
-
-        const indexStats = document.createElement("span");
-        indexStats.classList.add("index_stats");
-
-        // Calcula el índice visual inequívoco del solve (1 = el más antiguo de la sesión;
-        // el solve más reciente obtiene el número mayor).
-        const realIndex = times.length - (startIndex + i);
-        indexStats.textContent = realIndex + ". ";
-
-        const timeStats = document.createElement("span");
-        timeStats.classList.add("time_stats");
-
-        textList.append(indexStats, timeStats);
-
-        // Botón interactivo para examinar los detalles específicos de este solve (scramble, cubo en 2D, etc.)
-        const btnView = document.createElement("button");
-        btnView.classList.add("btn_card_end");
-        btnView.textContent = "View Solve";
-
-        solveStats.append(textList, btnView);
-        listStats.appendChild(solveStats);
-
-        // Asigna estilos cromáticos y textos basados en las penalizaciones de cada solve interno
-        if (solve.isDnf) {
-            timeStats.textContent = "DNF";
-            timeStats.style.color = "red";
-        } else if (solve.penalty.value === PENALTY.PLUS_TWO) {
-            timeStats.textContent = formatTime(solve.effectiveTimeMs);
-            timeStats.style.color = "orange";
-        } else {
-            timeStats.textContent = formatTime(solve.effectiveTimeMs);
-            timeStats.style.color = "#00b85c";
-        }
-
-        // Dispara el visualizador de tarjetas generales al pulsar en ver solve (marcado como no modificable)
-        btnView.addEventListener("click", async () => {
-            await crearCard(solve, false);
+        loadMore.addEventListener("click", () => {
+            const next = Math.min(MEDIA_MODAL_CHUNK, newestFirst.length - rendered);
+            renderModalRows(listStats, newestFirst, times, rendered, next, loadMore);
+            rendered += next;
+            updateLoadMore();
         });
+
+        const initial = Math.min(MEDIA_MODAL_WINDOW, newestFirst.length);
+        renderModalRows(listStats, newestFirst, times, 0, initial);
+        rendered = initial;
+
+        if (newestFirst.length > initial) {
+            updateLoadMore();
+            listStats.appendChild(loadMore);
+        }
+    } else {
+        // AoN / Mo3: renderiza el segmento completo (siempre pequeño).
+        renderModalRows(listStats, newestFirst, times, startIndex, segmento.length);
     }
 
     // --- Enrutador de Categorías: Asigna el nombre descriptivo de la estadística ---

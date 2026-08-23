@@ -2,12 +2,11 @@ import { crearCardStats } from "../database/stats_render.js";
 import { crearCard } from "../database/cards_render.js";
 import { promedios_p, mediaSingle_p, selects } from "./average_state.js";
 import { getContainer } from "../core/container.js";
-import { getActiveSessionId } from "../sessions/active.js";
+import { getSessionStatsCache } from "./session_stats_cache.js";
 import {
     toEffectiveTimes,
     meanOf3,
     averageOfN,
-    bestWindowAverage,
     sessionMean,
     bestSingleEffective,
 } from "../domain/stats/wca_stats.js";
@@ -26,13 +25,10 @@ function formatStat(value) {
     return formatAverageTime(value);
 }
 
-/** Lee los solves de la sesión activa y sus tiempos efectivos (newest-first para promedios). */
-async function leerDatos() {
-    const sessionId = getActiveSessionId();
-    const solves = sessionId
-        ? await getContainer().solveService.listForSession(sessionId)
-        : [];
-    return { solves, times: toEffectiveTimes([...solves].reverse()) };
+/** Lee solves y tiempos efectivos desde el caché de sesión (newest-first). */
+function leerDatos() {
+    const cache = getSessionStatsCache();
+    return { solves: cache.solvesNewestFirst, times: cache.times };
 }
 
 /**
@@ -52,11 +48,13 @@ function valorActual(key, times) {
  * "--" solo cuando faltan solves; si ninguna ventana fue válida, el mejor
  * promedio es "DNF".
  */
-function valorMejor(key, times) {
+function valorMejor(key, bestWindows, totalCount) {
     const n = MEDIA_N[key];
-    if (times.length < n) return null;
-    const best = bestWindowAverage(times, n);
-    return best ? best.value : "DNF";
+    const best = bestWindows[n];
+    if (!best) {
+        return totalCount >= n ? "DNF" : null;
+    }
+    return best.value;
 }
 
 /**
@@ -65,7 +63,8 @@ function valorMejor(key, times) {
  */
 export const crearPromedios = async () => {
     const prefs = await getContainer().settingsService.getAveragePrefs();
-    const { solves, times } = await leerDatos();
+    const { solves, times } = leerDatos();
+    const stats = getSessionStatsCache().getStats();
 
     // Bloque estructural para los encabezados globales (Single y Media general)
     const dates = document.createElement("div");
@@ -73,7 +72,7 @@ export const crearPromedios = async () => {
 
     // Construcción y almacenamiento referencial del nodo de Mejor Tiempo Individual (Single PB)
     const h2Single = document.createElement("h2");
-    const single = bestSingleEffective(solves);
+    const single = stats.bestSingle;
     h2Single.textContent =
         "Single: " + (single ? formatTime(single.effectiveMs) : "--");
 
@@ -81,7 +80,7 @@ export const crearPromedios = async () => {
 
     // Construcción y almacenamiento referencial del nodo de Media de Sesión (Media acumulada)
     const h2Media = document.createElement("h2");
-    h2Media.textContent = "Mean: " + formatStat(sessionMean(times));
+    h2Media.textContent = "Mean: " + formatStat(stats.sessionMean);
 
     dates.appendChild(h2Single);
     dates.appendChild(h2Media);
@@ -131,7 +130,7 @@ export const crearPromedios = async () => {
 
         // Cálculo inicial según la preferencia de vista
         let num =
-            modo === "best" ? valorMejor(i, times) : valorActual(i, times);
+            modo === "best" ? valorMejor(i, stats.bestWindows, stats.count) : valorActual(i, times);
         p1.textContent = formatStat(num);
 
         boxPromedios.appendChild(prom1);
@@ -163,7 +162,7 @@ export const crearPromedios = async () => {
 
     // Listener para la Media de Sesión: Levanta el modal con el reporte completo de la sesión al hacer clic
     h2Media.addEventListener("click", async function () {
-        const { times: freshTimes } = await leerDatos();
+        const { times: freshTimes } = leerDatos();
         if (sessionMean(freshTimes) !== null) {
             crearCardStats("Media", true);
         }
@@ -172,7 +171,7 @@ export const crearPromedios = async () => {
     // Listener para el Single Individual: Al hacer clic, busca el objeto exacto de la resolución
     // y pinta una tarjeta con los detalles particulares (tiempo, scramble específico, penalización, etc.)
     async function single_obj() {
-        const { solves: freshSolves } = await leerDatos();
+        const { solves: freshSolves } = leerDatos();
         const best = bestSingleEffective(freshSolves);
         if (best) await crearCard(best.solve, false);
     }
@@ -190,16 +189,17 @@ export const crearPromedios = async () => {
  * Es invocada tras finalizar un solve o al alternar los selectores de tipo de vista.
  */
 export const promedios_front = async () => {
-    const { solves, times } = await leerDatos();
+    const { times } = leerDatos();
+    const stats = getSessionStatsCache().getStats();
 
     // Recalcula los indicadores de cabecera generales
-    const single = bestSingleEffective(solves);
+    const single = stats.bestSingle;
     if (mediaSingle_p[0])
         mediaSingle_p[0].textContent =
             "Single: " + (single ? formatTime(single.effectiveMs) : "--");
     if (mediaSingle_p[1])
         mediaSingle_p[1].textContent =
-            "Mean: " + formatStat(sessionMean(times));
+            "Mean: " + formatStat(stats.sessionMean);
 
     // Bucle de actualización reactiva por cada promedio configurado en la pantalla
     for (const key in MEDIA_N) {
@@ -207,12 +207,14 @@ export const promedios_front = async () => {
 
         // Evaluación dinámica del estado actual del combobox (select) de cada métrica
         if (selects[key] && selects[key].value === "Best") {
-            valor = valorMejor(key, times);
+            valor = valorMejor(key, stats.bestWindows, stats.count);
         } else {
             valor = valorActual(key, times);
         }
 
         // Actualización directa del texto del nodo correspondiente guardado en promedios_p
-        promedios_p[key].textContent = formatStat(valor);
+        if (promedios_p[key]) {
+            promedios_p[key].textContent = formatStat(valor);
+        }
     }
 };

@@ -80,21 +80,111 @@ export function averageOfN(times, n) {
 }
 
 /**
+ * Calcula el promedio de una ventana a partir de sus tiempos válidos ya
+ * ordenados y el número de DNFs. Equivalente a averageOfN pero sin volver a
+ * ordenar. Usado por el caché de sesión y por bestWindowAverage deslizante.
+ *
+ * @param {number[]} sortedValidAsc tiempos válidos ordenados ascendentemente
+ * @param {number} dnfCount número de DNFs en la ventana
+ * @param {3 | 5 | 12 | 25 | 50 | 100} n tamaño de ventana
+ * @returns {number | null}
+ */
+export function trimmedWindowMean(sortedValidAsc, dnfCount, n) {
+  const rule = AVERAGE_RULES[n];
+  if (!rule) throw new Error(`Unsupported average size: ${n}`);
+  if (sortedValidAsc.length + dnfCount !== n) {
+    throw new Error("Inconsistent window state");
+  }
+  if (dnfCount > rule.maxDnf) return null;
+
+  const worstToDrop = rule.worst - dnfCount;
+  const keptCount = n - rule.best - rule.worst;
+  if (keptCount <= 0) return null;
+
+  let sum = 0;
+  for (const value of sortedValidAsc) sum += value;
+
+  let dropBestSum = 0;
+  for (let i = 0; i < rule.best; i++) dropBestSum += sortedValidAsc[i];
+
+  let dropWorstSum = 0;
+  const len = sortedValidAsc.length;
+  for (let i = 0; i < worstToDrop; i++) dropWorstSum += sortedValidAsc[len - 1 - i];
+
+  return (sum - dropBestSum - dropWorstSum) / keptCount;
+}
+
+/**
+ * Inserta un valor numérico en un array ordenado ascendente.
+ * Complejidad O(n), n<=100, lo suficientemente rápido para ventanas WCA.
+ * @param {number[]} arr
+ * @param {number} value
+ */
+function insertSorted(arr, value) {
+  let i = 0;
+  while (i < arr.length && arr[i] <= value) i++;
+  arr.splice(i, 0, value);
+}
+
+/**
+ * Elimina una ocurrencia de un valor de un array ordenado ascendente.
+ * @param {number[]} arr
+ * @param {number} value
+ */
+function removeSorted(arr, value) {
+  const idx = arr.indexOf(value);
+  if (idx >= 0) arr.splice(idx, 1);
+}
+
+/**
  * Mejor ventana móvil de tamaño `n` (índice del inicio en el array, no float).
+ * Implementación deslizante O(n·w) con w<=100; produce exactamente el mismo
+ * resultado que el algoritmo naive de fuerza bruta.
  * @param {(number | null)[]} times Newest-first.
  * @param {number} n
  * @returns {{ value: number, startIndex: number } | null}
  */
 export function bestWindowAverage(times, n) {
   if (times.length < n) return null;
+  const rule = AVERAGE_RULES[n];
+  if (!rule) throw new Error(`Unsupported average size: ${n}`);
+
+  /** @type {number[]} */
+  let sortedValid = [];
+  let dnfCount = 0;
+
+  // Primera ventana (índice 0)
+  for (let i = 0; i < n; i++) {
+    const t = times[i];
+    if (t === null) dnfCount++;
+    else insertSorted(sortedValid, t);
+  }
+
   let best = null;
+  const evaluate = () => {
+    const value = trimmedWindowMean(sortedValid, dnfCount, n);
+    return value;
+  };
+
   for (let start = 0; start + n <= times.length; start++) {
-    const value = averageOfN(times.slice(start, start + n), n);
+    if (start > 0) {
+      // Deslizar: sale times[start - 1], entra times[start + n - 1]
+      const outgoing = times[start - 1];
+      if (outgoing === null) dnfCount--;
+      else removeSorted(sortedValid, outgoing);
+
+      const incoming = times[start + n - 1];
+      if (incoming === null) dnfCount++;
+      else insertSorted(sortedValid, incoming);
+    }
+
+    const value = evaluate();
     if (value === null) continue;
     if (best === null || value < best.value) {
       best = { value, startIndex: start };
     }
   }
+
   return best;
 }
 
@@ -139,6 +229,29 @@ export function sessionMean(times) {
   const kept = valid.slice(trim);
   if (dnf < trim) kept.splice(kept.length - (trim - dnf));
   return mean(kept);
+}
+
+/**
+ * Variante incremental de sessionMean: recibe los tiempos ya ordenados de
+ * forma ascendente, con los DNFs representados como `Infinity` al final.
+ * Produce el mismo resultado que sessionMean.
+ * @param {number[]} sortedAsc tiempos ordenados asc, DNF como Infinity
+ * @param {number} dnfCount
+ * @returns {number | "DNF" | null}
+ */
+export function sessionMeanFromSorted(sortedAsc, dnfCount) {
+  const total = sortedAsc.length;
+  if (total === 0) return null;
+
+  const trim = total < 5 ? 0 : Math.ceil(total * 0.05);
+  if (dnfCount > trim) return "DNF";
+
+  const kept = sortedAsc.slice(trim, total - trim);
+  if (kept.length === 0) return null;
+
+  let sum = 0;
+  for (const value of kept) sum += value;
+  return sum / kept.length;
 }
 
 /**

@@ -1,7 +1,9 @@
 import { getCombo } from "../sessions/sessions.js";
 import { comboLabel } from "../sessions/combo.js";
 import { getScrambleConfig, PENALTY, PLUS_TWO_MS } from "../domain/constants.js";
-import { contenedor, refreshSolveList } from "./DB_render.js";
+import { contenedor, removeSolveRow, repaintSolveRow } from "./DB_render.js";
+import { getSessionStatsCache } from "../averages/session_stats_cache.js";
+import { promedios_front } from "../averages/average_render.js";
 import { getContainer } from "../core/container.js";
 import { formatTime, formatSolveDate } from "../utils/solve_format.js";
 
@@ -133,23 +135,31 @@ export const crearCard = async (solve, modificable = true) => {
         btnDelete.addEventListener("click", async (e) => {
             e.target.closest(".overlay_card").remove()
             await getContainer().solveService.deleteSolve(solve.id)
-            await refreshSolveList()
+            getSessionStatsCache().remove(solve.id)
+            removeSolveRow(solve.id)
+            await promedios_front()
         })
 
         // Evento para conmutar el estado de DNF (Did Not Finish) en el container
         btnDNF.addEventListener("click", async () => {
             penaltyActual = penaltyActual === PENALTY.DNF ? PENALTY.NONE : PENALTY.DNF
             await getContainer().solveService.updatePenalty(solve.id, penaltyActual)
+            const updated = getSessionStatsCache().updatePenalty(solve.id, penaltyActual)
+            if (updated) solve = updated
             pintarCard()
-            await refreshSolveList()
+            repaintSolveRow(solve.id)
+            await promedios_front()
         })
 
         // Evento para conmutar la penalización de +2 segundos en el container
         btnMas2.addEventListener("click", async () => {
             penaltyActual = penaltyActual === PENALTY.PLUS_TWO ? PENALTY.NONE : PENALTY.PLUS_TWO
             await getContainer().solveService.updatePenalty(solve.id, penaltyActual)
+            const updated = getSessionStatsCache().updatePenalty(solve.id, penaltyActual)
+            if (updated) solve = updated
             pintarCard()
-            await refreshSolveList()
+            repaintSolveRow(solve.id)
+            await promedios_front()
         })
     } else {
         // Si no es modificable, agregamos el select directamente a btnsBottom para que se vea igual

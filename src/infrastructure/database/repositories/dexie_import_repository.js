@@ -97,6 +97,7 @@ export class DexieImportRepository extends ImportRepository {
         sessionsImported++;
       }
 
+      const solveDtosToCreate = [];
       for (const solve of solvesToCreate) {
         const sessionId = sessionIds.get(sessionKeyFromSolve(solve));
         if (sessionId === undefined) {
@@ -105,23 +106,25 @@ export class DexieImportRepository extends ImportRepository {
           );
         }
 
-        const dto = createSolveDto({
-          id: solve.id,
-          sessionId,
-          event: solve.event,
-          modality: solve.modality,
-          timeMs: solve.timeMs,
-          scramble: solve.scramble,
-          penalty: solve.penalty,
-          createdAt: solve.createdAt,
-          updatedAt: solve.updatedAt,
-        });
-        await this.#db.solves.add(dto);
-        solvesImported++;
+        solveDtosToCreate.push(
+          createSolveDto({
+            id: solve.id,
+            sessionId,
+            event: solve.event,
+            modality: solve.modality,
+            timeMs: solve.timeMs,
+            scramble: solve.scramble,
+            penalty: solve.penalty,
+            createdAt: solve.createdAt,
+            updatedAt: solve.updatedAt,
+          }),
+        );
       }
+      await bulkAddInChunks(this.#db.solves, solveDtosToCreate, 5000);
+      solvesImported += solveDtosToCreate.length;
 
-      for (const solve of solvesToUpdate) {
-        const dto = createSolveDto({
+      const solveDtosToUpdate = solvesToUpdate.map((solve) =>
+        createSolveDto({
           id: solve.id,
           sessionId: solve.sessionId,
           event: solve.event,
@@ -131,19 +134,10 @@ export class DexieImportRepository extends ImportRepository {
           penalty: solve.penalty,
           createdAt: solve.createdAt,
           updatedAt: solve.updatedAt,
-        });
-        await this.#db.solves.update(dto.id, {
-          sessionId: dto.sessionId,
-          event: dto.event,
-          modality: dto.modality,
-          timeMs: dto.timeMs,
-          scramble: dto.scramble,
-          penalty: dto.penalty,
-          createdAt: dto.createdAt,
-          updatedAt: dto.updatedAt,
-        });
-        solvesUpdated++;
-      }
+        }),
+      );
+      await bulkPutInChunks(this.#db.solves, solveDtosToUpdate, 5000);
+      solvesUpdated += solveDtosToUpdate.length;
 
       return { sessionsImported, solvesImported, solvesUpdated };
     });
@@ -156,4 +150,31 @@ function sessionKey(session) {
 
 function sessionKeyFromSolve(solve) {
   return `${solve.event}|${solve.modality}|${solve.sessionName}`;
+}
+
+/**
+ * bulkAdd por chunks para evitar el coste de miles de awaits secuenciales
+ * dentro de una transacción.
+ * @param {Dexie.Table} table
+ * @param {object[]} items
+ * @param {number} chunkSize
+ */
+async function bulkAddInChunks(table, items, chunkSize) {
+  for (let i = 0; i < items.length; i += chunkSize) {
+    const chunk = items.slice(i, i + chunkSize);
+    await table.bulkAdd(chunk);
+  }
+}
+
+/**
+ * bulkPut por chunks.
+ * @param {Dexie.Table} table
+ * @param {object[]} items
+ * @param {number} chunkSize
+ */
+async function bulkPutInChunks(table, items, chunkSize) {
+  for (let i = 0; i < items.length; i += chunkSize) {
+    const chunk = items.slice(i, i + chunkSize);
+    await table.bulkPut(chunk);
+  }
 }

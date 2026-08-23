@@ -75,6 +75,44 @@ test("bestWindowAverage omite ventanas inválidas", () => {
     assert.deepEqual(best, { value: 11000, startIndex: 1 });
 });
 
+test("bestWindowAverage deslizante coincide con fuerza bruta (propiedad)", () => {
+    // Generador determinista para reproducibilidad.
+    let seed = 42;
+    const rnd = () => {
+        seed = (seed * 9301 + 49297) % 233280;
+        return seed / 233280;
+    };
+
+    function bruteBestWindow(times, n) {
+        let best = null;
+        for (let start = 0; start + n <= times.length; start++) {
+            const value = averageOfN(times.slice(start, start + n), n);
+            if (value === null) continue;
+            if (best === null || value < best.value) {
+                best = { value, startIndex: start };
+            }
+        }
+        return best;
+    }
+
+    for (let run = 0; run < 200; run++) {
+        const len = Math.floor(rnd() * 150) + 3;
+        const times = Array.from({ length: len }, () =>
+            rnd() < 0.12 ? null : Math.floor(rnd() * 60000) + 1000,
+        );
+        for (const n of [3, 5, 12, 25, 50, 100]) {
+            if (len < n) continue;
+            const sliding = bestWindowAverage(times, n);
+            const brute = bruteBestWindow(times, n);
+            assert.deepEqual(
+                sliding,
+                brute,
+                `mismatch len=${len} n=${n} run=${run}`,
+            );
+        }
+    }
+});
+
 test("bestSingleEffective ignora DNFs y devuelve la referencia del Solve", () => {
     const solves = [solve(1200), solve(1500), solve(null)];
     const best = bestSingleEffective(solves);

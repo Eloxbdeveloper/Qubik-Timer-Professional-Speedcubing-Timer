@@ -2,6 +2,7 @@ import { getContainer } from "./container.js";
 import { loadActive, saveActive } from "../sessions/active.js";
 import { syncSelects } from "../sessions/sessions.js";
 import { crearPromedios } from "../averages/average_render.js";
+import { refreshSolveList } from "../database/DB_render.js";
 import { checkManualInput } from "../configuration/create_config_overlay.js";
 import { refreshManualState } from "../scrambler/timer.js";
 import { EVENTS, MODALITY } from "../domain/constants.js";
@@ -57,11 +58,18 @@ async function iniciarApp() {
         }
     }
 
-    // Construye el panel de promedios (necesita la sesión activa resuelta)
+    // Sincroniza los selectores sin recargar el historial todavía.
+    await syncSelects({ skipReload: true });
+
+    // Construye el panel de promedios antes de cargar solves.
+    // Si el caché está vacío mostrará placeholders; refreshSolveList() lo
+    // actualizará justo después. Esto evita que promedios_front() intente
+    // escribir en nodos que aún no existen.
     await crearPromedios();
 
-    // Sincroniza los selectores y renderiza el historial de la sesión activa
-    await syncSelects();
+    // Carga el caché de estadísticas y renderiza la ventana inicial del historial
+    // (una sola lectura de la sesión activa).
+    await refreshSolveList();
 
     // Aplica la configuración persistida del cronómetro (modo manual, ocultar tiempo, inspección)
     await checkManualInput();

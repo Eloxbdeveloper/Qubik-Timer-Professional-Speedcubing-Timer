@@ -34,11 +34,9 @@ export class DexieSolveRepository extends SolveRepository {
     const dtos = await this.#db.solves
       .where("sessionId")
       .equals(sessionId)
-      .sortBy("createdAt")
-      .reverse()
-      .limit(limit)
-      .toArray();
-    return dtos.map(dtoToSolve);
+      .sortBy("createdAt");
+    const recent = dtos.slice(-limit).reverse();
+    return recent.map(dtoToSolve);
   }
 
   /** @inheritDoc */
