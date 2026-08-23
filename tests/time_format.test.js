@@ -72,10 +72,15 @@ test("parseManualEntry rechaza el tiempo 0", () => {
     assert.equal(parseManualEntry("000"), null);
 });
 
-test("parseManualEntry respeta el límite de 1 hora", () => {
+test("parseManualEntry respeta el límite de 99:59:59.99", () => {
     assert.deepEqual(parseManualEntry("600000"), { timeMs: 3600000, penalty: null });
-    assert.equal(parseManualEntry("600001"), null);
-    assert.equal(parseManualEntry("3600010"), null);
     assert.deepEqual(parseManualEntry("1:00:00"), { timeMs: 3600000, penalty: null });
-    assert.equal(parseManualEntry("1:00:01"), null);
+    assert.deepEqual(parseManualEntry("1:00:01"), { timeMs: 3601000, penalty: null });
+    assert.deepEqual(parseManualEntry("600001"), { timeMs: 3600010, penalty: null });
+    assert.deepEqual(parseManualEntry("3600010"), { timeMs: 21600100, penalty: null });
+    // Límite superior 99:59:59.99
+    assert.deepEqual(parseManualEntry("99:59:59.99"), { timeMs: 359999990, penalty: null });
+    assert.equal(parseManualEntry("100:00:00.00"), null);
+    assert.equal(parseManualEntry("99:59:59.991"), null);
+    assert.equal(parseManualEntry("100:00:00"), null);
 });

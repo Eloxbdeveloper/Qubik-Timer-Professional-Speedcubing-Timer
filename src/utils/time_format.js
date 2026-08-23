@@ -1,7 +1,7 @@
 /*
  * Helpers de parseo y formateo de tiempos en milisegundos nativos.
  * Fuente única de verdad para convertir entre ms (almacenamiento) y las
- * cadenas que ve el usuario ("SS.SS", "M:SS.SS", "H:MM:SS.SS").
+ * cadenas que ve el usuario ("SS.CS", "MM:SS.CS", "HH:MM:SS.CS").
  * Módulo puro: sin DOM ni IndexedDB, seguro de importar desde cualquier capa.
  */
 
@@ -81,8 +81,8 @@ export function parseToMs(input) {
 /**
  * Formatea milisegundos a la cadena de cronómetro:
  * - < 60 s: "SS.CC"           (ej: "9.43")
- * - < 1 h : "M:SS.CC"         (ej: "1:02.45")
- * - >= 1 h: "H:MM:SS.CC"      (ej: "1:05:32.10")
+ * - < 1 h : "MM:SS.CC"        (ej: "01:02.45")
+ * - >= 1 h: "HH:MM:SS.CC"     (ej: "01:05:32.10")
  * @param {number} ms
  * @returns {string}
  */
@@ -102,10 +102,14 @@ export function formatMsToTime(ms) {
     const segStr = segundos < 10 ? "0" + segundos : String(segundos);
 
     if (horas > 0) {
-        const minStr = minutos < 10 ? "0" + minutos : String(minutos);
-        return `${horas}:${minStr}:${segStr}.${centStr}`;
+        const minStr = String(minutos).padStart(2, "0");
+        const hourStr = String(horas).padStart(2, "0");
+        return `${hourStr}:${minStr}:${segStr}.${centStr}`;
     }
-    if (minutos > 0) return `${minutos}:${segStr}.${centStr}`;
+    if (minutos > 0) {
+        const minStr = String(minutos).padStart(2, "0");
+        return `${minStr}:${segStr}.${centStr}`;
+    }
     return `${segundos}.${centStr}`;
 }
 

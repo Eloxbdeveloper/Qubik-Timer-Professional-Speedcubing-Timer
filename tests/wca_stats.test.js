@@ -176,8 +176,8 @@ test("sessionTotal devuelve null sin solves", () => {
 test("formatTime formatea tiempos WCA", () => {
     assert.equal(formatTime(12540), "12.54");
     assert.equal(formatTime(890), "0.89");
-    assert.equal(formatTime(65570), "1:05.57");
-    assert.equal(formatTime(60000), "1:00.00");
+    assert.equal(formatTime(65570), "01:05.57");
+    assert.equal(formatTime(60000), "01:00.00");
     assert.equal(formatTime(null), "DNF");
     assert.equal(formatTime(0), "0.00");
 });

@@ -142,8 +142,8 @@ export const PENALTY_VALUES = Object.freeze([PENALTY.PLUS_TWO, PENALTY.DNF]);
 /** Penalización en milisegundos que se suma a un solve "+2". */
 export const PLUS_TWO_MS = 2000;
 
-/** Límite superior aceptado en la entrada manual (1 hora) en milisegundos. */
-export const MAX_MANUAL_TIME_MS = 1 * 60 * 60 * 1000;
+/** Límite superior aceptado en la entrada manual (99:59:59.99) en milisegundos. */
+export const MAX_MANUAL_TIME_MS = 99 * 60 * 60 * 1000 + 59 * 60 * 1000 + 59 * 1000 + 990;
 
 /** Umbral mínimo de pulsación (hold) para armar el cronómetro, en milisegundos. */
 export const MIN_HOLD_MS = 300;
