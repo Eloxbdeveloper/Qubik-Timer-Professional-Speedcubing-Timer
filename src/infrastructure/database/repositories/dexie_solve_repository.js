@@ -1,6 +1,5 @@
 import { SolveRepository } from "../../../application/repositories/solve_repository.js";
 import { solveToDto, dtoToSolve } from "../mappers/solve_mapper.js";
-import { createSolveDto } from "../dto/solve_dto.js";
 
 /**
  * Implementación de SolveRepository sobre Dexie.

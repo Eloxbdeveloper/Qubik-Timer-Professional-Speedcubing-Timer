@@ -4,7 +4,6 @@ import { getCombo } from "../sessions/sessions.js";
 import { comboLabel } from "../sessions/combo.js";
 import { getSessionStatsCache } from "../averages/session_stats_cache.js";
 import {
-    toEffectiveTimes,
     meanOf3,
     averageOfN,
     sessionMean,

@@ -1,9 +1,6 @@
-import { movesRL, movesUD, movesFB } from "./rotations.js";
-import { colors } from "./cube_render.js";
 import { getCombo } from "../sessions/sessions.js";
 import { getScrambleConfig } from "../domain/constants.js";
 import { eventLabel } from "../sessions/combo.js";
-import { cubo } from "./cube_render.js";
 import { isEditable } from "./render.js";
 import { scrambleLocal } from "./scramble_local.js";
 import { createScrambleFlow } from "./scramble_flow.js";
@@ -21,27 +18,6 @@ function ajustarAlturaNotacion() {
 
 ajustarAlturaNotacion();
 window.addEventListener("resize", ajustarAlturaNotacion);
-
-export const moves = [
-    "R",
-    "R'",
-    "R2",
-    "L",
-    "L'",
-    "L2",
-    "U",
-    "U'",
-    "U2",
-    "D",
-    "D'",
-    "D2",
-    "F",
-    "F'",
-    "F2",
-    "B",
-    "B'",
-    "B2",
-];
 
 const twistyPlayer = document.querySelector(".cubo twisty-player");
 const select_evento = document.querySelector(".select_evento");

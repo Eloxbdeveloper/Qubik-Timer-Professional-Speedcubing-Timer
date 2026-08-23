@@ -1,6 +1,5 @@
 import { Solve } from "../domain/entities/solve.js";
 import { Penalty } from "../domain/values/penalty.js";
-import { PENALTY } from "../domain/constants.js";
 import {
   toEffectiveTimes,
   bestSingleEffective,

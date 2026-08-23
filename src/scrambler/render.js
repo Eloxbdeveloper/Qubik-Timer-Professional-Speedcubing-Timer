@@ -1,5 +1,4 @@
 import { scrambler, scramblePendiente } from "./scrambler_engine.js";
-import { cubo } from "./cube_render.js";
 
 const notacion = document.querySelector(".notacion");
 

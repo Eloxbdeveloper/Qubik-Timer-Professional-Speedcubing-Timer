@@ -1,28 +1,8 @@
-// Importa la referencia viva del contenedor estructural del cubo en el DOM
-import { cubo } from "./cube_render.js";
-
-// Importa los componentes motores encargados de la traducción, reinicio y lectura del scramble
-import { scrambler, notacion } from "./scrambler_engine.js";
-
 // Importa la función ejecutora que mapea los estados de pulsación del teclado (Espacio) para el cronómetro
 import { eventosTimer } from "./timer.js";
 
 // Importa el controlador periférico encargado de acoplar los clicks de la barra de herramientas del scramble
 import { eventosScramble } from "./render.js";
-
-/*
- * Listener: 'input' sobre el campo notacion
- * Escucha en tiempo real cada modificación tipográfica efectuada por el usuario dentro del textarea.
- * Tokeniza la cadena de texto y redibuja de forma reactiva la mezcla en el modelo del cubo 2D.
- */
-notacion.addEventListener("input", () => {
-    // Captura el string completo del flujo de texto actual presente en el input
-    let value = notacion.value;
-
-    // Segmenta la cadena de texto usando los espacios en blanco como delimitadores para compilar un array de movimientos
-
-    // Reinterpreta y procesa el nuevo vector de movimientos manuales sobre las pegatinas del DOM
-});
 
 /*
  * Listener: 'DOMContentLoaded' sobre la ventana global (window)
@@ -179,14 +159,26 @@ window.addEventListener("DOMContentLoaded", () => {
         if (ao12El && ao12Val) ao12Val.textContent = ao12El.textContent;
     }
 
-    // Observer: detecta cuando se renderizan los promedios en el DOM
+    // Observer: detecta cuando se renderizan los promedios en el DOM.
+    // Los quick-stats solo son visibles en mobile (<=1000px), por lo que en
+    // desktop el callback hace early-return para evitar trabajo innecesario.
     if (promedios) {
         const statsObserver = new MutationObserver(() => {
+            if (!mobileMQ.matches) return;
             updateQuickStats();
         });
         statsObserver.observe(promedios, { childList: true, subtree: true });
     }
 
-    // Llamada inicial por si los promedios ya estan renderizados
-    updateQuickStats();
+    // Sincronizacion unica al entrar al breakpoint movil: los promedios pueden
+    // haber cambiado mientras stats-inline permanecio oculto en desktop.
+    const syncQuickStats = (e) => {
+        if (e.matches) updateQuickStats();
+    };
+    if (mobileMQ.addEventListener)
+        mobileMQ.addEventListener("change", syncQuickStats);
+    else mobileMQ.addListener(syncQuickStats); // fallback Safari < 14
+
+    // Llamada inicial unicamente si arrancamos ya en mobile
+    if (mobileMQ.matches) updateQuickStats();
 });

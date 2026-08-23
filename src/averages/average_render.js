@@ -4,7 +4,6 @@ import { promedios_p, mediaSingle_p, selects } from "./average_state.js";
 import { getContainer } from "../core/container.js";
 import { getSessionStatsCache } from "./session_stats_cache.js";
 import {
-    toEffectiveTimes,
     meanOf3,
     averageOfN,
     sessionMean,

@@ -1,7 +1,6 @@
 import { ImportRepository } from "../../../application/repositories/import_repository.js";
 import { Session } from "../../../domain/entities/session.js";
 import { Solve } from "../../../domain/entities/solve.js";
-import { Penalty } from "../../../domain/values/penalty.js";
 import { MAX_SESSIONS_PER_EVENT } from "../../../domain/constants.js";
 import { createSessionDto } from "../dto/session_dto.js";
 import { createSolveDto } from "../dto/solve_dto.js";
