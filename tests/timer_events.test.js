@@ -352,6 +352,57 @@ describe("timer events (BUG-07 / TIM-06)", () => {
         assert.equal(addedSolves.length, 0); // abortado, NO persistido
     });
 
+    it("BUG-16: Escape durante el armado (rojo, <MIN_HOLD_MS) cancela el hold y restaura la UI", () => {
+        keyDown();
+        assert.equal(cronometro.style.color, COLOR_ARMED);
+        assert.equal(ocultarEl.classList.contains("activo"), true);
+
+        keyDown("Escape");
+        assert.equal(cronometro.style.color, COLOR_IDLE);
+        assert.equal(ocultarEl.classList.contains("activo"), false);
+
+        keyUp(); // liberación posterior a la cancelación no inicia nada
+        mock.timers.tick(400);
+        assert.equal(addedSolves.length, 0);
+
+        // Sanity: el estado interno quedó limpio; una pulsación nueva arma normal
+        keyDown();
+        assert.equal(cronometro.style.color, COLOR_ARMED);
+        mock.timers.tick(100);
+        keyUp(); // falso arranque intencional, resetea
+        assert.equal(cronometro.style.color, COLOR_IDLE);
+    });
+
+    it("BUG-16: Escape durante el armado válido (verde, tecla aún apoyada) también cancela", () => {
+        keyDown();
+        mock.timers.tick(MIN_HOLD_MS + 10);
+        assert.equal(cronometro.style.color, COLOR_READY); // verde = listo para disparar
+
+        keyDown("Escape");
+        assert.equal(cronometro.style.color, COLOR_IDLE);
+        assert.equal(ocultarEl.classList.contains("activo"), false);
+
+        // CRÍTICO: soltar Space tras la cancelación NO debe iniciar el solve
+        keyUp();
+        mock.timers.tick(500);
+        assert.equal(addedSolves.length, 0);
+    });
+
+    it("BUG-16: tras cancelar con Escape un hold completo posterior arranca normalmente", () => {
+        keyDown();
+        mock.timers.tick(MIN_HOLD_MS + 10);
+        keyDown("Escape");
+        keyUp();
+        assert.equal(addedSolves.length, 0);
+
+        startSolveKeystroke(); // hold + liberación estándares
+        assert.equal(corriendoTexto(), "0.00");
+        mock.timers.tick(150);
+        assert.equal(corriendoTexto(), "0.15");
+
+        keyDown("Escape"); // limpieza final
+    });
+
     it("overlay bloqueante intercepta el keyup, resetea la pulsación y no deja bloqueos residuales", () => {
         keyDown();
         assert.equal(cronometro.style.color, COLOR_ARMED); // armado

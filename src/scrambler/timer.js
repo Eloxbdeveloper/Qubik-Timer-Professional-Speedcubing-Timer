@@ -397,23 +397,33 @@ export function eventosTimer() {
         }
 
         // Botón de escape de emergencia (Escape): Interrumpe y aborta de cuajo penalizaciones de inspección o solves accidentales
-        if (e.code === "Escape" && (corriendo || enInspeccion)) {
-            clearInterval(intervalo);
-            clearInterval(intervaloInspeccion);
+        if (e.code === "Escape") {
+            // BUG-16 / TIM-10: un hold de Space en curso (armándose en rojo o ya
+            // válido en verde) se cancela reutilizando resetPressState, que limpia
+            // la pulsación y restaura color/difuminado para que soltar Space después
+            // no dispare el arranque. La señal correcta es `presionado`, no `isArmed`:
+            // isArmed vuelve a false al cruzar MIN_HOLD_MS con la tecla aún apoyada.
+            if (presionado && !corriendo && !enInspeccion) {
+                resetPressState();
+            } else if (corriendo || enInspeccion) {
+                clearInterval(intervalo);
+                clearInterval(intervaloInspeccion);
 
-            corriendo = false;
-            enInspeccion = false;
-            timerActivo = false;
-            preparandoDesdeInspeccion = false;
-            presionado = false;
-            presionInicio = null;
-            ignoreNextRelease = false;
+                corriendo = false;
+                enInspeccion = false;
+                timerActivo = false;
+                preparandoDesdeInspeccion = false;
+                presionado = false;
+                presionInicio = null;
+                ignoreNextRelease = false;
 
-            resetPenalties();
-            cronometro.textContent = "0.00";
-            cronometro.style.color = "#f5f5f5";
+                resetPenalties();
+                cronometro.textContent = "0.00";
+                cronometro.style.color = "#f5f5f5";
 
-            if (ocultar_elementos) ocultar_elementos.classList.remove("activo");
+                if (ocultar_elementos)
+                    ocultar_elementos.classList.remove("activo");
+            }
         }
     });
 
