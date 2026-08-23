@@ -3,6 +3,7 @@ import { getContainer } from "../core/container.js";
 import { downloadTextFile } from "../infrastructure/files/file_writer.js";
 import { readFileAsText } from "../infrastructure/files/file_reader.js";
 import { syncSelects } from "../sessions/sessions.js";
+import { hideSplash, showSplash } from "../utils/splash.js";
 
 const dataButton = document.querySelector(".js-open-data-modal");
 
@@ -71,12 +72,15 @@ function buildExportSection(resultBox) {
   btnExport.textContent = "Download JSON";
 
   btnExport.addEventListener("click", async () => {
+    showSplash("Exporting your data…");
     try {
       const { filename, content } = await getContainer().exportService.export();
       downloadTextFile(content, filename);
       showResult(resultBox, "Export downloaded successfully.", false);
     } catch (error) {
       showResult(resultBox, `Export failed: ${error.message}`, true);
+    } finally {
+      hideSplash();
     }
   });
 
@@ -143,6 +147,7 @@ function buildImportSection(resultBox) {
       return;
     }
 
+    showSplash("Importing your data…");
     try {
       const content = await readFileAsText(file);
       const result = await getContainer().importService.import(content, {
@@ -166,6 +171,8 @@ function buildImportSection(resultBox) {
       showResult(resultBox, messages.join("\n"), false);
     } catch (error) {
       showResult(resultBox, `Import failed: ${error.message}`, true);
+    } finally {
+      hideSplash();
     }
   });
 

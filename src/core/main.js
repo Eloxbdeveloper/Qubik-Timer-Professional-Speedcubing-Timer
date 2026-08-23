@@ -1,4 +1,5 @@
 import { getContainer } from "./container.js";
+import { hideSplash } from "../utils/splash.js";
 import { loadActive, saveActive } from "../sessions/active.js";
 import { syncSelects } from "../sessions/sessions.js";
 import { crearPromedios } from "../averages/average_render.js";
@@ -102,5 +103,5 @@ iniciarApp()
     .finally(() => {
         // El arranque terminó: desvanece el splash de carga para que la
         // interfaz (panel de promedios incluido) sea interactiva.
-        document.querySelector(".app-splash")?.classList.add("hidden");
+        hideSplash();
     });
