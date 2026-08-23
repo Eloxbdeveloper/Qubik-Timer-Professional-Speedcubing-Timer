@@ -11,7 +11,7 @@ import { notacion, scramblePendiente } from "./scrambler_engine.js";
 import { getActiveCombo, getActiveSessionId } from "../sessions/active.js";
 import { getContainer } from "../core/container.js";
 import { formatMsToTime, parseManualEntry } from "../utils/time_format.js";
-import { PENALTY } from "../domain/constants.js";
+import { PENALTY, MIN_HOLD_MS } from "../domain/constants.js";
 
 // Captura de nodos clave de la UI interactiva del timer
 export const cronometro = document.querySelector(".time");
@@ -212,7 +212,10 @@ export function eventosTimer() {
     let corriendo = false;
     let enInspeccion = false;
     let preparandoDesdeInspeccion = false;
-    let bloqueoInicio = false;
+    // Guarda semántica post-stop: marca que el próximo release pertenece a la
+    // pulsación que detuvo el solve y debe descartarse. No bloquea nuevas
+    // pulsaciones válidas (reemplaza al antiguo cerrojo temporal de 950 ms).
+    let ignoreNextRelease = false;
     let isArmed = false;
 
     // CONTROL DE DUPLICADOS: Evita la fuga de memoria y la sobreposición destructiva de listeners globales
@@ -282,11 +285,10 @@ export function eventosTimer() {
             resetPenalties();
             menuScramble[0].click(); // Genera automáticamente el nuevo scramble consecutivo
 
-            // Bloqueo técnico de retardo (950ms) para neutralizar arranques accidentales al soltar bruscamente
-            bloqueoInicio = true;
-            setTimeout(() => {
-                bloqueoInicio = false;
-            }, 950);
+            // Marca la liberación de ESTA pulsación como la única a descartar:
+            // evita que su keyup/touchend lance el siguiente solve, sin castigar
+            // pulsaciones nuevas (BUG-07 / TIM-06).
+            ignoreNextRelease = true;
             return;
         }
 
@@ -299,7 +301,7 @@ export function eventosTimer() {
         }
 
         // CASO 3: Estado estacionario en reposo -> Preparando el arranque directo (Cambio cromático de advertencia a Rojo)
-        if (!enInspeccion && !corriendo && !presionado && !bloqueoInicio) {
+        if (!enInspeccion && !corriendo && !presionado) {
             presionado = true;
             presionInicio = Date.now();
             isArmed = true;
@@ -307,7 +309,7 @@ export function eventosTimer() {
             cronometro.style.color = "red";
             if (ocultar_elementos) ocultar_elementos.classList.add("activo"); // Aplica difuminado cinematográfico en el fondo
 
-            // Bucle asíncrono de microtemporización encargado de verificar el delay técnico de seguridad (250ms)
+            // Bucle asíncrono de microtemporización encargado de verificar el delay técnico de seguridad (MIN_HOLD_MS)
             const verificar = setInterval(() => {
                 const duracion = Date.now() - presionInicio;
 
@@ -318,8 +320,8 @@ export function eventosTimer() {
                     return;
                 }
 
-                // Si supera el umbral oficial (250ms), el timer se considera "armado de forma válida" y cambia a Verde
-                if (duracion >= 250) {
+                // Si supera el umbral oficial (MIN_HOLD_MS), el timer se considera "armado de forma válida" y cambia a Verde
+                if (duracion >= MIN_HOLD_MS) {
                     cronometro.style.color = "green";
                     clearInterval(verificar);
                     isArmed = false;
@@ -359,7 +361,9 @@ export function eventosTimer() {
         if (manualState && e.code === "Space") return;
 
         if (e.code === "Space") {
-            handlePress(e);
+            // Filtra auto-repeats del SO: solo una pulsación física nueva
+            // puede armar/detener el timer (cada press tiene su único release).
+            if (!e.repeat) handlePress(e);
             return;
         }
 
@@ -398,6 +402,7 @@ export function eventosTimer() {
             preparandoDesdeInspeccion = false;
             presionado = false;
             presionInicio = null;
+            ignoreNextRelease = false;
 
             resetPenalties();
             cronometro.textContent = "0.00";
@@ -413,9 +418,13 @@ export function eventosTimer() {
 
     // Funcion compartida: logica de liberacion (teclado Space + touch)
     function handleRelease() {
-        // Si el cerrojo post-solve sigue retenido por tiempo, resetea la estética y detiene el flujo
-        if (bloqueoInicio) {
+        // Consume la guarda de la interacción que detuvo el solve: su liberación
+        // se descarta por completo y no puede iniciar un solve nuevo.
+        if (ignoreNextRelease) {
+            ignoreNextRelease = false;
             presionado = false;
+            presionInicio = null;
+            isArmed = false;
             cronometro.style.color = "#f5f5f5";
             return;
         }
@@ -448,7 +457,7 @@ export function eventosTimer() {
         const duracion = presionInicio ? Date.now() - presionInicio : 0;
 
         // === SUB-MÁQUINA: DISPARAR ETAPA DE INSPECCIÓN O ARRANQUE DIRECTO (Desde Reposo Válido) ===
-        if (!corriendo && !enInspeccion && duracion >= 250) {
+        if (!corriendo && !enInspeccion && duracion >= MIN_HOLD_MS) {
             if (manualState) return;
 
             // Opción A: Inicializa la cuenta regresiva estricta de 15 segundos de la WCA
@@ -493,7 +502,7 @@ export function eventosTimer() {
             isArmed = false;
         }
 
-        // Caso Borde: El usuario soltó la barra de espacio antes de cumplir el requisito mínimo de 250ms (Falso arranque)
+        // Caso Borde: El usuario soltó la barra de espacio antes de cumplir el requisito mínimo (MIN_HOLD_MS) -> Falso arranque
         if (isArmed && !corriendo) {
             cronometro.style.color = "#f5f5f5";
             isArmed = false;
@@ -512,6 +521,7 @@ export function eventosTimer() {
         presionado = false;
         presionInicio = null;
         isArmed = false;
+        ignoreNextRelease = false;
 
         if (enInspeccion) preparandoDesdeInspeccion = false;
 
@@ -562,7 +572,6 @@ export function eventosTimer() {
             isEditable ||
             manualState ||
             isInteractive(e.target) ||
-            bloqueoInicio ||
             hasOpenBottomSheet(document)
         )
             return;

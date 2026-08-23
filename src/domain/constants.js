@@ -145,6 +145,9 @@ export const PLUS_TWO_MS = 2000;
 /** Límite superior aceptado en la entrada manual (1 hora) en milisegundos. */
 export const MAX_MANUAL_TIME_MS = 1 * 60 * 60 * 1000;
 
+/** Umbral mínimo de pulsación (hold) para armar el cronómetro, en milisegundos. */
+export const MIN_HOLD_MS = 300;
+
 /** @param {string} event @returns {boolean} */
 export function isEvent(event) {
     return EVENTS.includes(event);
