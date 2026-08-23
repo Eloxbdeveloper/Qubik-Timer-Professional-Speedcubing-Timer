@@ -9,6 +9,7 @@ import {
     MAX_SESSIONS_PER_EVENT,
 } from "../domain/constants.js";
 import { getContainer } from "../core/container.js";
+import { ValidationError } from "../domain/errors.js";
 import {
     getActiveCombo,
     getActiveSessionId,
@@ -237,9 +238,18 @@ async function renombrarSesion() {
     if (nuevoNombre === null) return;
 
     const limpio = nuevoNombre.trim();
-    if (!limpio) return;
 
-    await getContainer().sessionService.renameSession(sessionId, limpio);
+    try {
+        await getContainer().sessionService.renameSession(sessionId, limpio);
+    } catch (error) {
+        if (error instanceof ValidationError) {
+            mostrarAvisoSesion(error.message);
+        } else {
+            console.error("Error al renombrar la sesión:", error);
+        }
+        return;
+    }
+
     await refrescarSelectSesiones(combo.event, combo.modality);
 }
 
