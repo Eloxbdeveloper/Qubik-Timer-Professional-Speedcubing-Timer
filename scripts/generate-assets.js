@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 const ROOT_DIR = path.resolve(import.meta.dirname, "..");
-const EXCLUDE_DIRS = ["src/multimedia"];
+const EXCLUDE_DIRS = [];
 const ROOT_FILES = ["index.html", "manifest.json", "sw.js"];
 
 function walkDir(dir, relativePath = "") {

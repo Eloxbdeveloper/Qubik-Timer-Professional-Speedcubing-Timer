@@ -5,8 +5,8 @@
 Qubik Timer is a web application designed for formal speedcubing practice under conditions equivalent to official competition environments. Speedcubing consists of solving a Rubik’s Cube in the shortest possible time using official scrambles while recording each attempt in order to analyze performance through regulated statistical metrics.
 
 <p align="center">
-  <img src="./src/multimedia/Speedcubing.gif" width="300">
-  <img src="./src/multimedia/Aplicacion.png" width="341">
+  <img src="./multimedia/Speedcubing.gif" width="300">
+  <img src="./multimedia/Aplicacion.png" width="341">
 </p>
 
 The application reproduces this complete competitive workflow within a digital environment. It generates valid scrambles, measures the time of each solve using controlled activation logic, records every solution in persistent storage, and calculates official statistics that update in real time. Each new record immediately impacts the visible averages without requiring the application to reload. The system is designed not only as a timer, but as a comprehensive environment for training and performance analysis.
@@ -20,14 +20,14 @@ Qubik Timer is developed entirely in Vanilla JavaScript (ES Modules), without fr
 The cube model, the scramble generator, the competitive timer, and the regulated statistics system are implemented using proprietary algorithmic logic. No graphical engines or external mathematical libraries are used; the entire simulation is based on indexed structures and deterministic state transformations.
 
 <p align="center">
-  <img src="./src/multimedia/Javascript.png" width="200">
-  <img src="./src/multimedia/IndexedDB.png" width="200">
+  <img src="./multimedia/Javascript.png" width="200">
+  <img src="./multimedia/IndexedDB.png" width="200">
 </p>
 
 For persistence, IndexedDB is used — the browser’s native database designed for structured and high-volume storage. The system defines two main object stores:
 
-* cube3x3: stores each solve with its time, scramble, date, and penalty states.
-* promDB: stores the persistent configuration of Average of X metrics (actual/best).
+- cube3x3: stores each solve with its time, scramble, date, and penalty states.
+- promDB: stores the persistent configuration of Average of X metrics (actual/best).
 
 ---
 
@@ -38,7 +38,7 @@ The system implements a mathematical model of a 3x3 Rubik’s Cube visually repr
 Although the representation is two-dimensional, the internal logic accurately replicates the physical behavior of a real three-dimensional cube. Each sticker is represented through classes indicating its color. Internally, the cube is not manipulated as an image, but as an indexed structure where each position represents a specific sticker.
 
 <p align="center">
-  <img src="./src/multimedia/Cubo.gif" width="400">
+  <img src="./multimedia/Cubo.gif" width="400">
 </p>
 
 Movement functions operate on indices representing specific positions within that structure. When a move is executed — R, L, U, D, F, B and their inverse or double variants — the system mathematically swaps the color classes between the corresponding indices. This simulates the real rotation of the selected face and the adjacent layers affected by the turn.
@@ -56,7 +56,7 @@ The generator does not produce arbitrary unrestricted sequences. It incorporates
 These constraints ensure that each scramble is clean, non-reducible, and representative of a real competitive environment. The goal is to maintain technical integrity and avoid artificially weak scrambles.
 
 <p align="center">
-  <img src="./src/multimedia/Generador.png" width="550">
+  <img src="./multimedia/Generador.png" width="550">
 </p>
 
 The generated scramble is inserted into an input that parses each move in real time. Every valid instruction is immediately executed on the cube render. The cube always starts from a fully solved state, and only the valid moves present in the input modify its logical and visual state.
@@ -70,8 +70,8 @@ The user executes the displayed scramble on their physical cube following offici
 This synchronization ensures consistency between the physical and digital environments. The system does not solve the cube automatically nor simulate results; it reproduces the real context of competitive training where the user interacts with their own cube while the system records performance.
 
 <p align="center">
-  <img src="./src/multimedia/Digital.png" width="300">
-  <img src="./src/multimedia/real.png" width="207">
+  <img src="./multimedia/Digital.png" width="300">
+  <img src="./multimedia/real.png" width="207">
 </p>
 
 ---
@@ -83,13 +83,13 @@ The interface incorporates three main controls for managing the cube state and t
 The **R (Restart)** button returns the cube to its fully solved state and automatically generates a new scramble. This scramble is inserted into the input and executed immediately to render the new configuration.
 
 <p align="center">
-  <img src="./src/multimedia/Restart.gif" width="550">
+  <img src="./multimedia/Restart.gif" width="550">
 </p>
 
 The **E (Edit)** button allows manual modification of the move sequence. Any valid change in the input is reflected in real time in the cube’s logical and visual state. This enables analysis of specific cases, technical testing, or study of particular scenarios.
 
 <p align="center">
-  <img src="./src/multimedia/Editar.gif" width="550">
+  <img src="./multimedia/Editar.gif" width="550">
 </p>
 
 The **C (Copy)** button copies the currently active scramble to the clipboard in official notation. Its function is to allow the user to reuse the scramble outside the application, whether to share it, register it in another environment, repeat the same scenario in multiple sessions, or analyze it with external tools.
@@ -103,7 +103,7 @@ The system incorporates a timer designed according to the logic used in official
 To start it, the user must hold down the spacebar for at least **300 milliseconds** and then release it. This intentional delay prevents accidental activations and simulates the behavior of physical competition timers.
 
 <p align="center">
-  <img src="./src/multimedia/Cronometro.gif" width="600">
+  <img src="./multimedia/Cronometro.gif" width="600">
 </p>
 
 The time begins when the key is released and continues until the spacebar is pressed again to stop it. Once the measurement ends, the cube automatically returns to its solved state and a new scramble is generated for the next solve. This maintains a continuous training flow without additional manual resets.
@@ -115,23 +115,22 @@ The time begins when the key is released and continues until the spacebar is pre
 Each time the timer stops, a data structure is created that formally represents the performed solve. This structure includes the recorded time, the scramble used, the date in en-US format, the cube type, and two possible penalty states: **+2** and **DNF**.
 
 ```js
-	let solve = {
-
-	time: cronometro.textContent,
-	scramble: notacion.value,
-	date: new Date().toLocaleString('en-US', { 
-		month: 'long', 
-		day: '2-digit', 
-		year: 'numeric', 
-		hour: 'numeric', 
-		minute: '2-digit', 
-		hour12: true 
-	}),
-	dnf: false,
-	masDos: false,
-	timeMasDos: Number(cronometro.textContent)+2,
-	timeDNF: "DNF",
-	typeCube:"3x3"
+let solve = {
+  time: cronometro.textContent,
+  scramble: notacion.value,
+  date: new Date().toLocaleString("en-US", {
+    month: "long",
+    day: "2-digit",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+  }),
+  dnf: false,
+  masDos: false,
+  timeMasDos: Number(cronometro.textContent) + 2,
+  timeDNF: "DNF",
+  typeCube: "3x3",
 };
 ```
 
@@ -148,8 +147,8 @@ When a record is saved in the database, it is immediately rendered in a frontend
 If +2 is applied, the time increases by two seconds both in the frontend and in the database and visually changes to orange. If DNF is applied, the time is displayed as “DNF”, changes to red, and the corresponding field in the database is updated to `true`. The delete button removes the record from both the frontend and the **cube3x3** storage.
 
 <p align="center">
-  <img src="./src/multimedia/+2.png" width="300">
-  <img src="./src/multimedia/DNF.png" width="292">
+  <img src="./multimedia/+2.png" width="300">
+  <img src="./multimedia/DNF.png" width="292">
 </p>
 
 All these changes automatically impact the visible statistics, since the system recalculates metrics in real time after any modification.
@@ -161,7 +160,7 @@ All these changes automatically impact the visible statistics, since the system 
 Each recorded time can be selected. When clicked, an overlay opens showing a detailed view of the solve stored in the database. This view includes the recorded time, date, cube type, scramble in official notation, and a render of the corresponding cube state.
 
 <p align="center">
-  <img src="./src/multimedia/Overlay.gif" width="600">
+  <img src="./multimedia/Overlay.gif" width="600">
 </p>
 
 From this overlay, penalties can also be applied, the scramble can be copied, the view can be closed, or the solve can be deleted. Any action performed is immediately synchronized with the database and the frontend, maintaining full consistency between visual state and persistence.
@@ -189,7 +188,7 @@ The statistics section contains **8 main metrics** implemented under formal rule
 **Mean** calculates the global average of all stored times. The DNF limit is dynamic and depends on the total number of records. If there are fewer than 100 times, the logic of the closest higher statistic is applied. For example, with 30 times the Ao50 logic is used; with 52 times they are treated as an equivalent Ao75 block with 4 DNFs, although it is not displayed in the frontend since it is used only for internal calculation. When the total exceeds 100 times, the DNF limit accumulates by blocks; for example, with 230 times two blocks of 100 (5 + 5 DNFs) and one block of 50 (3 DNFs) are added, resulting in a total limit of 13 DNFs.
 
 <p align="center">
-  <img src="./src/multimedia/Actual.gif" width="500">
+  <img src="./multimedia/Actual.gif" width="500">
 </p>
 
 All statistics are automatically recalculated in real time after any change in the records.
@@ -201,7 +200,7 @@ All statistics are automatically recalculated in real time after any change in t
 Average of X statistics include a selector that allows switching between **“actual”** and **“best”**. The actual mode shows the average calculated with the last X recorded times. The best mode shows the best historical average of X times stored in the database.
 
 <p align="center">
-  <img src="./src/multimedia/Best.gif" width="500">
+  <img src="./multimedia/Best.gif" width="500">
 </p>
 
 The selected preference is stored in a second IndexedDB object store called **promDB**. This allows each statistic to preserve the previously selected configuration when the application is restarted.
@@ -212,14 +211,14 @@ The selected preference is stored in a second IndexedDB object store called **pr
 
 The system implements a sequential data flow where the database acts as the **single source of truth**. Every relevant action — time recording, penalty application, or deletion — follows the same structural pattern to guarantee consistency between storage, the time table, the solve card, and the statistics.
 
-When the timer stops, the *solve* object is constructed with all its attributes: base time, active scramble, date, and penalty states initialized (`masDos: false`, `dnf: false`). This object is immediately saved in IndexedDB within the `cube3x3` object store. Only after the write is confirmed does the rendering process execute.
+When the timer stops, the _solve_ object is constructed with all its attributes: base time, active scramble, date, and penalty states initialized (`masDos: false`, `dnf: false`). This object is immediately saved in IndexedDB within the `cube3x3` object store. Only after the write is confirmed does the rendering process execute.
 
 First, the time table is updated by inserting the new solve linked to its persisted identifier. Then, the system recalculates all statistics using exclusively the data stored in the database, avoiding any calculations based on temporary frontend states. The detail card is not rendered automatically; it is only built or updated when the user explicitly selects a time within the table, referencing the corresponding persisted record.
 
 Penalties (+2 and DNF) restart the same flow. When applied, the corresponding record is updated directly in IndexedDB by modifying its internal properties (`masDos`, `dnf`, and if applicable the adjusted time). These values are stored as `true` or `false` in the database, ensuring real persistence of the state. Once the update is confirmed, the modification is simultaneously reflected in the time table, the solve card, and the full recalculation of statistics. In this way, the penalty is not only visual but structural and persistent.
 
 <p align="center">
-  <img src="./src/multimedia/Diagrama.png" width="500">
+  <img src="./multimedia/Diagrama.png" width="500">
 </p>
 
 Both `cube3x3` and `promDB` are stored persistently in IndexedDB, allowing times, penalties, and metrics to remain even after closing or restarting the application. When the application starts again, the system reconstructs the complete state by reading from the database and recalculating the required statistics.
@@ -247,4 +246,3 @@ Instagram: [https://www.instagram.com/qubik.timer](https://www.instagram.com/qub
 Github: [https://github.com/Eloxbdeveloper](https://github.com/Eloxbdeveloper)
 
 Qubik Timer is conceived both as a competitive practice tool and as a demonstration of modular frontend architecture, complex mathematical modeling, and advanced local storage management using pure JavaScript.
-
