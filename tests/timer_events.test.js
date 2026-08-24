@@ -491,6 +491,109 @@ describe("timer events (BUG-07 / TIM-06)", () => {
             await setConfig({ inspection: false });
         }
     });
+
+    it("BUG-22: DNF a los 17s detiene el intervalo y no sigue actualizando", async () => {
+        await setConfig({ inspection: true });
+        try {
+            keyDown();
+            mock.timers.tick(MIN_HOLD_MS + 10);
+            keyUp();
+            assert.equal(corriendoTexto(), "15");
+
+            mock.timers.tick(15000);
+            assert.equal(corriendoTexto(), "+2");
+
+            mock.timers.tick(1000); // 16s -> sigue +2
+            assert.equal(corriendoTexto(), "+2");
+
+            mock.timers.tick(1000); // 17s -> DNF
+            assert.equal(corriendoTexto(), "DNF");
+            assert.equal(cronometro.style.color, "red");
+
+            // Tras DNF el intervalo debe estar detenido: ticks posteriores no alteran UI
+            mock.timers.tick(5000);
+            assert.equal(corriendoTexto(), "DNF");
+            assert.equal(cronometro.style.color, "red");
+
+            // Escape sigue limpiando correctamente tras DNF
+            keyDown("Escape");
+            assert.equal(corriendoTexto(), "0.00");
+            assert.equal(cronometro.style.color, COLOR_IDLE);
+        } finally {
+            await setConfig({ inspection: false });
+        }
+    });
+
+    it("BUG-22: tras DNF se puede iniciar el solve y guarda con penalización DNF", async () => {
+        await setConfig({ inspection: true });
+        try {
+            keyDown();
+            mock.timers.tick(MIN_HOLD_MS + 10);
+            keyUp();
+            mock.timers.tick(17000); // hasta DNF
+            assert.equal(corriendoTexto(), "DNF");
+
+            keyDown(); // preparar desde DNF
+            assert.equal(cronometro.style.color, COLOR_READY);
+            keyUp(); // dispara solve
+            assert.equal(corriendoTexto(), "0.00");
+
+            mock.timers.tick(600);
+            keyDown();
+            keyUp();
+            assert.equal(addedSolves.length, 1);
+            assert.equal(addedSolves[0].penalty, "DNF");
+            assert.equal(addedSolves[0].timeMs, 600);
+        } finally {
+            await setConfig({ inspection: false });
+        }
+    });
+
+    it("BUG-22: tras DNF el intervalo no queda activo y una nueva inspección cuenta normal", async () => {
+        await setConfig({ inspection: true });
+        try {
+            keyDown();
+            mock.timers.tick(MIN_HOLD_MS + 10);
+            keyUp();
+            mock.timers.tick(17000);
+            assert.equal(corriendoTexto(), "DNF");
+
+            keyDown("Escape");
+            assert.equal(corriendoTexto(), "0.00");
+
+            // Nueva inspección debe arrancar limpia desde 15
+            keyDown();
+            mock.timers.tick(MIN_HOLD_MS + 10);
+            keyUp();
+            assert.equal(corriendoTexto(), "15");
+            mock.timers.tick(1000);
+            assert.equal(corriendoTexto(), "14");
+            mock.timers.tick(1000);
+            assert.equal(corriendoTexto(), "13");
+        } finally {
+            await setConfig({ inspection: false });
+        }
+    });
+
+    it("BUG-22: antes del DNF la cuenta regresiva funciona normal (15..1, +2)", async () => {
+        await setConfig({ inspection: true });
+        try {
+            keyDown();
+            mock.timers.tick(MIN_HOLD_MS + 10);
+            keyUp();
+            assert.equal(corriendoTexto(), "15");
+            mock.timers.tick(1000);
+            assert.equal(corriendoTexto(), "14");
+            mock.timers.tick(13000);
+            assert.equal(corriendoTexto(), "1");
+            mock.timers.tick(1000);
+            assert.equal(corriendoTexto(), "+2");
+            mock.timers.tick(500);
+            assert.equal(corriendoTexto(), "+2");
+        } finally {
+            await setConfig({ inspection: false });
+        }
+    });
 });
 
 /** Texto visible del cronómetro (única ventana observable del estado interno). */

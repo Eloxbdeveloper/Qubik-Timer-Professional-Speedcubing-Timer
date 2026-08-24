@@ -831,6 +831,7 @@ export function eventosTimer() {
             cronometro.textContent = "+2";
           } else {
             // Superó el umbral límite de la ventana de inspección de 17s total -> El solve se declara DNF
+            clearInterval(intervaloInspeccion);
             penalizacion = PENALTY.DNF;
             cronometro.textContent = "DNF";
             cronometro.style.color = "red";
@@ -941,6 +942,7 @@ export function eventosTimer() {
 
   touchZone.addEventListener("touchcancel", () => {
     resetPressState();
+    clearInterval(intervaloInspeccion);
     if (!corriendo && !enInspeccion) {
       clearInterval(intervalo);
       cronometro.textContent = "0.00";
