@@ -13,8 +13,8 @@ export class SolveRepository {
   }
 
   /**
-   * Solves de una sesión, orden ascendente por id (orden de inserción).
-   * @param {number} sessionId
+   * Solves de una sesión, orden ascendente por fecha de creación.
+   * @param {string} sessionId UUID de la sesión
    * @returns {Promise<import("../../../domain/entities/solve.js").Solve[]>}
    */
   async listBySession(sessionId) {
@@ -22,8 +22,8 @@ export class SolveRepository {
   }
 
   /**
-   * Últimos solves de una sesión, orden descendente por id.
-   * @param {number} sessionId
+   * Últimos solves de una sesión, orden descendente por fecha.
+   * @param {string} sessionId UUID de la sesión
    * @param {number} limit
    * @returns {Promise<import("../../../domain/entities/solve.js").Solve[]>}
    */

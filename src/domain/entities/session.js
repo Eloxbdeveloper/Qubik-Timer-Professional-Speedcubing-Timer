@@ -1,17 +1,12 @@
 import { isValidCombo } from "../constants.js";
 import { ValidationError } from "../errors.js";
 import { validateSessionName } from "../validators.js";
-
-/** @param {number} value @param {string} field */
-function assertPositiveInt(value, field) {
-  if (!Number.isInteger(value) || value <= 0) {
-    throw new ValidationError(`${field} must be a positive integer, got ${value}`);
-  }
-}
+import { isValidUuid, randomUuid } from "../../utils/uuid.js";
 
 /**
  * Entidad de dominio Session.
  * Scopeada a un combo [event, modality]: una sesión solo contiene solves de ese combo.
+ * Identidad estable: UUID (generado al crear, inmutable).
  */
 export class Session {
   #id;
@@ -22,15 +17,22 @@ export class Session {
   #updatedAt;
 
   constructor({ id = null, event, modality, name, createdAt, updatedAt }) {
-    if (id !== null) assertPositiveInt(id, "id");
+    const uuid = id ?? randomUuid();
+    if (!isValidUuid(uuid)) {
+      throw new ValidationError(`Invalid session id (must be UUID v4): ${uuid}`);
+    }
     if (!isValidCombo(event, modality)) {
       throw new ValidationError(`Invalid combo: "${event}/${modality}"`);
     }
     const normalizedName = validateSessionName(name);
-    assertPositiveInt(createdAt, "createdAt");
-    assertPositiveInt(updatedAt, "updatedAt");
+    if (!Number.isInteger(createdAt) || createdAt <= 0) {
+      throw new ValidationError(`Invalid createdAt: ${createdAt}`);
+    }
+    if (!Number.isInteger(updatedAt) || updatedAt <= 0) {
+      throw new ValidationError(`Invalid updatedAt: ${updatedAt}`);
+    }
 
-    this.#id = id;
+    this.#id = uuid;
     this.#event = event;
     this.#modality = modality;
     this.#name = normalizedName;
@@ -39,7 +41,7 @@ export class Session {
     Object.freeze(this);
   }
 
-  /** @returns {number | null} */
+  /** @returns {string} UUID */
   get id() {
     return this.#id;
   }
@@ -72,17 +74,5 @@ export class Session {
   /** Clave compuesta única del combo al que pertenece la sesión. */
   get comboKey() {
     return `${this.#event}|${this.#modality}`;
-  }
-
-  /** Clona la sesión asignando un id persistido. @returns {Session} */
-  withId(id) {
-    return new Session({
-      id,
-      event: this.#event,
-      modality: this.#modality,
-      name: this.#name,
-      createdAt: this.#createdAt,
-      updatedAt: this.#updatedAt,
-    });
   }
 }

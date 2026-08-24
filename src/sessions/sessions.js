@@ -141,7 +141,7 @@ function poblarSelectSesiones(sessions) {
 
     for (const session of sessions) {
         const option = document.createElement("option");
-        option.value = String(session.id);
+        option.value = session.id;
         option.textContent = session.name;
         select_sesiones.appendChild(option);
     }
@@ -155,9 +155,9 @@ function poblarSelectSesiones(sessions) {
 
     const activoId = getActiveSessionId();
     if (activoId != null && sessions.some((s) => s.id === activoId)) {
-        select_sesiones.value = String(activoId);
+        select_sesiones.value = activoId;
     } else if (sessions.length > 0) {
-        select_sesiones.value = String(sessions[0].id);
+        select_sesiones.value = sessions[0].id;
     }
 }
 
@@ -175,9 +175,9 @@ async function aplicarCambio() {
 
     const event = select_evento.value;
     const modality = select_modalidad.value || MODALITY.STANDARD;
-    const sessionId = Number(select_sesiones.value);
+    const sessionId = select_sesiones.value;
 
-    if (!sessionId || Number.isNaN(sessionId)) return;
+    if (!sessionId || sessionId === OPCION_NUEVA) return;
 
     // Capturamos el combo visible para evitar lecturas tardías si el usuario
     // cambia de evento mientras saveActive/recargarSolves están en vuelo.
@@ -226,8 +226,8 @@ async function crearSesion() {
 
 /** Renombra la sesión activa mediante un prompt. */
 async function renombrarSesion() {
-    const sessionId = Number(select_sesiones.value);
-    if (!sessionId) return;
+    const sessionId = select_sesiones.value;
+    if (!sessionId || sessionId === OPCION_NUEVA) return;
 
     const combo = getCombo();
     const sessions = await getContainer().sessionService.listByCombo(combo.event, combo.modality);
@@ -255,8 +255,8 @@ async function renombrarSesion() {
 
 /** Elimina la sesión activa, borrando sus solves en cascada. */
 async function eliminarSesion() {
-    const sessionId = Number(select_sesiones.value);
-    if (!sessionId) return;
+    const sessionId = select_sesiones.value;
+    if (!sessionId || sessionId === OPCION_NUEVA) return;
 
     const combo = getCombo();
     const event = combo.event;

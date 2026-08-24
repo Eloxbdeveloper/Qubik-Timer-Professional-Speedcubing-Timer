@@ -44,9 +44,9 @@ test("exporta sesiones, solves y settings", async () => {
   const exportService = createExportService(services);
 
   const session = await services.sessionService.createSession({
-    event: "3x3x3",
-    modality: "standard",
-    name: "Export Session",
+        event: "3x3x3",
+        modality: "standard",
+        name: "Export Session",
   });
 
   await services.solveService.addSolve({
@@ -69,7 +69,7 @@ test("exporta sesiones, solves y settings", async () => {
   assert.equal(payload.version, 2);
   assert.equal(payload.sessions.length, 1);
   assert.equal(payload.sessions[0].name, "Export Session");
-  assert.equal(payload.sessions[0].id, undefined);
+  assert.ok(isValidUuid(payload.sessions[0].id));
   assert.equal(payload.solves.length, 1);
   assert.equal(payload.solves[0].timeMs, 12_345);
   assert.equal(payload.solves[0].sessionName, "Export Session");
@@ -102,7 +102,8 @@ test("no exporta active ni migrated", async () => {
   const services = createTestServices();
   const exportService = createExportService(services);
 
-  await services.settingsService.setActive({ event: "3x3x3", modality: "standard", sessionId: 1 });
+  const s = await services.sessionService.createSession({ event: "3x3x3", modality: "standard", name: "ActiveTest" });
+  await services.settingsService.setActive({ event: "3x3x3", modality: "standard", sessionId: s.id });
   await services.settingsService.setMigrationMark({ migrated: true });
 
   const { content } = await exportService.export();
@@ -118,9 +119,9 @@ test("exporta sesion sin solves", async () => {
   const exportService = createExportService(services);
 
   await services.sessionService.createSession({
-    event: "3x3x3",
-    modality: "standard",
-    name: "Empty Session",
+        event: "3x3x3",
+        modality: "standard",
+        name: "Empty Session",
   });
 
   const { content } = await exportService.export();
@@ -135,14 +136,14 @@ test("exporta sesiones con mismo nombre en distintos combos", async () => {
   const exportService = createExportService(services);
 
   const s1 = await services.sessionService.createSession({
-    event: "3x3x3",
-    modality: "standard",
-    name: "Session A",
+        event: "3x3x3",
+        modality: "standard",
+        name: "Session A",
   });
   const s2 = await services.sessionService.createSession({
-    event: "3x3x3",
-    modality: "oneHanded",
-    name: "Session A",
+        event: "3x3x3",
+        modality: "oneHanded",
+        name: "Session A",
   });
 
   await services.solveService.addSolve({
@@ -180,9 +181,9 @@ test("exporta todas las penalizaciones posibles", async () => {
   const exportService = createExportService(services);
 
   const session = await services.sessionService.createSession({
-    event: "3x3x3",
-    modality: "standard",
-    name: "Penalties",
+        event: "3x3x3",
+        modality: "standard",
+        name: "Penalties",
   });
 
   for (const penalty of [null, "+2", "DNF"]) {
@@ -209,9 +210,9 @@ test("exporta solves con timeMs cero y tiempo muy alto", async () => {
   const exportService = createExportService(services);
 
   const session = await services.sessionService.createSession({
-    event: "3x3x3",
-    modality: "standard",
-    name: "Times",
+        event: "3x3x3",
+        modality: "standard",
+        name: "Times",
   });
 
   await services.solveService.addSolve({
@@ -243,9 +244,9 @@ test("no exporta ids locales de sesion ni sessionId de solve", async () => {
   const exportService = createExportService(services);
 
   const session = await services.sessionService.createSession({
-    event: "3x3x3",
-    modality: "standard",
-    name: "No Local IDs",
+        event: "3x3x3",
+        modality: "standard",
+        name: "No Local IDs",
   });
   const solve = await services.solveService.addSolve({
     sessionId: session.id,
@@ -258,7 +259,7 @@ test("no exporta ids locales de sesion ni sessionId de solve", async () => {
 
   const { content } = await exportService.export();
   const payload = JSON.parse(content);
-  assert.equal(payload.sessions[0].id, undefined);
+  assert.ok(isValidUuid(payload.sessions[0].id));
   assert.equal(payload.solves[0].sessionId, undefined);
   assert.equal(payload.solves[0].id, solve.id);
   assert.ok(isValidUuid(payload.solves[0].id));

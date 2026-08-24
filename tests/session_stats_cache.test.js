@@ -14,7 +14,7 @@ import { randomUuid } from "../src/utils/uuid.js";
 
 const EVENT = "3x3x3";
 const MODALITY = "standard";
-const SESSION_ID = 1;
+const SESSION_ID = "11111111-1111-4111-9111-111111111111";
 
 function makeSolve(timeMs, penaltyValue = null, opts = {}) {
   return new Solve({

@@ -6,14 +6,14 @@
 export class SessionRepository {
   /**
    * @param {import("../../../domain/entities/session.js").Session} session
-   * @returns {Promise<import("../../../domain/entities/session.js").Session>} Sesión persistida (con id).
+   * @returns {Promise<import("../../../domain/entities/session.js").Session>} Sesión persistida.
    */
   async add(session) {
     throw new Error("SessionRepository#add is not implemented");
   }
 
   /**
-   * @param {number} id
+   * @param {string} id UUID
    * @returns {Promise<import("../../../domain/entities/session.js").Session | null>}
    */
   async getById(id) {
@@ -21,7 +21,7 @@ export class SessionRepository {
   }
 
   /**
-   * Sesiones de un combo, orden ascendente por id.
+   * Sesiones de un combo, orden ascendente por creación.
    * @param {string} event
    * @param {string} modality
    * @returns {Promise<import("../../../domain/entities/session.js").Session[]>}
@@ -54,7 +54,7 @@ export class SessionRepository {
   }
 
   /**
-   * @param {number} id
+   * @param {string} id UUID
    * @param {string} name
    * @returns {Promise<import("../../../domain/entities/session.js").Session>}
    */
@@ -64,7 +64,7 @@ export class SessionRepository {
 
   /**
    * Elimina la sesión y sus solves en cascada, de forma atómica.
-   * @param {number} id
+   * @param {string} id UUID
    * @returns {Promise<void>}
    */
   async deleteCascade(id) {
@@ -74,7 +74,7 @@ export class SessionRepository {
   /**
    * Fusiona sesiones duplicadas dentro del mismo combo (misma tripleta
    * event+modality+name). Mueve todos los solves a la sesión sobreviviente
-   * (menor id) y borra las cáscaras duplicadas. Idempotente: retorna 0 si
+   * (menor createdAt / UUID ordenado) y borra las cáscaras duplicadas. Idempotente: retorna 0 si
    * no hay duplicados.
    * @returns {Promise<{ merged: number }>} Número de grupos duplicados fusionados.
    */

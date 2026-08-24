@@ -5,6 +5,7 @@ import { createSessionDto } from "../dto/session_dto.js";
 /**
  * Implementación de SessionRepository sobre Dexie.
  * `deleteCascade` borra la sesión y sus solves en una única transacción atómica.
+ * Identidad de sesión: UUID (string) como primary key.
  */
 export class DexieSessionRepository extends SessionRepository {
   /** @type {Dexie} */
@@ -19,8 +20,8 @@ export class DexieSessionRepository extends SessionRepository {
   /** @inheritDoc */
   async add(session) {
     const dto = sessionToDto(session);
-    const id = await this.#db.sessions.add(dto);
-    return dtoToSession(createSessionDto({ ...dto, id }));
+    await this.#db.sessions.add(dto);
+    return dtoToSession(dto);
   }
 
   /** @inheritDoc */
@@ -34,7 +35,7 @@ export class DexieSessionRepository extends SessionRepository {
     const dtos = await this.#db.sessions
       .where("[event+modality]")
       .equals([event, modality])
-      .sortBy("id");
+      .sortBy("createdAt");
     return dtos.map(dtoToSession);
   }
 
@@ -73,7 +74,7 @@ export class DexieSessionRepository extends SessionRepository {
   async mergeDuplicates() {
     return this.#db.transaction("rw", this.#db.sessions, this.#db.solves, async () => {
       const dtos = await this.#db.sessions.toArray();
-      /** @type {Map<string, number[]>} */
+      /** @type {Map<string, import("../dto/session_dto.js").SessionDto[]>} */
       const groups = new Map();
 
       for (const dto of dtos) {
@@ -81,14 +82,19 @@ export class DexieSessionRepository extends SessionRepository {
         if (!groups.has(key)) {
           groups.set(key, []);
         }
-        groups.get(key).push(dto.id);
+        groups.get(key).push(dto);
       }
 
       let merged = 0;
-      for (const ids of groups.values()) {
-        if (ids.length < 2) continue;
-        ids.sort((a, b) => a - b);
-        const [keeper, ...orphans] = ids;
+      for (const group of groups.values()) {
+        if (group.length < 2) continue;
+        group.sort((a, b) => {
+          if (a.createdAt !== b.createdAt) return a.createdAt - b.createdAt;
+          if (a.updatedAt !== b.updatedAt) return a.updatedAt - b.updatedAt;
+          return a.id.localeCompare(b.id);
+        });
+        const keeper = group[0].id;
+        const orphans = group.slice(1).map((d) => d.id);
 
         await this.#db.solves
           .where("sessionId")

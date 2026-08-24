@@ -55,6 +55,7 @@ export class ExportService {
 
     const payload = buildExportPayload({
       sessions: sessions.map((session) => ({
+        id: session.id,
         event: session.event,
         modality: session.modality,
         name: session.name,

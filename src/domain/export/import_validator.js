@@ -1,6 +1,6 @@
 import { isEvent, listModalities, PENALTY_VALUES, MAX_MANUAL_TIME_MS } from "../constants.js";
 import { ValidationError } from "../errors.js";
-import { isValidUuid } from "../../utils/uuid.js";
+import { isValidUuid, randomUuid } from "../../utils/uuid.js";
 import { createSessionDto } from "../../infrastructure/database/dto/session_dto.js";
 import { validateSessionName } from "../validators.js";
 import { EXPORT_VERSION } from "./export_builder.js";
@@ -28,7 +28,7 @@ import { EXPORT_VERSION } from "./export_builder.js";
  */
 
 const VALID_ROOT_KEYS = Object.freeze(["version", "exportedAt", "sessions", "solves", "settings"]);
-const VALID_SESSION_KEYS = Object.freeze(["event", "modality", "name", "createdAt", "updatedAt"]);
+const VALID_SESSION_KEYS = Object.freeze(["id", "event", "modality", "name", "createdAt", "updatedAt"]);
 const VALID_SOLVE_KEYS = Object.freeze(["id", "event", "modality", "sessionName", "timeMs", "scramble", "penalty", "createdAt", "updatedAt"]);
 const VALID_SETTING_KEYS = Object.freeze(["config", "averagePrefs"]);
 const CONFIG_KEYS = Object.freeze(["inspection", "hideTime", "manualInput", "visualization"]);
@@ -95,8 +95,17 @@ function validateSession(item, index) {
     throw new ValidationError(`Session at index ${index} must be an object`);
   }
   assertNoUnknownKeys(item, VALID_SESSION_KEYS, `Session at index ${index}`);
+  // id es opcional en payloads antiguos; si falta se genera uno determinístico temporalmente
+  // Pero si está presente debe ser válido
+  if (item.id !== undefined && !isValidUuid(item.id)) {
+    throw new ValidationError(`Session at index ${index}: id must be a valid UUID v4`);
+  }
+  const normalized = { ...item };
+  if (normalized.id === undefined) {
+    normalized.id = randomUuid();
+  }
   try {
-    const dto = createSessionDto(item);
+    const dto = createSessionDto(normalized);
     assertTemporalCoherence(dto.createdAt, dto.updatedAt, `Session at index ${index}`);
     return dto;
   } catch (error) {
@@ -224,18 +233,27 @@ function validateAveragePrefs(prefs) {
 }
 
 function assertNoDuplicateSessions(sessions) {
-  const seen = new Map();
+  const seenById = new Map();
+  const seenByKey = new Map();
   for (let index = 0; index < sessions.length; index++) {
     const session = sessions[index];
-    const key = sessionKey(session.event, session.modality, session.name);
-    if (seen.has(key)) {
+    if (seenById.has(session.id)) {
       throw new ValidationError(
-        `Session at index ${index} duplicates session at index ${seen.get(
+        `Session at index ${index} duplicates session at index ${seenById.get(
+          session.id,
+        )}: id "${session.id}"`,
+      );
+    }
+    seenById.set(session.id, index);
+    const key = sessionKey(session.event, session.modality, session.name);
+    if (seenByKey.has(key)) {
+      throw new ValidationError(
+        `Session at index ${index} duplicates session at index ${seenByKey.get(
           key,
         )}: "${session.name}" for ${session.event}/${session.modality}`,
       );
     }
-    seen.set(key, index);
+    seenByKey.set(key, index);
   }
 }
 

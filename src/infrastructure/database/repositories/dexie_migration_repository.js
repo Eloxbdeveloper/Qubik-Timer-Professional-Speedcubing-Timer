@@ -32,8 +32,10 @@ export class DexieMigrationRepository extends MigrationRepository {
       async () => {
         const idBySessionKey = new Map();
         for (const session of sessions) {
-          const id = await this.#db.sessions.add(
+          const id = randomUuid();
+          await this.#db.sessions.add(
             createSessionDto({
+              id,
               event: session.event,
               modality: session.modality,
               name: session.name,

@@ -76,8 +76,11 @@ function solveFactory(sessionName, overrides = {}) {
   };
 }
 
+let sessionCounter3 = 200;
+function nextSid3(){ sessionCounter3++; const hex=sessionCounter3.toString(16).padStart(12,'0'); return `00000000-0000-4000-a000-${hex}`; }
 function sessionFactory(name, overrides = {}) {
   return {
+    id: nextSid3(),
     event: "3x3x3",
     modality: "standard",
     name,
@@ -102,9 +105,10 @@ test("roundtrip completo: exportar, limpiar, importar, exportar => mismo conteni
   const exportService = createExportService(sourceServices);
 
   const session = await sourceServices.sessionService.createSession({
-    event: "3x3x3",
-    modality: "standard",
-    name: "Roundtrip",
+        id: "00000000-0000-4000-a000-000000000404",
+        event: "3x3x3",
+        modality: "standard",
+        name: "Roundtrip",
   });
   await sourceServices.solveService.addSolve({
     sessionId: session.id,
@@ -224,9 +228,10 @@ test("exportar, modificar solve sin tocar updatedAt no sobrescribe existente", a
   const exportService = createExportService(services);
 
   const session = await services.sessionService.createSession({
-    event: "3x3x3",
-    modality: "standard",
-    name: "NoOverwrite",
+        id: "00000000-0000-4000-a000-000000000405",
+        event: "3x3x3",
+        modality: "standard",
+        name: "NoOverwrite",
   });
   await services.solveService.addSolve({
     sessionId: session.id,
@@ -280,9 +285,10 @@ test("importar archivo con sesiones y solves mezclados entre existentes y nuevos
   const importService = createImportService(services);
 
   const existing = await services.sessionService.createSession({
-    event: "3x3x3",
-    modality: "standard",
-    name: "Existing",
+        id: "00000000-0000-4000-a000-000000000406",
+        event: "3x3x3",
+        modality: "standard",
+        name: "Existing",
   });
   // Creamos un solve con UUID conocido para simular una previa importacion.
   const existingSolve = await services.solveService.addSolve({

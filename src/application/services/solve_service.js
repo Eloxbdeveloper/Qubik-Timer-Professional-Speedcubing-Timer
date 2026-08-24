@@ -18,7 +18,7 @@ export class SolveService {
 
   /**
    * @param {object} input
-   * @param {number} input.sessionId
+   * @param {string} input.sessionId UUID
    * @param {string} input.event
    * @param {string} input.modality
    * @param {number} input.timeMs
@@ -67,20 +67,22 @@ export class SolveService {
 
   /**
    * Solves de una sesión en orden de inserción.
-   * @param {number} sessionId
+   * @param {string} sessionId UUID
    * @returns {Promise<Solve[]>}
    */
   async listForSession(sessionId) {
+    if (!isValidUuid(sessionId)) throw new ValidationError("sessionId must be a valid UUID");
     return this.#repository.listBySession(sessionId);
   }
 
   /**
    * Últimos solves de una sesión (nuevos primero).
-   * @param {number} sessionId
+   * @param {string} sessionId UUID
    * @param {number} limit
    * @returns {Promise<Solve[]>}
    */
   async listRecentForSession(sessionId, limit) {
+    if (!isValidUuid(sessionId)) throw new ValidationError("sessionId must be a valid UUID");
     if (!Number.isInteger(limit) || limit <= 0) {
       throw new ValidationError("limit must be a positive integer");
     }

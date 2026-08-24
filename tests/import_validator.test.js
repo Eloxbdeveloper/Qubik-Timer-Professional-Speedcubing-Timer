@@ -4,8 +4,16 @@ import assert from "node:assert/strict";
 import { validateImportPayload } from "../src/domain/export/import_validator.js";
 import { listCombos, MAX_MANUAL_TIME_MS } from "../src/domain/constants.js";
 
+let sessionCounter = 0;
+function nextSessionId() {
+  sessionCounter++;
+  const hex = sessionCounter.toString(16).padStart(12, "0");
+  return `00000000-0000-4000-a000-${hex}`;
+}
+
 function validSession(overrides = {}) {
   return {
+    id: nextSessionId(),
     event: "3x3x3",
     modality: "standard",
     name: "Session 1",
@@ -172,8 +180,16 @@ test("acepta sesiones con mismo nombre pero distinto evento", () => {
   const result = validateImportPayload(
     validPayload({
       sessions: [
-        validSession({ event: "3x3x3", modality: "standard", name: "S" }),
-        validSession({ event: "2x2x2", modality: "standard", name: "S" }),
+        validSession({
+        id: "00000000-0000-4000-a000-000000000407",
+        event: "3x3x3",
+        modality: "standard",
+        name: "S" }),
+        validSession({
+        id: "00000000-0000-4000-a000-000000000408",
+        event: "2x2x2",
+        modality: "standard",
+        name: "S" }),
       ],
       solves: [validSolve({ event: "3x3x3", modality: "standard", sessionName: "S" })],
     }),
@@ -185,8 +201,16 @@ test("acepta sesiones con mismo nombre y evento pero distinta modalidad", () => 
   const result = validateImportPayload(
     validPayload({
       sessions: [
-        validSession({ event: "3x3x3", modality: "standard", name: "S" }),
-        validSession({ event: "3x3x3", modality: "blindfolded", name: "S" }),
+        validSession({
+        id: "00000000-0000-4000-a000-000000000409",
+        event: "3x3x3",
+        modality: "standard",
+        name: "S" }),
+        validSession({
+        id: "00000000-0000-4000-a000-00000000040a",
+        event: "3x3x3",
+        modality: "blindfolded",
+        name: "S" }),
       ],
       solves: [validSolve({ event: "3x3x3", modality: "standard", sessionName: "S" })],
     }),

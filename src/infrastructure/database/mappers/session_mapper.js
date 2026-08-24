@@ -8,7 +8,7 @@ import { createSessionDto } from "../dto/session_dto.js";
  */
 export function sessionToDto(session) {
   return createSessionDto({
-    id: session.id ?? undefined,
+    id: session.id,
     event: session.event,
     modality: session.modality,
     name: session.name,

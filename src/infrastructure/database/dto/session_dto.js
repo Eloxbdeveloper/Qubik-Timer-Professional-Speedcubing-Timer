@@ -1,12 +1,13 @@
 import { isEvent, listModalities } from "../../../domain/constants.js";
 import { ValidationError } from "../../../domain/errors.js";
 import { validateSessionName } from "../../../domain/validators.js";
+import { isValidUuid } from "../../../utils/uuid.js";
 
 /**
  * DTO de persistencia de una sesión. Es el shape almacenado en la tabla `sessions`
  * y la frontera entre infraestructura y el resto de la aplicación.
  * @typedef {object} SessionDto
- * @property {number} id
+ * @property {string} id UUID
  * @property {string} event
  * @property {string} modality
  * @property {string} name
@@ -27,8 +28,8 @@ export function createSessionDto({
   createdAt,
   updatedAt,
 }) {
-  if (id !== undefined && (!Number.isInteger(id) || id <= 0)) {
-    throw new ValidationError(`Invalid session id: ${id}`);
+  if (!isValidUuid(id)) {
+    throw new ValidationError(`Invalid session id (must be UUID v4): ${id}`);
   }
   if (!isEvent(event)) {
     throw new ValidationError(`Unknown event: "${event}"`);

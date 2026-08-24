@@ -43,11 +43,14 @@ function createImportService(services) {
   });
 }
 
+let sessionCounter2 = 100;
+function nextSid() { sessionCounter2++; const hex = sessionCounter2.toString(16).padStart(12,'0'); return `00000000-0000-4000-a000-${hex}`; }
 function buildPayload(overrides = {}) {
   return {
     version: 2,
     sessions: [
       {
+        id: nextSid(),
         event: "3x3x3",
         modality: "standard",
         name: "Session 1",
@@ -102,9 +105,10 @@ test("reutiliza sesion existente y no duplica solves", async () => {
   const importService = createImportService(services);
 
   const session = await services.sessionService.createSession({
-    event: "3x3x3",
-    modality: "standard",
-    name: "Session 1",
+        id: "00000000-0000-4000-a000-0000000003e9",
+        event: "3x3x3",
+        modality: "standard",
+        name: "Session 1",
   });
 
   // Creamos un solve cuyo UUID coincide con el del JSON importado.
@@ -248,7 +252,11 @@ test("rechaza payload con datos invalidos", async () => {
   const services = createTestServices();
   const importService = createImportService(services);
 
-  const payload = buildPayload({ sessions: [{ event: "bad", modality: "standard", name: "X", createdAt: 1, updatedAt: 2 }] });
+  const payload = buildPayload({ sessions: [{
+        id: "00000000-0000-4000-a000-0000000003ea",
+        event: "bad",
+        modality: "standard",
+        name: "X", createdAt: 1, updatedAt: 2 }] });
 
   await assert.rejects(
     () => importService.import(JSON.stringify(payload)),
@@ -271,7 +279,11 @@ test("respeta limite maximo de sesiones por combo", async () => {
 
   const payload = buildPayload({
     sessions: [
-      { event: "3x3x3", modality: "standard", name: "Extra", createdAt: 1, updatedAt: 2 },
+      {
+        id: "00000000-0000-4000-a000-0000000003eb",
+        event: "3x3x3",
+        modality: "standard",
+        name: "Extra", createdAt: 1, updatedAt: 2 },
     ],
     solves: [
       {
@@ -347,10 +359,26 @@ test("omite sesiones sobrantes respetando el orden del archivo", async () => {
 
   const payload = buildPayload({
     sessions: [
-      { event: "3x3x3", modality: "standard", name: "A", createdAt: 1, updatedAt: 2 },
-      { event: "3x3x3", modality: "standard", name: "B", createdAt: 3, updatedAt: 4 },
-      { event: "3x3x3", modality: "standard", name: "C", createdAt: 5, updatedAt: 6 },
-      { event: "3x3x3", modality: "standard", name: "D", createdAt: 7, updatedAt: 8 },
+      {
+        id: "00000000-0000-4000-a000-0000000003ec",
+        event: "3x3x3",
+        modality: "standard",
+        name: "A", createdAt: 1, updatedAt: 2 },
+      {
+        id: "00000000-0000-4000-a000-0000000003ed",
+        event: "3x3x3",
+        modality: "standard",
+        name: "B", createdAt: 3, updatedAt: 4 },
+      {
+        id: "00000000-0000-4000-a000-0000000003ee",
+        event: "3x3x3",
+        modality: "standard",
+        name: "C", createdAt: 5, updatedAt: 6 },
+      {
+        id: "00000000-0000-4000-a000-0000000003ef",
+        event: "3x3x3",
+        modality: "standard",
+        name: "D", createdAt: 7, updatedAt: 8 },
     ],
     solves: [],
   });
@@ -446,7 +474,11 @@ test("las sesiones existentes no consumen cupo al importar", async () => {
         createdAt: i * 2 + 1,
         updatedAt: i * 2 + 2,
       })),
-      { event: "3x3x3", modality: "standard", name: "Extra", createdAt: 1, updatedAt: 2 },
+      {
+        id: "00000000-0000-4000-a000-0000000003f0",
+        event: "3x3x3",
+        modality: "standard",
+        name: "Extra", createdAt: 1, updatedAt: 2 },
     ],
     solves: [],
   });
@@ -545,8 +577,16 @@ test("rechaza archivo con sesiones duplicadas y no escribe nada", async () => {
 
   const payload = buildPayload({
     sessions: [
-      { event: "3x3x3", modality: "standard", name: "Session 1", createdAt: 1, updatedAt: 2 },
-      { event: "3x3x3", modality: "standard", name: "Session 1", createdAt: 3, updatedAt: 4 },
+      {
+        id: "00000000-0000-4000-a000-0000000003f1",
+        event: "3x3x3",
+        modality: "standard",
+        name: "Session 1", createdAt: 1, updatedAt: 2 },
+      {
+        id: "00000000-0000-4000-a000-0000000003f2",
+        event: "3x3x3",
+        modality: "standard",
+        name: "Session 1", createdAt: 3, updatedAt: 4 },
     ],
   });
 
@@ -566,9 +606,10 @@ test("rechazo por sesiones duplicadas no afecta datos existentes", async () => {
   const importService = createImportService(services);
 
   const existing = await services.sessionService.createSession({
-    event: "3x3x3",
-    modality: "standard",
-    name: "Existing",
+        id: "00000000-0000-4000-a000-0000000003f3",
+        event: "3x3x3",
+        modality: "standard",
+        name: "Existing",
   });
   await services.solveService.addSolve({
     sessionId: existing.id,
@@ -581,8 +622,16 @@ test("rechazo por sesiones duplicadas no afecta datos existentes", async () => {
 
   const payload = buildPayload({
     sessions: [
-      { event: "3x3x3", modality: "standard", name: "Session 1", createdAt: 1, updatedAt: 2 },
-      { event: "3x3x3", modality: "standard", name: "Session 1", createdAt: 3, updatedAt: 4 },
+      {
+        id: "00000000-0000-4000-a000-0000000003f4",
+        event: "3x3x3",
+        modality: "standard",
+        name: "Session 1", createdAt: 1, updatedAt: 2 },
+      {
+        id: "00000000-0000-4000-a000-0000000003f5",
+        event: "3x3x3",
+        modality: "standard",
+        name: "Session 1", createdAt: 3, updatedAt: 4 },
     ],
   });
 
@@ -601,6 +650,7 @@ function payloadWithSessionAndSolve(sessionOverrides = {}, solveOverrides = {}) 
   return buildPayload({
     sessions: [
       {
+        id: "00000000-0000-4000-a000-0000000003f6",
         event: "3x3x3",
         modality: "standard",
         name: "Session 1",
@@ -719,8 +769,16 @@ test("importar solapamiento parcial en distintas sesiones funciona correctamente
 
   const first = buildPayload({
     sessions: [
-      { event: "3x3x3", modality: "standard", name: "A", createdAt: 1, updatedAt: 2 },
-      { event: "3x3x3", modality: "standard", name: "B", createdAt: 3, updatedAt: 4 },
+      {
+        id: "00000000-0000-4000-a000-0000000003f7",
+        event: "3x3x3",
+        modality: "standard",
+        name: "A", createdAt: 1, updatedAt: 2 },
+      {
+        id: "00000000-0000-4000-a000-0000000003f8",
+        event: "3x3x3",
+        modality: "standard",
+        name: "B", createdAt: 3, updatedAt: 4 },
     ],
     solves: [
       {
@@ -740,8 +798,16 @@ test("importar solapamiento parcial en distintas sesiones funciona correctamente
 
   const second = buildPayload({
     sessions: [
-      { event: "3x3x3", modality: "standard", name: "A", createdAt: 1, updatedAt: 2 },
-      { event: "3x3x3", modality: "standard", name: "C", createdAt: 5, updatedAt: 6 },
+      {
+        id: "00000000-0000-4000-a000-0000000003f9",
+        event: "3x3x3",
+        modality: "standard",
+        name: "A", createdAt: 1, updatedAt: 2 },
+      {
+        id: "00000000-0000-4000-a000-0000000003fa",
+        event: "3x3x3",
+        modality: "standard",
+        name: "C", createdAt: 5, updatedAt: 6 },
     ],
     solves: [
       {
@@ -814,7 +880,11 @@ test("sesion omitida por limite descarta multiples solves", async () => {
 
   const payload = buildPayload({
     sessions: [
-      { event: "3x3x3", modality: "standard", name: "Extra", createdAt: 1, updatedAt: 2 },
+      {
+        id: "00000000-0000-4000-a000-0000000003fb",
+        event: "3x3x3",
+        modality: "standard",
+        name: "Extra", createdAt: 1, updatedAt: 2 },
     ],
     solves: [
       {
@@ -857,9 +927,10 @@ test("contadores de solvesSkipped y solvesDiscardedBySessionLimit son independie
 
   // Crear una sesion "Existing" con un solve para generar un UUID duplicado.
   const existingSession = await services.sessionService.createSession({
-    event: "3x3x3",
-    modality: "standard",
-    name: "Existing",
+        id: "00000000-0000-4000-a000-0000000003fc",
+        event: "3x3x3",
+        modality: "standard",
+        name: "Existing",
   });
   const existing = await services.solveService.addSolve({
     sessionId: existingSession.id,
@@ -881,8 +952,16 @@ test("contadores de solvesSkipped y solvesDiscardedBySessionLimit son independie
 
   const payload = buildPayload({
     sessions: [
-      { event: "3x3x3", modality: "standard", name: "Existing", createdAt: 1, updatedAt: 2 },
-      { event: "3x3x3", modality: "standard", name: "Extra", createdAt: 3, updatedAt: 4 },
+      {
+        id: "00000000-0000-4000-a000-0000000003fd",
+        event: "3x3x3",
+        modality: "standard",
+        name: "Existing", createdAt: 1, updatedAt: 2 },
+      {
+        id: "00000000-0000-4000-a000-0000000003fe",
+        event: "3x3x3",
+        modality: "standard",
+        name: "Extra", createdAt: 3, updatedAt: 4 },
     ],
     solves: [
       {
@@ -990,9 +1069,10 @@ test("importacion no destruye datos existentes de otras sesiones", async () => {
   const importService = createImportService(services);
 
   const existing = await services.sessionService.createSession({
-    event: "3x3x3",
-    modality: "standard",
-    name: "Existing",
+        id: "00000000-0000-4000-a000-0000000003ff",
+        event: "3x3x3",
+        modality: "standard",
+        name: "Existing",
   });
   await services.solveService.addSolve({
     sessionId: existing.id,
@@ -1016,9 +1096,10 @@ test("resuelve sessionName con espacios al importar", async () => {
   const importService = createImportService(services);
 
   const session = await services.sessionService.createSession({
-    event: "3x3x3",
-    modality: "standard",
-    name: "  Session 1  ",
+        id: "00000000-0000-4000-a000-000000000400",
+        event: "3x3x3",
+        modality: "standard",
+        name: "  Session 1  ",
   });
 
   assert.equal(session.name, "Session 1");
@@ -1040,9 +1121,10 @@ test("actualiza solve existente cuando updatedAt importado es mayor", async () =
   const importService = createImportService(services);
 
   const session = await services.sessionService.createSession({
-    event: "3x3x3",
-    modality: "standard",
-    name: "Session 1",
+        id: "00000000-0000-4000-a000-000000000401",
+        event: "3x3x3",
+        modality: "standard",
+        name: "Session 1",
   });
   const existing = await services.solveService.addSolve({
     sessionId: session.id,
@@ -1085,9 +1167,10 @@ test("ignora solve importado cuando updatedAt es menor o igual al existente", as
   const importService = createImportService(services);
 
   const session = await services.sessionService.createSession({
-    event: "3x3x3",
-    modality: "standard",
-    name: "Session 1",
+        id: "00000000-0000-4000-a000-000000000402",
+        event: "3x3x3",
+        modality: "standard",
+        name: "Session 1",
   });
   const existing = await services.solveService.addSolve({
     sessionId: session.id,
@@ -1133,9 +1216,10 @@ test("modificaciones posteriores se propagan mediante export/import", async () =
     settingsService: sourceServices.settingsService,
   });
   const sourceSession = await sourceServices.sessionService.createSession({
-    event: "3x3x3",
-    modality: "standard",
-    name: "Session 1",
+        id: "00000000-0000-4000-a000-000000000403",
+        event: "3x3x3",
+        modality: "standard",
+        name: "Session 1",
   });
   const solve = await sourceServices.solveService.addSolve({
     sessionId: sourceSession.id,

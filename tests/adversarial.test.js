@@ -126,7 +126,11 @@ test("ADV-CONC-01b: importaciones paralelas con sesion compartida y tres solves 
 
 test("ADV-CONC-01c: importaciones paralelas reutilizan sesion existente sin crear duplicados", async () => {
   const svc = freshServices(); const imp = mkImport(svc);
-  await svc.sessionService.createSession({ event: "3x3x3", modality: "standard", name: "Existing" });
+  await svc.sessionService.createSession({
+        id: "00000000-0000-4000-a000-00000000040b",
+        event: "3x3x3",
+        modality: "standard",
+        name: "Existing" });
   const pA = payload(2, [mkSession("Existing")], [mkSolve(nextUuid(), "Existing")]);
   const pB = payload(2, [mkSession("Existing")], [mkSolve(nextUuid(), "Existing")]);
   await assert.doesNotReject(
@@ -161,7 +165,11 @@ test("ADV-CONC-03: exportacion concurrente con importacion no rompe", async () =
 
 test("ADV-CONC-04: importaciones paralelas con sesion al limite no sobrepasan MAX", async () => {
   const svc = freshServices(); const imp = mkImport(svc);
-  for(let i=0; i<10; i++) await svc.sessionService.createSession({event:"3x3x3",modality:"standard",name:"Fill" + i});
+  for(let i=0; i<10; i++) await svc.sessionService.createSession({
+        id: "00000000-0000-4000-a000-00000000040c",
+        event: "3x3x3",
+        modality: "standard",
+        name: "Fill" + i});
   const over = function(name) {
     return payload(2, [mkSession(name)], [mkSolve(nextUuid(),name)]);
   };
@@ -345,7 +353,11 @@ test("ADV-INT-01: importacion que falla a media validacion no modifica BD", asyn
 
 test("ADV-INT-02: importacion que falla en JSON.parse no deja datos residuales", async () => {
   const svc = freshServices();
-  const session = await svc.sessionService.createSession({event:"3x3x3",modality:"standard",name:"S1"});
+  const session = await svc.sessionService.createSession({
+        id: "00000000-0000-4000-a000-00000000040d",
+        event: "3x3x3",
+        modality: "standard",
+        name: "S1"});
   await svc.solveService.addSolve({sessionId:session.id,event:"3x3x3",modality:"standard",timeMs:5000,scramble:"R"});
   const imp = mkImport(svc);
   await assert.rejects(function(){return imp.import("not json")}, /Invalid JSON file/);
@@ -398,7 +410,11 @@ test("ADV-MIG-01: importacion no borra ni modifica la marca de migracion", async
 test("ADV-MIG-02: importacion sobre BD con marca de migracion mantiene datos migrados + importados", async () => {
   const svc = freshServices(); const imp = mkImport(svc);
   await svc.settingsService.setMigrationMark({version:1,migratedAt:1000,counts:{sessions:3,solves:30},deletedLegacy:true});
-  await svc.sessionService.createSession({event:"3x3x3",modality:"standard",name:"MigratedS1"});
+  await svc.sessionService.createSession({
+        id: "00000000-0000-4000-a000-00000000040e",
+        event: "3x3x3",
+        modality: "standard",
+        name: "MigratedS1"});
   const p = payload(2, [mkSession("ImportedS", {createdAt:10,updatedAt:11})], [
     mkSolve(nextUuid(),"ImportedS"), mkSolve(nextUuid(),"ImportedS"), mkSolve(nextUuid(),"ImportedS")
   ]);
@@ -412,7 +428,11 @@ test("ADV-MIG-02: importacion sobre BD con marca de migracion mantiene datos mig
 test("ADV-MIG-03: exportacion no incluye la marca de migracion", async () => {
   const svc = freshServices(); const imp = mkImport(svc); const exp = mkExport(svc);
   await svc.settingsService.setMigrationMark({version:1,migratedAt:2000,deletedLegacy:true});
-  await svc.sessionService.createSession({event:"3x3x3",modality:"standard",name:"S1"});
+  await svc.sessionService.createSession({
+        id: "00000000-0000-4000-a000-00000000040f",
+        event: "3x3x3",
+        modality: "standard",
+        name: "S1"});
   const exported = await exp.export();
   const parsed = JSON.parse(exported.content);
   assert.equal("migration" in (parsed.settings||{}), false);
@@ -421,7 +441,11 @@ test("ADV-MIG-03: exportacion no incluye la marca de migracion", async () => {
 
 test("ADV-MIG-04: importacion no interfiere con active session setting", async () => {
   const svc = freshServices(); const imp = mkImport(svc);
-  const session = await svc.sessionService.createSession({event:"3x3x3",modality:"standard",name:"ActiveS"});
+  const session = await svc.sessionService.createSession({
+        id: "00000000-0000-4000-a000-000000000410",
+        event: "3x3x3",
+        modality: "standard",
+        name: "ActiveS"});
   await svc.settingsService.setActive({event:"3x3x3",modality:"standard",sessionId:session.id});
   const b = bigP(1,3);
   await imp.import(JSON.stringify(payload(2,b.sessions,b.solves)));
@@ -444,9 +468,17 @@ test("ADV-SPEC-01: nombre de sesion con pipe '|' es rechazado", async () => {
 
 test("ADV-SPEC-02: crear sesion con pipe es rechazado por validacion", async () => {
   const svc = freshServices();
-  await svc.sessionService.createSession({event:"3x3x3",modality:"standard",name:"A"});
+  await svc.sessionService.createSession({
+        id: "00000000-0000-4000-a000-000000000411",
+        event: "3x3x3",
+        modality: "standard",
+        name: "A"});
   await assert.rejects(
-    function(){return svc.sessionService.createSession({event:"3x3x3",modality:"standard",name:"A|B"})},
+    function(){return svc.sessionService.createSession({
+        id: "00000000-0000-4000-a000-000000000412",
+        event: "3x3x3",
+        modality: "standard",
+        name: "A|B"})},
     /Session name contains invalid characters/
   );
   const sessions = (await svc.sessionService.listAll()).filter(function(s){return s.event==="3x3x3"&&s.modality==="standard"});
@@ -475,7 +507,11 @@ test("ADV-SPEC-04: nombres con caracteres acentuados y alfabetos variados", asyn
 
 test("ADV-SPEC-05: nombres con espacios se normalizan con trim", async () => {
   const svc = freshServices(); const imp = mkImport(svc);
-  const s1 = await svc.sessionService.createSession({event:"3x3x3",modality:"standard",name:" S1 "});
+  const s1 = await svc.sessionService.createSession({
+        id: "00000000-0000-4000-a000-000000000413",
+        event: "3x3x3",
+        modality: "standard",
+        name: " S1 "});
   assert.equal(s1.name, "S1");
   const p = payload(2, [mkSession("S1")], [mkSolve(nextUuid(),"S1")]);
   const r = await imp.import(JSON.stringify(p));
@@ -555,7 +591,11 @@ test("ADV-PROTO-04: __proto__ anidado en solve via JSON.parse es rechazado", asy
 
 test("ADV-PROTO-05: payload con prototype como clave raiz es rechazado", async () => {
   const svc = freshServices(); const imp = mkImport(svc);
-  const json = JSON.stringify({version:2,sessions:[{event:"3x3x3",modality:"standard",name:"S1",createdAt:1,updatedAt:2}],solves:[{id:nextUuid(),event:"3x3x3",modality:"standard",sessionName:"S1",timeMs:12345,scramble:"R",penalty:null,createdAt:100,updatedAt:101}],prototype:"evil"});
+  const json = JSON.stringify({version:2,sessions:[{
+        id: "00000000-0000-4000-a000-000000000414",
+        event: "3x3x3",
+        modality: "standard",
+        name: "S1",createdAt:1,updatedAt:2}],solves:[{id:nextUuid(),event:"3x3x3",modality:"standard",sessionName:"S1",timeMs:12345,scramble:"R",penalty:null,createdAt:100,updatedAt:101}],prototype:"evil"});
   await assert.rejects(function(){return imp.import(json)}, /Unknown key/);
 });
 
@@ -644,7 +684,11 @@ test("ADV-VER-09: ausencia de version es rechazada", async () => {
 
 test("ADV-VER-10: version incorrecta no modifica base de datos", async () => {
   const svc = freshServices();
-  const session = await svc.sessionService.createSession({event:"3x3x3",modality:"standard",name:"PreExisting"});
+  const session = await svc.sessionService.createSession({
+        id: "00000000-0000-4000-a000-000000000415",
+        event: "3x3x3",
+        modality: "standard",
+        name: "PreExisting"});
   await svc.solveService.addSolve({sessionId:session.id,event:"3x3x3",modality:"standard",timeMs:5000,scramble:"KEEP"});
   const imp = mkImport(svc);
   await assert.rejects(function(){return imp.import(JSON.stringify(payload(1,[mkSession("S1")],[mkSolve(nextUuid(),"S1")])))}, /Unsupported export version/);
@@ -713,7 +757,11 @@ test("ADV-COMBO-03: importacion masiva seguida de importacion masiva con UUIDs u
 
 test("ADV-COMBO-04: archivo vacio no afecta estado existente", async () => {
   const svc = freshServices();
-  const session = await svc.sessionService.createSession({event:"3x3x3",modality:"standard",name:"Existing"});
+  const session = await svc.sessionService.createSession({
+        id: "00000000-0000-4000-a000-000000000416",
+        event: "3x3x3",
+        modality: "standard",
+        name: "Existing"});
   const imp = mkImport(svc);
   await imp.import(JSON.stringify({version:2,sessions:[],solves:[]}));
   const sessions = await svc.sessionService.listAll();
@@ -722,7 +770,11 @@ test("ADV-COMBO-04: archivo vacio no afecta estado existente", async () => {
 
 test("ADV-COMBO-05: roundtrip con espacios en nombre de sesion - BUG CORREGIDO", async () => {
   const svc = freshServices(); const imp = mkImport(svc);
-  const session = await svc.sessionService.createSession({event:"3x3x3",modality:"standard",name:" Spaced "});
+  const session = await svc.sessionService.createSession({
+        id: "00000000-0000-4000-a000-000000000417",
+        event: "3x3x3",
+        modality: "standard",
+        name: " Spaced "});
   assert.equal(session.name, "Spaced");
   await svc.solveService.addSolve({sessionId:session.id,event:"3x3x3",modality:"standard",timeMs:1000,scramble:"R"});
   const exp = mkExport(svc);
@@ -735,7 +787,11 @@ test("ADV-COMBO-05: roundtrip con espacios en nombre de sesion - BUG CORREGIDO",
 
 test("ADV-COMBO-06: roundtrip completo sin espacios en nombres funciona correctamente", async () => {
   const svc = freshServices(); const imp = mkImport(svc);
-  await svc.sessionService.createSession({event:"3x3x3",modality:"standard",name:"Clean"});
+  await svc.sessionService.createSession({
+        id: "00000000-0000-4000-a000-000000000418",
+        event: "3x3x3",
+        modality: "standard",
+        name: "Clean"});
   const session = (await svc.sessionService.listAll())[0];
   await svc.solveService.addSolve({sessionId:session.id,event:"3x3x3",modality:"standard",timeMs:1000,scramble:"R"});
   const exp = mkExport(svc);
@@ -817,7 +873,11 @@ test("ADV-COMBO-03b: importacion masiva consecutiva con UUIDs unicos suma correc
 
 test("ADV-COMBO-06b: roundtrip con nombres sin espacios importa solve via UUID", async () => {
   const svc = freshServices(); const imp = mkImport(svc);
-  await svc.sessionService.createSession({event:"3x3x3",modality:"standard",name:"Clean"});
+  await svc.sessionService.createSession({
+        id: "00000000-0000-4000-a000-000000000419",
+        event: "3x3x3",
+        modality: "standard",
+        name: "Clean"});
   const session = (await svc.sessionService.listAll())[0];
   await svc.solveService.addSolve({sessionId:session.id,event:"3x3x3",modality:"standard",timeMs:1000,scramble:"R"});
   const exp = mkExport(svc);

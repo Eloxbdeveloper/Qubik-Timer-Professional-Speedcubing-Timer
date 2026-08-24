@@ -13,6 +13,7 @@ import {
   ValidationError,
 } from "../../domain/errors.js";
 import { validateSessionName } from "../../domain/validators.js";
+import { isValidUuid } from "../../utils/uuid.js";
 
 /**
  * Casos de uso de sesiones. Orquesta el repositorio inyectado; no conoce Dexie.
@@ -20,6 +21,7 @@ import { validateSessionName } from "../../domain/validators.js";
  * - Máximo MAX_SESSIONS_PER_EVENT (10) sesiones por combo.
  * - No se puede eliminar la última sesión de un combo (siempre queda una activa).
  * - El seed solo corre cuando la tabla está vacía (primer arranque o migración).
+ * Identidad por UUID.
  */
 export class SessionService {
   /** @type {import("../repositories/session_repository.js").SessionRepository} */
@@ -95,11 +97,12 @@ export class SessionService {
   }
 
   /**
-   * @param {number} id
+   * @param {string} id UUID
    * @param {string} name
    * @returns {Promise<Session>}
    */
   async renameSession(id, name) {
+    if (!isValidUuid(id)) throw new ValidationError(`Invalid session id: ${id}`);
     const normalizedName = validateSessionName(name);
     const session = await this.assertSessionExists(id);
     const sessionsInCombo = await this.#repository.listByCombo(session.event, session.modality);
@@ -116,10 +119,11 @@ export class SessionService {
 
   /**
    * Elimina la sesión y sus solves en cascada. Bloquea si es la última del combo.
-   * @param {number} id
+   * @param {string} id UUID
    * @returns {Promise<void>}
    */
   async deleteSession(id) {
+    if (!isValidUuid(id)) throw new ValidationError(`Invalid session id: ${id}`);
     const session = await this.assertSessionExists(id);
     const remaining = await this.#repository.countByCombo(session.event, session.modality);
     if (remaining <= 1) {
@@ -155,8 +159,8 @@ export class SessionService {
 
   /**
    * Fusiona sesiones duplicadas dentro de cada combo (misma tripleta
-   * event+modality+name). Mueve todos los solves a la sesión con menor id y
-   * elimina las cáscaras vacías. Idempotente.
+   * event+modality+name). Mueve todos los solves a la sesión sobreviviente
+   * y elimina las cáscaras duplicadas. Idempotente.
    * @returns {Promise<{ merged: number }>}
    */
   async mergeDuplicateSessions() {
@@ -164,10 +168,11 @@ export class SessionService {
   }
 
   /**
-   * @param {number} id
+   * @param {string} id UUID
    * @returns {Promise<Session>}
    */
   async assertSessionExists(id) {
+    if (!isValidUuid(id)) throw new ValidationError(`Invalid session id: ${id}`);
     const session = await this.#repository.getById(id);
     if (!session) {
       throw new NotFoundError(`Session ${id} not found`);

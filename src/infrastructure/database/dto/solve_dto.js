@@ -7,7 +7,7 @@ import { isValidUuid } from "../../../utils/uuid.js";
  * y la frontera entre infraestructura y el resto de la aplicación.
  * @typedef {object} SolveDto
  * @property {string} id
- * @property {number} sessionId
+ * @property {string} sessionId UUID de la sesión
  * @property {string} event
  * @property {string} modality
  * @property {number} timeMs
@@ -36,8 +36,8 @@ export function createSolveDto({
   if (id !== undefined && !isValidUuid(id)) {
     throw new ValidationError(`Invalid solve id: ${id}`);
   }
-  if (!Number.isInteger(sessionId) || sessionId <= 0) {
-    throw new ValidationError(`Invalid sessionId: ${sessionId}`);
+  if (!isValidUuid(sessionId)) {
+    throw new ValidationError(`Invalid sessionId (must be UUID v4): ${sessionId}`);
   }
   if (!isEvent(event)) {
     throw new ValidationError(`Unknown event: "${event}"`);

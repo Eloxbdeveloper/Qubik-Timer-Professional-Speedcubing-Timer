@@ -1,5 +1,6 @@
 import { isValidCombo } from "../../domain/constants.js";
 import { ValidationError } from "../../domain/errors.js";
+import { isValidUuid } from "../../utils/uuid.js";
 
 /** Valores por defecto de la configuración de usuario. */
 export const DEFAULT_CONFIG = Object.freeze({
@@ -99,22 +100,22 @@ export class SettingsService {
 
   /**
    * Sesión activa de la UI.
-   * @returns {Promise<{ event: string, modality: string, sessionId: number } | null>}
+   * @returns {Promise<{ event: string, modality: string, sessionId: string } | null>}
    */
   async getActive() {
     return this.#repository.get(this.#keys.ACTIVE, null);
   }
 
   /**
-   * @param {{ event: string, modality: string, sessionId: number }} active
+   * @param {{ event: string, modality: string, sessionId: string }} active
    * @returns {Promise<void>}
    */
   async setActive({ event, modality, sessionId }) {
     if (!isValidCombo(event, modality)) {
       throw new ValidationError(`Invalid combo: "${event}/${modality}"`);
     }
-    if (!Number.isInteger(sessionId) || sessionId <= 0) {
-      throw new ValidationError("sessionId must be a positive integer");
+    if (!isValidUuid(sessionId)) {
+      throw new ValidationError("sessionId must be a valid UUID v4");
     }
     await this.#repository.set(this.#keys.ACTIVE, { event, modality, sessionId });
   }

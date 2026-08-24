@@ -46,7 +46,9 @@ export class Solve {
     if (id !== null && !isValidUuid(id)) {
       throw new ValidationError(`Invalid solve id: ${id}`);
     }
-    assertPositiveInt(sessionId, "sessionId");
+    if (!isValidUuid(sessionId)) {
+      throw new ValidationError(`Invalid sessionId (must be UUID v4): ${sessionId}`);
+    }
     if (!isValidCombo(event, modality)) {
       throw new ValidationError(`Invalid combo: "${event}/${modality}"`);
     }
@@ -77,7 +79,7 @@ export class Solve {
     return this.#id;
   }
 
-  /** @returns {number} */
+  /** @returns {string} UUID de la sesión */
   get sessionId() {
     return this.#sessionId;
   }

@@ -9,6 +9,7 @@ const MAX_RETRY_ATTEMPTS = 3;
 /**
  * Caso de uso: importar datos desde un archivo JSON de forma no destructiva.
  * No conoce ni IndexedDB ni el DOM; delega la persistencia atomica en ImportRepository.
+ * Identidad de sesión: UUID.
  */
 export class ImportService {
   /** @type {import("./session_service.js").SessionService} */
@@ -81,11 +82,12 @@ export class ImportService {
     let lastError;
 
     for (let attempt = 0; attempt < MAX_RETRY_ATTEMPTS; attempt++) {
-      const { sessionsToCreate, existingSessionIds, warnings } = await this.#resolveSessions(sessions);
+      const { sessionsToCreate, existingSessionIds, payloadNameToId, warnings } = await this.#resolveSessions(sessions);
       const { solvesToCreate, solvesToUpdate, solvesSkipped, solvesDiscardedBySessionLimit } = await this.#resolveSolves(
         solves,
         existingSessionIds,
         sessionsToCreate,
+        payloadNameToId,
       );
 
       try {
@@ -119,16 +121,21 @@ export class ImportService {
 
   /**
    * Resuelve que sesiones ya existen y cuales deben crearse.
-   * Respeta el limite de sesiones por combo, acumulando las sesiones
-   * encoladas en la misma importacion para no superar el maximo.
+   * Identidad por UUID. Respeta el limite de sesiones por combo.
    */
   async #resolveSessions(payloadSessions) {
-    /** @type {Map<string, number>} */
+    /** @type {Map<string, string>} payload UUID -> DB UUID (reused) */
     const existingSessionIds = new Map();
     /** @type {Session[]} */
     const sessionsToCreate = [];
     /** @type {string[]} */
     const warnings = [];
+    /** @type {Map<string, string>} sessionKey(name) -> payload UUID */
+    const payloadNameToId = new Map();
+
+    for (const ps of payloadSessions) {
+      payloadNameToId.set(sessionKey(ps), ps.id);
+    }
 
     /** @type {Map<string, { existing: Session[]; pendingCount: number }>} */
     const comboState = new Map();
@@ -147,12 +154,31 @@ export class ImportService {
         comboState.set(comboKey, state);
       }
 
-      const match = state.existing.find(
-        (session) => session.name.trim() === payloadSession.name,
-      );
+      const matchById = payloadSession.id ? state.existing.find((s) => s.id === payloadSession.id) : null;
 
-      if (match) {
-        existingSessionIds.set(sessionKey(payloadSession), match.id);
+      if (matchById) {
+        existingSessionIds.set(payloadSession.id, matchById.id);
+        // Si el nombre cambió, renombrar la sesión existente
+        if (matchById.name !== payloadSession.name) {
+          try {
+            await this.#sessionService.renameSession(matchById.id, payloadSession.name);
+            const idx = state.existing.findIndex((s) => s.id === matchById.id);
+            if (idx >= 0) {
+              state.existing[idx] = await this.#sessionService.listByCombo(payloadSession.event, payloadSession.modality)
+                .then((list) => list.find((s) => s.id === matchById.id));
+            }
+          } catch {
+            // Si falla el rename (p.ej. nombre duplicado), se ignora
+          }
+        }
+        continue;
+      }
+
+      // Fallback por nombre para compatibilidad con payloads sin UUID correcto (tests antiguos)
+      const matchByName = state.existing.find((s) => s.name.trim() === payloadSession.name);
+      if (matchByName) {
+        // Mapea el UUID del payload al UUID real en BD
+        existingSessionIds.set(payloadSession.id, matchByName.id);
         continue;
       }
 
@@ -166,6 +192,7 @@ export class ImportService {
 
       sessionsToCreate.push(
         new Session({
+          id: payloadSession.id,
           event: payloadSession.event,
           modality: payloadSession.modality,
           name: payloadSession.name,
@@ -176,18 +203,17 @@ export class ImportService {
       state.pendingCount++;
     }
 
-    return { sessionsToCreate, existingSessionIds, warnings };
+    return { sessionsToCreate, existingSessionIds, payloadNameToId, warnings };
   }
 
   /**
    * Clasifica solves entrantes en insertar / actualizar / ignorar usando
    * el UUID como identidad y updatedAt para resolver conflictos.
    *
-   * Los solves a actualizar ya llevan su sessionId resuelto desde la BD;
-   * los solves a insertar conservan sessionName para que el repositorio
-   * resuelva el sessionId despues de crear las sesiones nuevas.
+   * Los solves a insertar ya llevan sessionId (UUID) resuelto.
+   * Los solves a actualizar ya llevan su sessionId resuelto desde la BD.
    */
-  async #resolveSolves(payloadSolves, existingSessionIds, sessionsToCreate) {
+  async #resolveSolves(payloadSolves, existingSessionIds, sessionsToCreate, payloadNameToId) {
     const incomingByUuid = indexByUuid(payloadSolves);
     const incomingUuids = Array.from(incomingByUuid.keys());
 
@@ -204,11 +230,7 @@ export class ImportService {
       existingByUuid,
     );
 
-    const newSessionKeys = new Set(
-      sessionsToCreate.map((session) =>
-        sessionKey({ event: session.event, modality: session.modality, name: session.name }),
-      ),
-    );
+    const newSessionIds = new Set(sessionsToCreate.map((s) => s.id));
 
     /** @type {object[]} */
     const solvesToCreate = [];
@@ -218,20 +240,21 @@ export class ImportService {
     let solvesDiscardedBySessionLimit = 0;
 
     for (const solve of toInsert) {
-      const key = sessionKey(solve);
-      const isExisting = existingSessionIds.has(key);
-      const isNew = newSessionKeys.has(key);
-
-      if (!isExisting && !isNew) {
-        // La sesion fue omitida por limite; el solve se descarta.
+      const payloadSessionId = payloadNameToId.get(sessionKey(solve));
+      if (!payloadSessionId) {
         solvesDiscardedBySessionLimit++;
         continue;
       }
-      solvesToCreate.push(solve);
+      const actualSessionId = existingSessionIds.get(payloadSessionId) ?? (newSessionIds.has(payloadSessionId) ? payloadSessionId : null);
+      if (!actualSessionId) {
+        solvesDiscardedBySessionLimit++;
+        continue;
+      }
+      solvesToCreate.push({ ...solve, sessionId: actualSessionId });
     }
 
     for (const solve of uuidsToUpdate) {
-      const existing = /** @type {{ sessionId: number }} */ (existingByUuid.get(solve.id));
+      const existing = /** @type {{ sessionId: string }} */ (existingByUuid.get(solve.id));
       solvesToUpdate.push({ ...solve, sessionId: existing.sessionId });
     }
 

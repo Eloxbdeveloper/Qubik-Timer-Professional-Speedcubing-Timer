@@ -3,10 +3,11 @@ import { getContainer } from "../core/container.js";
 /**
  * Estado de la sesión activa (fuente de verdad síncrona del runtime).
  * Se sincroniza con settingsService en el arranque y en cada cambio de combo/sesión.
+ * sessionId es UUID string.
  */
 let active = null;
 
-/** @returns {number | null} Id de la sesión activa, o null si aún no se inicializa. */
+/** @returns {string | null} UUID de la sesión activa, o null si aún no se inicializa. */
 export function getActiveSessionId() {
     return active ? active.sessionId : null;
 }
@@ -31,7 +32,7 @@ export async function setActiveCombo(event, modality) {
 
 /**
  * Hidrata el estado activo desde settingsService.
- * @returns {Promise<{ event: string, modality: string, sessionId: number } | null>}
+ * @returns {Promise<{ event: string, modality: string, sessionId: string } | null>}
  */
 export async function loadActive() {
     active = await getContainer().settingsService.getActive();
@@ -40,7 +41,7 @@ export async function loadActive() {
 
 /**
  * Persiste el estado activo y actualiza la caché en memoria.
- * @param {{ event: string, modality: string, sessionId: number }} next
+ * @param {{ event: string, modality: string, sessionId: string }} next
  * @returns {Promise<object>}
  */
 export async function saveActive({ event, modality, sessionId }) {

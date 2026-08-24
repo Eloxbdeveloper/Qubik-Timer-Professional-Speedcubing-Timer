@@ -6,13 +6,14 @@ import { ValidationError } from "../errors.js";
  * @typedef {object} ExportPayload
  * @property {number} version Version del schema de exportacion.
  * @property {number} exportedAt Epoch ms de cuando se genero el archivo.
- * @property {ExportSession[]} sessions Sesiones exportadas (sin id local).
- * @property {ExportSolve[]} solves Solves exportados (sin sessionId local).
+ * @property {ExportSession[]} sessions Sesiones exportadas (con UUID).
+ * @property {ExportSolve[]} solves Solves exportados (sin sessionId local, con sessionName).
  * @property {ExportSettings} [settings] Ajustes exportados.
  */
 
 /**
  * @typedef {object} ExportSession
+ * @property {string} id UUID de la sesión
  * @property {string} event
  * @property {string} modality
  * @property {string} name

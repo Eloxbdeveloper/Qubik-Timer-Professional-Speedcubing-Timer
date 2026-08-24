@@ -8,6 +8,7 @@ import { createSolveDto } from "../dto/solve_dto.js";
 /**
  * Implementacion de ImportRepository sobre Dexie.
  * Ejecuta la insercion de sesiones y solves dentro de una transaccion atomica.
+ * Identidad de sesión por UUID.
  */
 export class DexieImportRepository extends ImportRepository {
   /** @type {Dexie} */
@@ -22,10 +23,8 @@ export class DexieImportRepository extends ImportRepository {
   /**
    * @inheritDoc
    *
-   * `solvesToCreate` contiene `sessionName`; el repositorio lo resuelve al
-   * `sessionId` real combinando las sesiones existentes con las nuevas.
-   * `solvesToUpdate` ya contiene `sessionId` (resuelto desde la BD) porque un
-   * solve existente no debe cambiar de sesion durante la importacion.
+   * `solvesToCreate` ya contiene `sessionId` (UUID) resuelto.
+   * `solvesToUpdate` ya contiene `sessionId` (resuelto desde la BD).
    */
   async importBatch({
     sessionsToCreate,
@@ -39,25 +38,16 @@ export class DexieImportRepository extends ImportRepository {
       let solvesImported = 0;
       let solvesUpdated = 0;
 
-      /** @type {Map<string, number>} */
+      /** @type {Map<string, string>} UUID -> UUID */
       const sessionIds = new Map(existingSessionIds);
 
-      /**
-       * Cache por combo de las sesiones existentes dentro de la transaccion,
-       * para detectar duplicados creados concurrentemente sin repetir lecturas.
-       * @type {Map<string, {name:string}[]>}
-       */
+      /** @type {Map<string, {name:string}[]>} cache por combo */
       const comboSessions = new Map();
-
-      /** Claves de sesion ya insertadas en esta transaccion (defensa en profundidad). */
-      const createdKeys = new Set();
+      const createdIds = new Set();
 
       for (const session of sessionsToCreate) {
-        const key = sessionKey(session);
-        if (createdKeys.has(key)) {
-          throw new Error(
-            `Duplicate session "${session.name}" for ${session.event}/${session.modality}`,
-          );
+        if (createdIds.has(session.id)) {
+          throw new Error(`Duplicate session id "${session.id}"`);
         }
 
         const comboKey = `${session.event}|${session.modality}`;
@@ -68,6 +58,12 @@ export class DexieImportRepository extends ImportRepository {
             .equals([session.event, session.modality])
             .toArray();
           comboSessions.set(comboKey, existing);
+        }
+
+        // Si ya existe una sesión con ese UUID (carrera), es error recuperable para retry
+        const existsById = await this.#db.sessions.get(session.id);
+        if (existsById) {
+          throw new Error(`Session "${session.name}" with id "${session.id}" already exists`);
         }
 
         if (existing.some((s) => s.name === session.name)) {
@@ -83,26 +79,32 @@ export class DexieImportRepository extends ImportRepository {
         }
 
         const dto = createSessionDto({
+          id: session.id,
           event: session.event,
           modality: session.modality,
           name: session.name,
           createdAt: session.createdAt,
           updatedAt: session.updatedAt,
         });
-        const id = await this.#db.sessions.add(dto);
-        sessionIds.set(key, id);
-        createdKeys.add(key);
+        await this.#db.sessions.add(dto);
+        sessionIds.set(session.id, session.id);
+        createdIds.add(session.id);
         existing.push({ name: dto.name });
         sessionsImported++;
       }
 
       const solveDtosToCreate = [];
       for (const solve of solvesToCreate) {
-        const sessionId = sessionIds.get(sessionKeyFromSolve(solve));
-        if (sessionId === undefined) {
-          throw new Error(
-            `Solve references unresolved session "${solve.sessionName}" for ${solve.event}/${solve.modality}`,
-          );
+        const sessionId = solve.sessionId;
+        if (!sessionId || !sessionIds.has(sessionId)) {
+          // Verificar si la sesión existe en DB (reused pero no en map por carrera)
+          const exists = await this.#db.sessions.get(sessionId);
+          if (!exists) {
+            throw new Error(
+              `Solve references unresolved session "${solve.sessionName}" for ${solve.event}/${solve.modality}`,
+            );
+          }
+          sessionIds.set(sessionId, sessionId);
         }
 
         solveDtosToCreate.push(
@@ -141,14 +143,6 @@ export class DexieImportRepository extends ImportRepository {
       return { sessionsImported, solvesImported, solvesUpdated };
     });
   }
-}
-
-function sessionKey(session) {
-  return `${session.event}|${session.modality}|${session.name}`;
-}
-
-function sessionKeyFromSolve(solve) {
-  return `${solve.event}|${solve.modality}|${solve.sessionName}`;
 }
 
 /**
