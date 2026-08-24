@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import { validateImportPayload } from "../src/domain/export/import_validator.js";
-import { listCombos } from "../src/domain/constants.js";
+import { listCombos, MAX_MANUAL_TIME_MS } from "../src/domain/constants.js";
 
 function validSession(overrides = {}) {
   return {
@@ -411,10 +411,36 @@ test("acepta solve con timeMs cero", () => {
   assert.equal(result.solves[0].timeMs, 0);
 });
 
-test("acepta solve con timeMs muy grande", () => {
+test("rechaza solve con timeMs muy grande", () => {
   const big = Number.MAX_SAFE_INTEGER;
-  const result = validateImportPayload(validPayload({ solves: [validSolve({ timeMs: big })] }));
-  assert.equal(result.solves[0].timeMs, big);
+  assert.throws(
+    () => validateImportPayload(validPayload({ solves: [validSolve({ timeMs: big })] })),
+    /Solve at index 0: Invalid timeMs:/,
+  );
+});
+
+test("rechaza solve con timeMs 9e15", () => {
+  assert.throws(
+    () => validateImportPayload(validPayload({ solves: [validSolve({ timeMs: 9e15 })] })),
+    /Solve at index 0: Invalid timeMs: 9000000000000000/,
+  );
+});
+
+test("acepta solve con timeMs en el maximo permitido", () => {
+  const result = validateImportPayload(validPayload({ solves: [validSolve({ timeMs: MAX_MANUAL_TIME_MS })] }));
+  assert.equal(result.solves[0].timeMs, MAX_MANUAL_TIME_MS);
+});
+
+test("rechaza solve con timeMs superior al maximo por 1", () => {
+  assert.throws(
+    () => validateImportPayload(validPayload({ solves: [validSolve({ timeMs: MAX_MANUAL_TIME_MS + 1 })] })),
+    /Solve at index 0: Invalid timeMs:/,
+  );
+});
+
+test("acepta solve con timeMs valido intermedio", () => {
+  const result = validateImportPayload(validPayload({ solves: [validSolve({ timeMs: 12345 })] }));
+  assert.equal(result.solves[0].timeMs, 12345);
 });
 
 test("rechaza solve con timeMs decimal", () => {

@@ -1,4 +1,4 @@
-import { isEvent, listModalities, PENALTY_VALUES } from "../constants.js";
+import { isEvent, listModalities, PENALTY_VALUES, MAX_MANUAL_TIME_MS } from "../constants.js";
 import { ValidationError } from "../errors.js";
 import { isValidUuid } from "../../utils/uuid.js";
 import { createSessionDto } from "../../infrastructure/database/dto/session_dto.js";
@@ -139,7 +139,7 @@ function validateSolve(item, index) {
       `Solve at index ${index}: Invalid modality "${modality}" for event "${event}"`,
     );
   }
-  if (!Number.isInteger(timeMs) || timeMs < 0) {
+  if (!Number.isInteger(timeMs) || timeMs < 0 || timeMs > MAX_MANUAL_TIME_MS) {
     throw new ValidationError(`Solve at index ${index}: Invalid timeMs: ${timeMs}`);
   }
   if (typeof scramble !== "string") {
