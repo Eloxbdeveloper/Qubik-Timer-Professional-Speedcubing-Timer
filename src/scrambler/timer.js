@@ -217,7 +217,7 @@ const MANUAL_HINT_MSG =
   "Type digits only — 123456 shows 00:12:34.56 · no ':' or '.' needed";
 
 export function notifyManualActive() {
-  showToast(MANUAL_HINT_MSG, "", 3000);
+  showToast(MANUAL_HINT_MSG, "", 4000);
 }
 
 /* =========================================================
