@@ -10,13 +10,26 @@ import { promedios_front } from "../averages/average_render.js";
 import { notacion, scramblePendiente } from "./scrambler_engine.js";
 import { getActiveCombo, getActiveSessionId } from "../sessions/active.js";
 import { getContainer } from "../core/container.js";
-import { formatMsToTime, parseManualEntry } from "../utils/time_format.js";
-import { PENALTY, MIN_HOLD_MS } from "../domain/constants.js";
+import {
+  deleteManualDigitAtCaret,
+  formatManualMask,
+  formatMsToTime,
+  isValidManualMask,
+  manualMaskSeconds,
+  manualRawIndexToMaskedPos,
+  maskPosToManualRawIndex,
+  parseManualEntry,
+  parsePastedManualText,
+  parseToMs,
+  replaceManualSelection,
+} from "../utils/time_format.js";
+import { PENALTY, MIN_HOLD_MS, MAX_MANUAL_TIME_MS } from "../domain/constants.js";
 
 // Captura de nodos clave de la UI interactiva del timer
 export const cronometro = document.querySelector(".time");
 const manually_times = document.querySelector(".manually_times");
 const manually_group = document.querySelector(".manually-group");
+const manualHint = document.querySelector(".manual-hint");
 const toast = document.querySelector(".toast");
 const ocultar_elementos = document.querySelector(".ocultar");
 
@@ -32,6 +45,10 @@ let penalizacion = PENALTY.NONE;
 
 // Bandera global que avisa si hay una solve/inspección en curso para bloquear recargas accidentales
 let timerActivo = false;
+
+// Hooks para abortar solve/inspección y resetear historial cuando el modo manual muta.
+let alActivarManual = null;
+let alDesactivarManual = null;
 
 window.addEventListener("beforeunload", (event) => {
   if (!timerActivo) return;
@@ -93,6 +110,12 @@ export async function refreshManualState() {
       cronometro.style.color = "#f5f5f5";
     }
   }
+
+  // El modo manual se activó en plena solve/inspección: la aborta limpiamente
+  // (Espacio/touch quedan bloqueados y no habría forma de detenerla).
+  if (prevManual === false && manualState === true && alActivarManual) {
+    alActivarManual();
+  }
 }
 
 /* =========================================================
@@ -140,7 +163,7 @@ async function guardarSolve(timeMs, penalty, scramble) {
 /* =========================================================
    TOGGLE MANUAL UI
    Alterna la interfaz del modo de entrada manual (Stackmat): cronómetro oculto,
-   input visible + botones rápidos + pista de formato. Enfoca el input solo en
+   input visible + pista de formato. Enfoca el input solo en
    la transición oculto -> visible para no robar foco en el polling de main.js.
 ========================================================= */
 export function toggleManualUI(show) {
@@ -151,6 +174,10 @@ export function toggleManualUI(show) {
   manually_times.style.display = show ? "flex" : "none";
   if (manually_group) manually_group.style.display = show ? "flex" : "none";
 
+  if (!show && wasVisible && alDesactivarManual) {
+    alDesactivarManual();
+  }
+
   if (show && !wasVisible) {
     requestAnimationFrame(() => manually_times.focus());
   }
@@ -160,17 +187,24 @@ export function toggleManualUI(show) {
    SHOW TOAST
    Notificación transitoria para feedback de guardado (Stackmat).
    duration en ms; por defecto 1800.
+   El toast es una región aria-live (role="status" en el HTML): para que los
+   lectores de pantalla anuncien también mensajes repetidos ("Invalid time"
+   dos veces seguidas) se vacía el texto al ocultarse y se fuerza un reflow
+   (reinicio del contenido) antes de cada nuevo mensaje.
 ========================================================= */
 let toastTimer = null;
 function showToast(message, type = "", duration = 1800) {
   if (!toast) return;
 
+  toast.textContent = "";
+  void toast.offsetHeight; // Reflow: registra el contenido vacío en el árbol a11y
   toast.textContent = message;
   toast.className = `toast show${type ? ` toast-${type}` : ""}`;
 
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => {
     toast.classList.remove("show");
+    toast.textContent = "";
   }, duration);
 }
 
@@ -180,11 +214,22 @@ function showToast(message, type = "", duration = 1800) {
    cada vez que el usuario activa la opción en configuración (3 s).
 ========================================================= */
 const MANUAL_HINT_MSG =
-  "Type the time and press Enter — formats: 12.34 · 1:02.45 · 1:05:32.10";
+  "Type digits only — 123456 shows 00:12:34.56 · no ':' or '.' needed";
 
 export function notifyManualActive() {
   showToast(MANUAL_HINT_MSG, "", 3000);
 }
+
+/* =========================================================
+   SECONDS HINT
+   Pista de segundos/minutos (MM/SS > 59): la grid muestra 00:01:66.66
+   cuando el usuario teclea dígitos que dejan MM o SS fuera de rango.
+   Esta pista visual y el mensaje específico al guardar orientan a
+   corregir el tiempo en lugar del toast genérico "Invalid time".
+   Máscara 8 dígitos: "HH:MM:SS.CS" (max 99:59:59.99).
+   ========================================================= */
+const MANUAL_SECONDS_HINT_MSG =
+  "Minutes and seconds must be 00-59 — check the time";
 
 /* =========================================================
    FLASH MANUAL
@@ -203,6 +248,22 @@ function flashManual(state) {
   manualFlashTimer = setTimeout(() => {
     manually_times.classList.remove("success", "error");
   }, 500);
+}
+
+/* =========================================================
+   UPDATE MANUAL HINT
+   Alterna la pista de segundos/minutos (MM/SS > 59) mientras se teclea:
+   muestra el texto auxiliar bajo el input y un tinte ámbar sutil (sin el
+   shake rojo de .error, que se reserva para el guardado inválido).
+   Se invoca tras cada mutación del campo y en los caminos del Enter.
+   ========================================================= */
+function updateManualHint() {
+  if (!manually_times || !manualHint) return;
+  const invalid = !isValidManualMask(manually_times.value) && manually_times.value !== "";
+  // Compatibilidad: si no es una máscara completa aún, no mostrar pista.
+  // isValidManualMask ya devuelve true para "" y para máscaras bien formadas con MM/SS <=59.
+  manualHint.hidden = !invalid;
+  manually_times.classList.toggle("seconds-invalid", invalid);
 }
 
 /* =========================================================
@@ -231,6 +292,220 @@ export function eventosTimer() {
     return;
   }
   window.__timerInitialized = true;
+
+  /* -------------------------------------------------------
+     MÁSCARA ATM DEL INPUT MANUAL (Formateo Derecha-Izquierda) — 8 dígitos HH:MM:SS.CS
+     Se mantiene un estado interno `manualRaw` con los dígitos crudos
+     tecleados, fuente de verdad de la entrada. Cada pulsación actualiza
+     el valor mostrado a "HH:MM:SS.CS" sin depender del texto enmascarado
+     (que siempre trae ceros de relleno y rompería el conteo de dígitos).
+     `beforeinput` permite interceptar las mutaciones y descartar todo
+     carácter no numérico para que el usuario solo teclee dígitos en
+     ráfaga y la grid se adapte derecha-a-izquierda.
+     ------------------------------------------------------- */
+  let manualRaw = "";
+
+  // Historial de undo/redo del campo manual. El undo nativo del navegador es
+  // inerte porque beforeinput anula toda mutación (nunca se acumula historial
+  // del DOM), así que se mantiene una pila propia acotada de estados { raw, caret }.
+  const MANUAL_HISTORY_MAX = 50;
+  let manualHistory = [{ raw: "", caret: 0 }];
+  let manualHistoryIdx = 0;
+
+  function resetManualHistory() {
+    manualHistory = [{ raw: manualRaw, caret: manualRaw.length }];
+    manualHistoryIdx = 0;
+  }
+
+  function pushManualState(caret) {
+    manualHistory.length = manualHistoryIdx + 1;
+    manualHistory.push({ raw: manualRaw, caret });
+    if (manualHistory.length > MANUAL_HISTORY_MAX) {
+      manualHistory.shift();
+    }
+    manualHistoryIdx = manualHistory.length - 1;
+  }
+
+  function applyHistoryState() {
+    const estado = manualHistory[manualHistoryIdx];
+    if (!estado) return;
+    manualRaw = estado.raw;
+    applyManualMask(estado.caret);
+  }
+
+  function undoManual() {
+    if (manualHistoryIdx > 0) {
+      manualHistoryIdx--;
+      applyHistoryState();
+    }
+  }
+
+  function redoManual() {
+    if (manualHistoryIdx < manualHistory.length - 1) {
+      manualHistoryIdx++;
+      applyHistoryState();
+    }
+  }
+
+  // Estado de composición IME (teclados móviles con sugerencias)
+  let componiendo = false;
+  let composicionInicio = 0;
+  let composicionFin = 0;
+
+  function applyManualMask(caretRawIndex) {
+    if (!manually_times) return;
+    manually_times.value = formatManualMask(manualRaw);
+    const caret = manualRawIndexToMaskedPos(
+      caretRawIndex ?? manualRaw.length,
+      manualRaw.length,
+    );
+    const fin = Math.min(caret, manually_times.value.length);
+    try {
+      manually_times.setSelectionRange(fin, fin);
+    } catch {}
+    updateManualHint();
+  }
+
+  if (manually_times) {
+    manually_times.addEventListener("beforeinput", (e) => {
+      if (e.isComposing) return;
+
+      const tipo = e.inputType;
+      const datos =
+        e.data ?? (e.dataTransfer ? e.dataTransfer.getData("text") : "");
+
+      if (tipo === "insertFromPaste") {
+        const reconstruido = parsePastedManualText(datos);
+        if (reconstruido === null) {
+          e.preventDefault();
+          showToast("Invalid time", "error");
+          flashManual("error");
+          return;
+        }
+        manualRaw = reconstruido;
+        pushManualState(manualRaw.length);
+        applyManualMask();
+        e.preventDefault();
+        return;
+      }
+
+      if (tipo === "insertText") {
+        const selInicio = manually_times.selectionStart ?? 0;
+        const selFin = manually_times.selectionEnd ?? 0;
+        const idxIni = maskPosToManualRawIndex(selInicio, manualRaw.length);
+        const digitos = String(datos ?? "").replace(/\D+/g, "");
+        manualRaw = replaceManualSelection(manualRaw, selInicio, selFin, datos);
+        const nuevoCaret = Math.min(idxIni + digitos.length, manualRaw.length);
+        pushManualState(nuevoCaret);
+        applyManualMask(nuevoCaret);
+        e.preventDefault();
+        return;
+      }
+
+      if (
+        tipo === "deleteContentBackward" ||
+        tipo === "deleteContentForward"
+      ) {
+        const selInicio = manually_times.selectionStart ?? 0;
+        const selFin = manually_times.selectionEnd ?? 0;
+        if (selFin > selInicio) {
+          const idxIni = maskPosToManualRawIndex(selInicio, manualRaw.length);
+          manualRaw = replaceManualSelection(manualRaw, selInicio, selFin, "");
+          pushManualState(Math.min(idxIni, manualRaw.length));
+          applyManualMask(Math.min(idxIni, manualRaw.length));
+        } else {
+          const direccion =
+            tipo === "deleteContentForward" ? "forward" : "backward";
+          const { raw: nuevo, caret } = deleteManualDigitAtCaret(
+            manualRaw,
+            selInicio,
+            direccion,
+          );
+          manualRaw = nuevo;
+          pushManualState(caret);
+          applyManualMask(caret);
+        }
+        e.preventDefault();
+        return;
+      }
+      if (
+        tipo === "deleteWordBackward" ||
+        tipo === "deleteHardLineBackward"
+      ) {
+        manualRaw = "";
+        pushManualState(0);
+        applyManualMask();
+        e.preventDefault();
+        return;
+      }
+
+      // Resto de mutaciones (Enter, IME, cortar/pegar nativo, deshacer...): se anulan.
+      e.preventDefault();
+    });
+
+    manually_times.addEventListener("compositionstart", () => {
+      componiendo = true;
+      composicionInicio = manually_times.selectionStart ?? 0;
+      composicionFin = manually_times.selectionEnd ?? 0;
+    });
+
+    manually_times.addEventListener("compositionend", (e) => {
+      componiendo = false;
+      const texto = e.data ?? manually_times.value;
+      const digitos = String(texto ?? "").replace(/\D+/g, "");
+      if (digitos === "") return;
+      const idxIni = maskPosToManualRawIndex(composicionInicio, manualRaw.length);
+      manualRaw = replaceManualSelection(
+        manualRaw,
+        composicionInicio,
+        composicionFin,
+        texto,
+      );
+      const caretCompuesto = Math.min(idxIni + digitos.length, manualRaw.length);
+      pushManualState(caretCompuesto);
+      applyManualMask(caretCompuesto);
+    });
+
+    manually_times.addEventListener("input", (e) => {
+      if (componiendo || e.isComposing) return;
+      const esperado = formatManualMask(manualRaw);
+      if (manually_times.value !== esperado) {
+        manually_times.value = esperado;
+        try {
+          manually_times.setSelectionRange(esperado.length, esperado.length);
+        } catch {}
+      }
+      updateManualHint();
+    });
+  }
+
+  // Aborta una solve/inspección en curso y restaura la UI.
+  function abortarSolve() {
+    if (!corriendo && !enInspeccion) return;
+    clearInterval(intervalo);
+    clearInterval(intervaloInspeccion);
+    corriendo = false;
+    enInspeccion = false;
+    timerActivo = false;
+    preparandoDesdeInspeccion = false;
+    presionado = false;
+    presionInicio = null;
+    inicio = null;
+    ignoreNextRelease = false;
+    resetPenalties();
+    cronometro.textContent = "0.00";
+    cronometro.style.color = "#f5f5f5";
+    if (ocultar_elementos) ocultar_elementos.classList.remove("activo");
+  }
+
+  alActivarManual = () => {
+    if (corriendo || enInspeccion) {
+      abortarSolve();
+      showToast("Solve cancelled (manual mode)");
+    }
+  };
+
+  alDesactivarManual = () => resetManualHistory();
 
   // Carga inicial del estado de IndexedDB al inicializar la sesión del script
   refreshManualState();
@@ -336,6 +611,36 @@ export function eventosTimer() {
   }
 
   document.addEventListener("keydown", (e) => {
+    // No responder mientras el IME compone texto
+    if (e.isComposing) return;
+
+    // Escape (aborto de emergencia) siempre alcanzable, incluso con el foco en un input
+    if (e.code === "Escape" && (corriendo || enInspeccion)) {
+      if (document.fullscreenElement || document.webkitFullscreenElement) return;
+      abortarSolve();
+      return;
+    }
+
+    // Undo/redo del campo manual
+    if (
+      manualState &&
+      document.activeElement === manually_times &&
+      (e.ctrlKey || e.metaKey)
+    ) {
+      const tecla = e.key.toLowerCase();
+      if (tecla === "z") {
+        e.preventDefault();
+        if (e.shiftKey) redoManual();
+        else undoManual();
+        return;
+      }
+      if (tecla === "y") {
+        e.preventDefault();
+        redoManual();
+        return;
+      }
+    }
+
     // Si la edición manual externa está activa en el menú superior, cancela la lógica de arranque
     if (isEditable) return;
 
@@ -351,9 +656,14 @@ export function eventosTimer() {
       e.key === "Enter" || e.code === "Enter" || e.code === "NumpadEnter";
 
     if (esInput) {
-      // Si está enfocado en un input de guardado manual, la única tecla admitida para guardar es Enter.
-      // Excepción deliberada: el guardado manual sigue funcionando aunque haya un overlay abierto.
-      if (!(manualState && esEnter)) {
+      // Solo se procesa Enter cuando el foco está en el propio campo de guardado manual
+      if (
+        !(
+          manualState &&
+          esEnter &&
+          document.activeElement === manually_times
+        )
+      ) {
         return;
       }
     } else if (
@@ -375,9 +685,11 @@ export function eventosTimer() {
     }
 
     // Modo de inserción por teclado de tiempos (Manual Mode) activo
-    if (manualState && esEnter) {
+    if (manualState && esEnter && document.activeElement === manually_times) {
+      if (e.repeat) return;
       const prevValue = manually_times.value;
-      const entrada = parseManualEntry(manually_times.value);
+      const esMascaraValida = isValidManualMask(manually_times.value);
+      const entrada = esMascaraValida ? parseManualEntry(manually_times.value) : null;
 
       if (entrada) {
         if (scramblePendiente()) {
@@ -385,14 +697,29 @@ export function eventosTimer() {
           flashManual("error");
         } else {
           guardarSolve(entrada.timeMs, entrada.penalty, notacion.value);
-          manually_times.value = ""; // Limpia la caja tras guardar
+          manualRaw = "";
+          resetManualHistory();
+          manually_times.value = "";
+          updateManualHint();
           menuScramble[0].click(); // Fuerza la renovación del scramble actual
           showToast("Solve saved", "success");
           flashManual("success");
         }
       } else {
-        manually_times.value = prevValue; // Conserva el texto para corregirlo
-        showToast("Invalid time", "error");
+        const selIni = manually_times.selectionStart ?? prevValue.length;
+        const selFin = manually_times.selectionEnd ?? selIni;
+        manually_times.value = prevValue;
+        try {
+          manually_times.setSelectionRange(selIni, selFin);
+        } catch {}
+        updateManualHint();
+        const ms = parseToMs(manually_times.value);
+        const mensaje = !esMascaraValida
+          ? MANUAL_SECONDS_HINT_MSG
+          : ms !== null && ms > MAX_MANUAL_TIME_MS
+            ? "Time exceeds the limit (max 99:59:59.99)"
+            : "Invalid time";
+        showToast(mensaje, "error");
         flashManual("error");
       }
       return;

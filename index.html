@@ -368,11 +368,15 @@
                         type="text"
                         class="manually_times"
                         aria-label="Input time manually"
-                        placeholder="0.00"
-                        inputmode="decimal"
+                        placeholder="00:00:00.00"
+                        inputmode="numeric"
+                        pattern="[0-9]*"
                         autocomplete="off"
                         enterkeyhint="enter"
                     />
+                    <p class="manual-hint" role="status" aria-live="polite" hidden>
+                        Minutes and seconds must be 00-59 — check the time
+                    </p>
                 </div>
             </div>
 
