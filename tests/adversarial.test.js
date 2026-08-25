@@ -1,4 +1,4 @@
-﻿import { test } from "node:test";
+import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import "fake-indexeddb/auto";
@@ -91,8 +91,8 @@ function payload(v,ss,sv,st) {
 
 test("ADV-CONC-01: importaciones paralelas con misma sesion y UUIDs disjuntos", async () => {
   const svc = freshServices(); const imp = mkImport(svc);
-  const pA = payload(2, [mkSession("A")], [mkSolve(nextUuid(),"A")]);
-  const pB = payload(2, [mkSession("A")], [mkSolve(nextUuid(),"A")]);
+  const pA = payload(1, [mkSession("A")], [mkSolve(nextUuid(),"A")]);
+  const pB = payload(1, [mkSession("A")], [mkSolve(nextUuid(),"A")]);
   // La guarda en transaccion + reintentos debe converger a una unica sesion
   // con los dos solves; ninguna importacion debe lanzar al usuario.
   await assert.doesNotReject(
@@ -113,7 +113,7 @@ test("ADV-CONC-01b: importaciones paralelas con sesion compartida y tres solves 
     mkSolve(nextUuid(), "Shared"),
   ];
   const payloads = solves.map((solve) =>
-    payload(2, sessions, [solve]),
+    payload(1, sessions, [solve]),
   );
   await assert.doesNotReject(
     () => Promise.all(payloads.map((p) => imp.import(JSON.stringify(p)))),
@@ -131,8 +131,8 @@ test("ADV-CONC-01c: importaciones paralelas reutilizan sesion existente sin crea
         event: "3x3x3",
         modality: "standard",
         name: "Existing" });
-  const pA = payload(2, [mkSession("Existing")], [mkSolve(nextUuid(), "Existing")]);
-  const pB = payload(2, [mkSession("Existing")], [mkSolve(nextUuid(), "Existing")]);
+  const pA = payload(1, [mkSession("Existing")], [mkSolve(nextUuid(), "Existing")]);
+  const pB = payload(1, [mkSession("Existing")], [mkSolve(nextUuid(), "Existing")]);
   await assert.doesNotReject(
     () => Promise.all([imp.import(JSON.stringify(pA)), imp.import(JSON.stringify(pB))]),
   );
@@ -145,7 +145,7 @@ test("ADV-CONC-01c: importaciones paralelas reutilizan sesion existente sin crea
 test("ADV-CONC-02: importaciones paralelas mismo UUID y sesion - race condition", async () => {
   const svc = freshServices(); const imp = mkImport(svc);
   const uid = "11111111-1111-4111-a111-111111111111";
-  const p = function(upd) { return payload(2, [mkSession("S")], [mkSolve(uid,"S",{updatedAt:upd,timeMs:upd*100})]); };
+  const p = function(upd) { return payload(1, [mkSession("S")], [mkSolve(uid,"S",{updatedAt:upd,timeMs:upd*100})]); };
   let threw = false;
   try {
     await Promise.all([imp.import(JSON.stringify(p(200))), imp.import(JSON.stringify(p(300)))]);
@@ -157,7 +157,7 @@ test("ADV-CONC-02: importaciones paralelas mismo UUID y sesion - race condition"
 
 test("ADV-CONC-03: exportacion concurrente con importacion no rompe", async () => {
   const svc = freshServices(); const imp = mkImport(svc); const exp = mkExport(svc);
-  const b = bigP(10,5); const json = JSON.stringify(payload(2,b.sessions,b.solves));
+  const b = bigP(10,5); const json = JSON.stringify(payload(1,b.sessions,b.solves));
   const [,exportR] = await Promise.all([imp.import(json), exp.export()]);
   const parsed = JSON.parse(exportR.content);
   assert.ok(Array.isArray(parsed.sessions)); assert.ok(Array.isArray(parsed.solves));
@@ -171,7 +171,7 @@ test("ADV-CONC-04: importaciones paralelas con sesion al limite no sobrepasan MA
         modality: "standard",
         name: "Fill" + i});
   const over = function(name) {
-    return payload(2, [mkSession(name)], [mkSolve(nextUuid(),name)]);
+    return payload(1, [mkSession(name)], [mkSolve(nextUuid(),name)]);
   };
   const results = await Promise.all([over("OA"),over("OB"),over("OC")].map(function(p){return imp.import(JSON.stringify(p))}));
   const skippedSum = results.reduce(function(s,r){return s+r.sessionsSkipped},0);
@@ -184,7 +184,7 @@ test("ADV-CONC-04: importaciones paralelas con sesion al limite no sobrepasan MA
 
 test("ADV-CONC-05: 5 importaciones paralelas del mismo archivo grande - idempotencia bajo concurrencia", async () => {
   const svc = freshServices(); const imp = mkImport(svc, { maxSessionsPerEvent: Infinity });
-  const b = bigP(50,5); const json = JSON.stringify(payload(2,b.sessions,b.solves));
+  const b = bigP(50,5); const json = JSON.stringify(payload(1,b.sessions,b.solves));
   let threw = false; let results = [];
   try {
     results = await Promise.all(Array.from({length:5},function(){return imp.import(json)}));
@@ -204,8 +204,8 @@ test("ADV-CONC-06: importaciones paralelas con nombres distintos respetan el lim
   const svc = freshServices(); const imp = mkImport(svc);
   const sessionsA = Array.from({ length: 10 }, (_, i) => mkSession(`A${i}`));
   const sessionsB = Array.from({ length: 10 }, (_, i) => mkSession(`B${i}`));
-  const pA = payload(2, sessionsA, []);
-  const pB = payload(2, sessionsB, []);
+  const pA = payload(1, sessionsA, []);
+  const pB = payload(1, sessionsB, []);
 
   await assert.doesNotReject(
     () => Promise.all([imp.import(JSON.stringify(pA)), imp.import(JSON.stringify(pB))]),
@@ -221,7 +221,7 @@ test("ADV-CONC-06: importaciones paralelas con nombres distintos respetan el lim
 
 async function measureImport(sessions, solves, label) {
   const svc = freshServices(); const imp = mkImport(svc, { maxSessionsPerEvent: Infinity });
-  const json = JSON.stringify(payload(2, sessions, solves));
+  const json = JSON.stringify(payload(1, sessions, solves));
   const fileSizeKB = Buffer.byteLength(json, 'utf8') / 1024;
   const start = performance.now();
   const result = await imp.import(json);
@@ -263,7 +263,7 @@ test("ADV-BIG-04: 25000 solves (5000 sesiones x 5) - prueba de estres", async ()
 test("ADV-BIG-05: exportacion de dataset grande y reimportacion mantiene integridad", async () => {
   const svc = freshServices(); const imp = mkImport(svc, { maxSessionsPerEvent: Infinity });
   const b = bigP(500,5);
-  await imp.import(JSON.stringify(payload(2,b.sessions,b.solves)));
+  await imp.import(JSON.stringify(payload(1,b.sessions,b.solves)));
   const exp = mkExport(svc);
   const exported = await exp.export();
   const svc2 = freshServices(); const imp2 = mkImport(svc2, { maxSessionsPerEvent: Infinity });
@@ -279,7 +279,7 @@ test("ADV-BIG-06: importaciones consecutivas de archivos con UUIDs unicos sin de
   const times = [];
   for(let batch=0; batch<10; batch++) {
     const b = bigP(50,5);
-    const json = JSON.stringify(payload(2,b.sessions,b.solves));
+    const json = JSON.stringify(payload(1,b.sessions,b.solves));
     const start = performance.now();
     await imp.import(json);
     times.push(performance.now() - start);
@@ -302,7 +302,7 @@ function memUsage() {
 test("ADV-MEM-01: consumo de memoria antes/despues de exportar dataset grande", async () => {
   const svc = freshServices(); const imp = mkImport(svc, { maxSessionsPerEvent: Infinity });
   const b = bigP(200,5);
-  await imp.import(JSON.stringify(payload(2,b.sessions,b.solves)));
+  await imp.import(JSON.stringify(payload(1,b.sessions,b.solves)));
   if(global.gc) global.gc();
   const before = memUsage();
   const exp = mkExport(svc);
@@ -317,7 +317,7 @@ test("ADV-MEM-02: consumo de memoria durante importacion grande", async () => {
   const before = memUsage();
   const svc = freshServices(); const imp = mkImport(svc, { maxSessionsPerEvent: Infinity });
   const b = bigP(1000,5);
-  await imp.import(JSON.stringify(payload(2,b.sessions,b.solves)));
+  await imp.import(JSON.stringify(payload(1,b.sessions,b.solves)));
   const after = memUsage();
   console.log("[MEM] import 5000s: before rss=" + before.rssMB + "MB heap=" + before.heapMB + "MB, after rss=" + after.rssMB + "MB heap=" + after.heapMB + "MB");
   assert.ok(parseFloat(after.rssMB) > 0);
@@ -326,7 +326,7 @@ test("ADV-MEM-02: consumo de memoria durante importacion grande", async () => {
 test("ADV-MEM-03: 5 exportaciones consecutivas - tendencia de memoria", async () => {
   const svc = freshServices(); const imp = mkImport(svc, { maxSessionsPerEvent: Infinity });
   const b = bigP(100,5);
-  await imp.import(JSON.stringify(payload(2,b.sessions,b.solves)));
+  await imp.import(JSON.stringify(payload(1,b.sessions,b.solves)));
   const exp = mkExport(svc);
   const readings = [];
   for(let i=0; i<5; i++) {
@@ -347,7 +347,7 @@ test("ADV-INT-01: importacion que falla a media validacion no modifica BD", asyn
   const b = bigP(5,5);
   b.sessions.push(mkSession("Bad", {event:"INVALID"}));
   const before = (await svc.sessionService.listAll()).length;
-  await assert.rejects(function(){return imp.import(JSON.stringify(payload(2,b.sessions,b.solves)))}, /Unknown event/);
+  await assert.rejects(function(){return imp.import(JSON.stringify(payload(1,b.sessions,b.solves)))}, /Unknown event/);
   assert.equal((await svc.sessionService.listAll()).length, before);
 });
 
@@ -368,14 +368,14 @@ test("ADV-INT-02: importacion que falla en JSON.parse no deja datos residuales",
 
 test("ADV-INT-03: archivo valido parcialmente (solves huerfanos) no inserta nada", async () => {
   const svc = freshServices(); const imp = mkImport(svc);
-  const p = payload(2, [mkSession("S1")], [mkSolve(nextUuid(),"Missing")]);
+  const p = payload(1, [mkSession("S1")], [mkSolve(nextUuid(),"Missing")]);
   await assert.rejects(function(){return imp.import(JSON.stringify(p))}, /references unknown session/);
   assert.equal((await svc.sessionService.listAll()).length, 0);
 });
 
 test("ADV-INT-04: fallo en validacion de settings (pre-commit) preserva atomicidad", async () => {
   const svc = freshServices(); const imp = mkImport(svc);
-  const p = payload(2, [mkSession("S1")], [mkSolve(nextUuid(),"S1")], {config:"not-obj"});
+  const p = payload(1, [mkSession("S1")], [mkSolve(nextUuid(),"S1")], {config:"not-obj"});
   await assert.rejects(function(){return imp.import(JSON.stringify(p), {importSettings:true})}, /config must be an object/);
   const sessions = await svc.sessionService.listAll();
   assert.equal(sessions.length, 0);
@@ -383,7 +383,7 @@ test("ADV-INT-04: fallo en validacion de settings (pre-commit) preserva atomicid
 
 test("ADV-INT-05: sesion y solve insertados correctamente en flujo normal", async () => {
   const svc = freshServices(); const imp = mkImport(svc);
-  const p = payload(2,[mkSession("A")],[mkSolve(nextUuid(),"A")]);
+  const p = payload(1,[mkSession("A")],[mkSolve(nextUuid(),"A")]);
   const r = await imp.import(JSON.stringify(p));
   assert.equal(r.sessionsImported, 1);
   assert.equal(r.solvesImported, 1);
@@ -400,7 +400,7 @@ test("ADV-MIG-01: importacion no borra ni modifica la marca de migracion", async
   const svc = freshServices(); const imp = mkImport(svc);
   await svc.settingsService.setMigrationMark({version:1,migratedAt:1000,counts:{sessions:10,solves:100},deletedLegacy:true});
   const b = bigP(50,5);
-  await imp.import(JSON.stringify(payload(2,b.sessions,b.solves)));
+  await imp.import(JSON.stringify(payload(1,b.sessions,b.solves)));
   const mark = await svc.settingsService.getMigrationMark();
   assert.equal(mark.version, 1);
   assert.equal(mark.counts.sessions, 10);
@@ -415,7 +415,7 @@ test("ADV-MIG-02: importacion sobre BD con marca de migracion mantiene datos mig
         event: "3x3x3",
         modality: "standard",
         name: "MigratedS1"});
-  const p = payload(2, [mkSession("ImportedS", {createdAt:10,updatedAt:11})], [
+  const p = payload(1, [mkSession("ImportedS", {createdAt:10,updatedAt:11})], [
     mkSolve(nextUuid(),"ImportedS"), mkSolve(nextUuid(),"ImportedS"), mkSolve(nextUuid(),"ImportedS")
   ]);
   await imp.import(JSON.stringify(p));
@@ -448,7 +448,7 @@ test("ADV-MIG-04: importacion no interfiere con active session setting", async (
         name: "ActiveS"});
   await svc.settingsService.setActive({event:"3x3x3",modality:"standard",sessionId:session.id});
   const b = bigP(1,3);
-  await imp.import(JSON.stringify(payload(2,b.sessions,b.solves)));
+  await imp.import(JSON.stringify(payload(1,b.sessions,b.solves)));
   const active = await svc.settingsService.getActive();
   assert.notEqual(active, null);
   assert.equal(active.sessionId, session.id);
@@ -462,7 +462,7 @@ test("ADV-MIG-04: importacion no interfiere con active session setting", async (
 test("ADV-SPEC-01: nombre de sesion con pipe '|' es rechazado", async () => {
   const svc = freshServices(); const imp = mkImport(svc);
   const name = "3x3x3|standard|Session";
-  const p = payload(2, [mkSession(name)], [mkSolve(nextUuid(),name)]);
+  const p = payload(1, [mkSession(name)], [mkSolve(nextUuid(),name)]);
   await assert.rejects(function(){return imp.import(JSON.stringify(p))}, /Session name contains invalid characters/);
 });
 
@@ -489,7 +489,7 @@ test("ADV-SPEC-03: nombres con emojis y unicode en sesiones", async () => {
   const svc = freshServices(); const imp = mkImport(svc);
   const rocket = String.fromCharCode(0x1f680);
   const name = "Session " + rocket;
-  const p = payload(2, [mkSession(name)], [mkSolve(nextUuid(),name)]);
+  const p = payload(1, [mkSession(name)], [mkSolve(nextUuid(),name)]);
   const r = await imp.import(JSON.stringify(p));
   assert.equal(r.sessionsImported, 1); assert.equal(r.solvesImported, 1);
   const sessions = await svc.sessionService.listAll();
@@ -501,7 +501,7 @@ test("ADV-SPEC-04: nombres con caracteres acentuados y alfabetos variados", asyn
   const names = ["Session accents: ae", "Sesion with nino", "cafe session", "\u65e5\u672c\u8a9e\u30bb\u30c3\u30b7\u30e7\u30f3", "\u0421\u0435\u0441\u0441\u0438\u044f"];
   const sessions = names.map(function(n){return mkSession(n)});
   const solves = names.map(function(n,i){return mkSolve(nextUuid(), n, {createdAt:i*10+100, updatedAt:i*10+101})});
-  const r = await imp.import(JSON.stringify(payload(2,sessions,solves)));
+  const r = await imp.import(JSON.stringify(payload(1,sessions,solves)));
   assert.equal(r.sessionsImported, names.length); assert.equal(r.solvesImported, names.length);
 });
 
@@ -513,7 +513,7 @@ test("ADV-SPEC-05: nombres con espacios se normalizan con trim", async () => {
         modality: "standard",
         name: " S1 "});
   assert.equal(s1.name, "S1");
-  const p = payload(2, [mkSession("S1")], [mkSolve(nextUuid(),"S1")]);
+  const p = payload(1, [mkSession("S1")], [mkSolve(nextUuid(),"S1")]);
   const r = await imp.import(JSON.stringify(p));
   const sessions = (await svc.sessionService.listAll()).filter(function(s){return s.event==="3x3x3"&&s.modality==="standard"});
   assert.equal(sessions.length, 1);
@@ -523,14 +523,14 @@ test("ADV-SPEC-05: nombres con espacios se normalizan con trim", async () => {
 test("ADV-SPEC-06: nombre de sesion con saltos de linea es rechazado", async () => {
   const svc = freshServices(); const imp = mkImport(svc);
   const name = "Session\nwith\nnewlines";
-  const p = payload(2, [mkSession(name)], [mkSolve(nextUuid(),name)]);
+  const p = payload(1, [mkSession(name)], [mkSolve(nextUuid(),name)]);
   await assert.rejects(function(){return imp.import(JSON.stringify(p))}, /Session name contains invalid characters/);
 });
 
 test("ADV-SPEC-07: nombre de sesion mayor a 20 caracteres es rechazado", async () => {
   const svc = freshServices(); const imp = mkImport(svc);
   const longName = "A".repeat(21);
-  const p = payload(2, [mkSession(longName)], [mkSolve(nextUuid(),longName)]);
+  const p = payload(1, [mkSession(longName)], [mkSolve(nextUuid(),longName)]);
   await assert.rejects(function(){return imp.import(JSON.stringify(p))}, /Session name exceeds 20 characters/);
 });
 
@@ -538,7 +538,7 @@ test("ADV-SPEC-08: pipe en nombre de sesion es rechazado", async () => {
   const svc = freshServices(); const imp = mkImport(svc);
   const s1Name = "3x3x3|standard|A";
   const s2Name = "Session 1";
-  const p = payload(2, [
+  const p = payload(1, [
     mkSession(s1Name), mkSession(s2Name)
   ], [
     mkSolve(nextUuid(), s1Name, {createdAt:200, updatedAt:201}),
@@ -550,7 +550,7 @@ test("ADV-SPEC-08: pipe en nombre de sesion es rechazado", async () => {
 test("ADV-SPEC-09: combinacion de pipe con caracteres especiales en nombres es rechazado", async () => {
   const svc = freshServices(); const imp = mkImport(svc);
   const name = "event|mod|name" + String.fromCharCode(0x1f680);
-  const p = payload(2, [mkSession(name)], [mkSolve(nextUuid(),name)]);
+  const p = payload(1, [mkSession(name)], [mkSolve(nextUuid(),name)]);
   await assert.rejects(function(){return imp.import(JSON.stringify(p))}, /Session name contains invalid characters/);
 });
 
@@ -564,34 +564,34 @@ test("ADV-SPEC-09: combinacion de pipe con caracteres especiales en nombres es r
 
 test("ADV-PROTO-01: payload con __proto__ en raiz via JSON.parse es rechazado por validacion de claves", async () => {
   const svc = freshServices(); const imp = mkImport(svc);
-  const json = '{"version":2,"sessions":[{"event":"3x3x3","modality":"standard","name":"S1","createdAt":1,"updatedAt":2}],"solves":[{"id":"' + nextUuid() + '","event":"3x3x3","modality":"standard","sessionName":"S1","timeMs":12345,"scramble":"R","penalty":null,"createdAt":100,"updatedAt":101}],"__proto__":{"malicious":true}}';
+  const json = '{"version":1,"sessions":[{"event":"3x3x3","modality":"standard","name":"S1","createdAt":1,"updatedAt":2}],"solves":[{"id":"' + nextUuid() + '","event":"3x3x3","modality":"standard","sessionName":"S1","timeMs":12345,"scramble":"R","penalty":null,"createdAt":100,"updatedAt":101}],"__proto__":{"malicious":true}}';
   await assert.rejects(function(){return imp.import(json)}, /Unknown key/);
   assert.equal("malicious" in {}, false);
 });
 
 test("ADV-PROTO-02: payload con constructor en raiz es rechazado por claves desconocidas", async () => {
   const svc = freshServices(); const imp = mkImport(svc);
-  const json = '{"version":2,"sessions":[{"event":"3x3x3","modality":"standard","name":"S1","createdAt":1,"updatedAt":2}],"solves":[{"id":"' + nextUuid() + '","event":"3x3x3","modality":"standard","sessionName":"S1","timeMs":12345,"scramble":"R","penalty":null,"createdAt":100,"updatedAt":101}],"constructor":{"polluted":"yes"}}';
+  const json = '{"version":1,"sessions":[{"event":"3x3x3","modality":"standard","name":"S1","createdAt":1,"updatedAt":2}],"solves":[{"id":"' + nextUuid() + '","event":"3x3x3","modality":"standard","sessionName":"S1","timeMs":12345,"scramble":"R","penalty":null,"createdAt":100,"updatedAt":101}],"constructor":{"polluted":"yes"}}';
   await assert.rejects(function(){return imp.import(json)}, /Unknown key/);
 });
 
 test("ADV-PROTO-03: __proto__ anidado en sesion via JSON.parse es rechazado", async () => {
   const svc = freshServices(); const imp = mkImport(svc);
-  const json = '{"version":2,"sessions":[{"event":"3x3x3","modality":"standard","name":"S1","createdAt":1,"updatedAt":2,"__proto__":{"isAdmin":true}}],"solves":[{"id":"' + nextUuid() + '","event":"3x3x3","modality":"standard","sessionName":"S1","timeMs":12345,"scramble":"R","penalty":null,"createdAt":100,"updatedAt":101}]}';
+  const json = '{"version":1,"sessions":[{"event":"3x3x3","modality":"standard","name":"S1","createdAt":1,"updatedAt":2,"__proto__":{"isAdmin":true}}],"solves":[{"id":"' + nextUuid() + '","event":"3x3x3","modality":"standard","sessionName":"S1","timeMs":12345,"scramble":"R","penalty":null,"createdAt":100,"updatedAt":101}]}';
   await assert.rejects(function(){return imp.import(json)}, /Unknown key/);
   assert.equal("isAdmin" in {}, false);
 });
 
 test("ADV-PROTO-04: __proto__ anidado en solve via JSON.parse es rechazado", async () => {
   const svc = freshServices(); const imp = mkImport(svc);
-  const json = '{"version":2,"sessions":[{"event":"3x3x3","modality":"standard","name":"S1","createdAt":1,"updatedAt":2}],"solves":[{"id":"' + nextUuid() + '","event":"3x3x3","modality":"standard","sessionName":"S1","timeMs":12345,"scramble":"R","penalty":null,"createdAt":100,"updatedAt":101,"__proto__":{"isAdmin":true}}]}';
+  const json = '{"version":1,"sessions":[{"event":"3x3x3","modality":"standard","name":"S1","createdAt":1,"updatedAt":2}],"solves":[{"id":"' + nextUuid() + '","event":"3x3x3","modality":"standard","sessionName":"S1","timeMs":12345,"scramble":"R","penalty":null,"createdAt":100,"updatedAt":101,"__proto__":{"isAdmin":true}}]}';
   await assert.rejects(function(){return imp.import(json)}, /Unknown key/);
   assert.equal("isAdmin" in {}, false);
 });
 
 test("ADV-PROTO-05: payload con prototype como clave raiz es rechazado", async () => {
   const svc = freshServices(); const imp = mkImport(svc);
-  const json = JSON.stringify({version:2,sessions:[{
+  const json = JSON.stringify({version:1,sessions:[{
         id: "00000000-0000-4000-a000-000000000414",
         event: "3x3x3",
         modality: "standard",
@@ -601,14 +601,14 @@ test("ADV-PROTO-05: payload con prototype como clave raiz es rechazado", async (
 
 test("ADV-PROTO-06: __proto__ via JSON.parse en settings es rechazado por validacion", async () => {
   const svc = freshServices(); const imp = mkImport(svc);
-  const json = '{"version":2,"sessions":[{"event":"3x3x3","modality":"standard","name":"S1","createdAt":1,"updatedAt":2}],"solves":[{"id":"' + nextUuid() + '","event":"3x3x3","modality":"standard","sessionName":"S1","timeMs":12345,"scramble":"R","penalty":null,"createdAt":100,"updatedAt":101}],"settings":{"config":{"hideTime":true},"__proto__":{"evil":true}}}';
+  const json = '{"version":1,"sessions":[{"event":"3x3x3","modality":"standard","name":"S1","createdAt":1,"updatedAt":2}],"solves":[{"id":"' + nextUuid() + '","event":"3x3x3","modality":"standard","sessionName":"S1","timeMs":12345,"scramble":"R","penalty":null,"createdAt":100,"updatedAt":101}],"settings":{"config":{"hideTime":true},"__proto__":{"evil":true}}}';
   await assert.rejects(function(){return imp.import(json, {importSettings:true})}, /Unknown settings key/);
   assert.equal("evil" in {}, false);
 });
 
 test("ADV-PROTO-07: payload con __proto__ en sesion via JSON.parse es rechazado", async () => {
   const svc = freshServices(); const imp = mkImport(svc);
-  const json = '{"version":2,"sessions":[{"event":"3x3x3","modality":"standard","name":"S1","createdAt":1,"updatedAt":2,"__proto__":{"polluted":true}}],"solves":[{"id":"' + nextUuid() + '","event":"3x3x3","modality":"standard","sessionName":"S1","timeMs":12345,"scramble":"R","penalty":null,"createdAt":100,"updatedAt":101}]}';
+  const json = '{"version":1,"sessions":[{"event":"3x3x3","modality":"standard","name":"S1","createdAt":1,"updatedAt":2,"__proto__":{"polluted":true}}],"solves":[{"id":"' + nextUuid() + '","event":"3x3x3","modality":"standard","sessionName":"S1","timeMs":12345,"scramble":"R","penalty":null,"createdAt":100,"updatedAt":101}]}';
   await assert.rejects(function(){return imp.import(json)}, /Unknown key/);
   assert.equal("polluted" in {}, false);
 });
@@ -619,7 +619,7 @@ test("ADV-PROTO-08: payload masivo con __proto__ en cada solve es rechazado", as
   for(let i=0; i<100; i++) {
     solves.push('{"id":"' + nextUuid() + '","event":"3x3x3","modality":"standard","sessionName":"S1","timeMs":1000,"scramble":"R","penalty":null,"createdAt":' + (i+100) + ',"updatedAt":' + (i+101) + ',"__proto__":{"polluted":' + i + '}}');
   }
-  const json = '{"version":2,"sessions":[{"event":"3x3x3","modality":"standard","name":"S1","createdAt":1,"updatedAt":2}],"solves":[' + solves.join(',') + ']}';
+  const json = '{"version":1,"sessions":[{"event":"3x3x3","modality":"standard","name":"S1","createdAt":1,"updatedAt":2}],"solves":[' + solves.join(',') + ']}';
   await assert.rejects(function(){return imp.import(json)}, /Unknown key/);
   assert.equal("polluted" in {}, false);
 });
@@ -636,10 +636,10 @@ test("ADV-VER-01: version 2 (actual) es aceptada", async () => {
   assert.equal(r.sessionsImported, 1);
 });
 
-test("ADV-VER-02: version 1 es rechazada explicitamente", async () => {
+test("ADV-VER-02: version 2 es rechazada explicitamente", async () => {
   const svc = freshServices(); const imp = mkImport(svc);
-  const p = payload(1, [mkSession("S1")], [mkSolve(nextUuid(),"S1")]);
-  await assert.rejects(function(){return imp.import(JSON.stringify(p))}, /Unsupported export version: 1/);
+  const p = payload(2, [mkSession("S1")], [mkSolve(nextUuid(),"S1")]);
+  await assert.rejects(function(){return imp.import(JSON.stringify(p))}, /Unsupported export version: 2/);
 });
 
 test("ADV-VER-03: version 0 es rechazada", async () => {
@@ -672,7 +672,7 @@ test("ADV-VER-07: version null es rechazada", async () => {
 
 test("ADV-VER-08: version como float (2.5) es rechazada", async () => {
   const svc = freshServices(); const imp = mkImport(svc);
-  const json = '{"version":2.5,"sessions":[{"event":"3x3x3","modality":"standard","name":"S1","createdAt":1,"updatedAt":2}],"solves":[{"id":"' + nextUuid() + '","event":"3x3x3","modality":"standard","sessionName":"S1","timeMs":12345,"scramble":"R","penalty":null,"createdAt":100,"updatedAt":101}]}';
+  const json = '{"version":1.5,"sessions":[{"event":"3x3x3","modality":"standard","name":"S1","createdAt":1,"updatedAt":2}],"solves":[{"id":"' + nextUuid() + '","event":"3x3x3","modality":"standard","sessionName":"S1","timeMs":12345,"scramble":"R","penalty":null,"createdAt":100,"updatedAt":101}]}';
   await assert.rejects(function(){return imp.import(json)}, /Invalid version/);
 });
 
@@ -691,7 +691,7 @@ test("ADV-VER-10: version incorrecta no modifica base de datos", async () => {
         name: "PreExisting"});
   await svc.solveService.addSolve({sessionId:session.id,event:"3x3x3",modality:"standard",timeMs:5000,scramble:"KEEP"});
   const imp = mkImport(svc);
-  await assert.rejects(function(){return imp.import(JSON.stringify(payload(1,[mkSession("S1")],[mkSolve(nextUuid(),"S1")])))}, /Unsupported export version/);
+  await assert.rejects(function(){return imp.import(JSON.stringify(payload(99,[mkSession("S1")],[mkSolve(nextUuid(),"S1")])))}, /Unsupported export version/);
   const sessions = await svc.sessionService.listAll();
   assert.equal(sessions.length, 1);
   assert.equal(sessions[0].name, "PreExisting");
@@ -717,7 +717,7 @@ test("ADV-COMBO-01: archivo grande + nombres unicode + reimportacion", async () 
     }
     idx++;
   }
-  const r = await imp.import(JSON.stringify(payload(2,sessions,solves)));
+  const r = await imp.import(JSON.stringify(payload(1,sessions,solves)));
   assert.equal(r.sessionsImported, 5);
   assert.equal(r.solvesImported, 500);
   const exp = mkExport(svc);
@@ -735,7 +735,7 @@ test("ADV-COMBO-02: UUIDs repetidos en mismo archivo - indexByUuid conserva upda
   for(let i=0; i<100; i++) {
     solves.push({id:uid,event:"3x3x3",modality:"standard",sessionName:"S1",timeMs:200,scramble:"R",penalty:null,createdAt:100,updatedAt:200+i});
   }
-  const r = await imp.import(JSON.stringify(payload(2,[mkSession("S1")],solves)));
+  const r = await imp.import(JSON.stringify(payload(1,[mkSession("S1")],solves)));
   assert.equal(r.solvesImported, 1);
   const sessions = await svc.sessionService.listAll();
   const s = await svc.solveService.listForSession(sessions[0].id);
@@ -746,9 +746,9 @@ test("ADV-COMBO-02: UUIDs repetidos en mismo archivo - indexByUuid conserva upda
 test("ADV-COMBO-03: importacion masiva seguida de importacion masiva con UUIDs unicos no duplica", async () => {
   const svc = freshServices(); const imp = mkImport(svc, { maxSessionsPerEvent: Infinity });
   const b1 = bigP(20,10);
-  await imp.import(JSON.stringify(payload(2,b1.sessions,b1.solves)));
+  await imp.import(JSON.stringify(payload(1,b1.sessions,b1.solves)));
   const b2 = bigP(30,10);
-  await imp.import(JSON.stringify(payload(2,b2.sessions,b2.solves)));
+  await imp.import(JSON.stringify(payload(1,b2.sessions,b2.solves)));
   const sessions = await svc.sessionService.listAll();
   let total = 0; for(const s of sessions) total += (await svc.solveService.listForSession(s.id)).length;
   assert.equal(sessions.length, 30);
@@ -763,7 +763,7 @@ test("ADV-COMBO-04: archivo vacio no afecta estado existente", async () => {
         modality: "standard",
         name: "Existing"});
   const imp = mkImport(svc);
-  await imp.import(JSON.stringify({version:2,sessions:[],solves:[]}));
+  await imp.import(JSON.stringify({version:1,sessions:[],solves:[]}));
   const sessions = await svc.sessionService.listAll();
   assert.equal(sessions.length, 1);
 });
@@ -812,28 +812,28 @@ test("ADV-COMBO-06: roundtrip completo sin espacios en nombres funciona correcta
 
 test("ADV-PROTO-03: __proto__ anidado en sesion via JSON es rechazado", async () => {
   const svc = freshServices(); const imp = mkImport(svc);
-  const json = '{"version":2,"sessions":[{"event":"3x3x3","modality":"standard","name":"S1","createdAt":1,"updatedAt":2,"__proto__":{"isAdmin":true}}],"solves":[{"id":"' + nextUuid() + '","event":"3x3x3","modality":"standard","sessionName":"S1","timeMs":12345,"scramble":"R","penalty":null,"createdAt":100,"updatedAt":101}]}';
+  const json = '{"version":1,"sessions":[{"event":"3x3x3","modality":"standard","name":"S1","createdAt":1,"updatedAt":2,"__proto__":{"isAdmin":true}}],"solves":[{"id":"' + nextUuid() + '","event":"3x3x3","modality":"standard","sessionName":"S1","timeMs":12345,"scramble":"R","penalty":null,"createdAt":100,"updatedAt":101}]}';
   await assert.rejects(function(){return imp.import(json)}, /Unknown key/);
   assert.equal("isAdmin" in {}, false);
 });
 
 test("ADV-PROTO-04: __proto__ anidado en solve via JSON es rechazado", async () => {
   const svc = freshServices(); const imp = mkImport(svc);
-  const json = '{"version":2,"sessions":[{"event":"3x3x3","modality":"standard","name":"S1","createdAt":1,"updatedAt":2}],"solves":[{"id":"' + nextUuid() + '","event":"3x3x3","modality":"standard","sessionName":"S1","timeMs":12345,"scramble":"R","penalty":null,"createdAt":100,"updatedAt":101,"__proto__":{"isAdmin":true}}]}';
+  const json = '{"version":1,"sessions":[{"event":"3x3x3","modality":"standard","name":"S1","createdAt":1,"updatedAt":2}],"solves":[{"id":"' + nextUuid() + '","event":"3x3x3","modality":"standard","sessionName":"S1","timeMs":12345,"scramble":"R","penalty":null,"createdAt":100,"updatedAt":101,"__proto__":{"isAdmin":true}}]}';
   await assert.rejects(function(){return imp.import(json)}, /Unknown key/);
   assert.equal("isAdmin" in {}, false);
 });
 
 test("ADV-PROTO-06: __proto__ via JSON raw en settings ES rechazado por Object.keys en validateSettings", async () => {
   const svc = freshServices(); const imp = mkImport(svc);
-  const json = '{"version":2,"sessions":[{"event":"3x3x3","modality":"standard","name":"S1","createdAt":1,"updatedAt":2}],"solves":[{"id":"' + nextUuid() + '","event":"3x3x3","modality":"standard","sessionName":"S1","timeMs":12345,"scramble":"R","penalty":null,"createdAt":100,"updatedAt":101}],"settings":{"config":{"hideTime":true},"__proto__":{"evil":true}}}';
+  const json = '{"version":1,"sessions":[{"event":"3x3x3","modality":"standard","name":"S1","createdAt":1,"updatedAt":2}],"solves":[{"id":"' + nextUuid() + '","event":"3x3x3","modality":"standard","sessionName":"S1","timeMs":12345,"scramble":"R","penalty":null,"createdAt":100,"updatedAt":101}],"settings":{"config":{"hideTime":true},"__proto__":{"evil":true}}}';
   await assert.rejects(function(){return imp.import(json, {importSettings:true})}, /Unknown settings key/);
   assert.equal("evil" in {}, false);
 });
 
 test("ADV-PROTO-07: __proto__ profundo en sesion via JSON raw es rechazado", async () => {
   const svc = freshServices(); const imp = mkImport(svc);
-  const json = '{"version":2,"sessions":[{"event":"3x3x3","modality":"standard","name":"S1","createdAt":1,"updatedAt":2,"__proto__":{"polluted":true}}],"solves":[{"id":"' + nextUuid() + '","event":"3x3x3","modality":"standard","sessionName":"S1","timeMs":12345,"scramble":"R","penalty":null,"createdAt":100,"updatedAt":101}]}';
+  const json = '{"version":1,"sessions":[{"event":"3x3x3","modality":"standard","name":"S1","createdAt":1,"updatedAt":2,"__proto__":{"polluted":true}}],"solves":[{"id":"' + nextUuid() + '","event":"3x3x3","modality":"standard","sessionName":"S1","timeMs":12345,"scramble":"R","penalty":null,"createdAt":100,"updatedAt":101}]}';
   await assert.rejects(function(){return imp.import(json)}, /Unknown key/);
   assert.equal("polluted" in {}, false);
 });
@@ -844,7 +844,7 @@ test("ADV-PROTO-08: payload masivo con __proto__ en cada solve via JSON raw - re
   for(let i=0; i<100; i++) {
     solves.push('{"id":"' + nextUuid() + '","event":"3x3x3","modality":"standard","sessionName":"S1","timeMs":1000,"scramble":"R","penalty":null,"createdAt":' + (i+100) + ',"updatedAt":' + (i+101) + ',"__proto__":{"polluted":' + i + '}}');
   }
-  const json = '{"version":2,"sessions":[{"event":"3x3x3","modality":"standard","name":"S1","createdAt":1,"updatedAt":2}],"solves":[' + solves.join(',') + ']}';
+  const json = '{"version":1,"sessions":[{"event":"3x3x3","modality":"standard","name":"S1","createdAt":1,"updatedAt":2}],"solves":[' + solves.join(',') + ']}';
   await assert.rejects(function(){return imp.import(json)}, /Unknown key/);
   assert.equal("polluted" in {}, false);
 });
@@ -862,9 +862,9 @@ test("ADV-VER-03b: version 0 es rechazada", async () => {
 test("ADV-COMBO-03b: importacion masiva consecutiva con UUIDs unicos suma correctamente", async () => {
   const svc = freshServices(); const imp = mkImport(svc);
   const b1 = bigP(5,5);
-  await imp.import(JSON.stringify(payload(2,b1.sessions,b1.solves)));
+  await imp.import(JSON.stringify(payload(1,b1.sessions,b1.solves)));
   const b2 = bigP(10,5);
-  await imp.import(JSON.stringify(payload(2,b2.sessions,b2.solves)));
+  await imp.import(JSON.stringify(payload(1,b2.sessions,b2.solves)));
   const sessions = await svc.sessionService.listAll();
   assert.equal(sessions.length, 10);
   let total = 0; for(const s of sessions) total += (await svc.solveService.listForSession(s.id)).length;

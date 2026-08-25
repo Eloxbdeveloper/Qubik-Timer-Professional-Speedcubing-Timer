@@ -14,6 +14,8 @@ export function sessionToDto(session) {
     name: session.name,
     createdAt: session.createdAt,
     updatedAt: session.updatedAt,
+    isDeleted: session.isDeleted,
+    deletedAt: session.deletedAt,
   });
 }
 
@@ -29,6 +31,8 @@ export function dtoToSession(dto) {
     modality: dto.modality,
     name: dto.name,
     createdAt: dto.createdAt,
-    updatedAt: dto.updatedAt,
+    updatedAt: dto.updatedAt ?? null,
+    isDeleted: dto.isDeleted ?? false,
+    deletedAt: dto.deletedAt ?? null,
   });
 }

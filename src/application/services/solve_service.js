@@ -37,7 +37,9 @@ export class SolveService {
       scramble,
       penalty: Penalty.from(penalty),
       createdAt: now,
-      updatedAt: now,
+      updatedAt: null,
+      isDeleted: false,
+      deletedAt: null,
     });
     return this.#repository.add(solve);
   }
@@ -68,33 +70,50 @@ export class SolveService {
   /**
    * Solves de una sesión en orden de inserción.
    * @param {string} sessionId UUID
+   * @param {object} [opts]
+   * @param {boolean} [opts.includeDeleted=false]
    * @returns {Promise<Solve[]>}
    */
-  async listForSession(sessionId) {
+  async listForSession(sessionId, { includeDeleted = false } = {}) {
     if (!isValidUuid(sessionId)) throw new ValidationError("sessionId must be a valid UUID");
-    return this.#repository.listBySession(sessionId);
+    return this.#repository.listBySession(sessionId, { includeDeleted });
   }
 
   /**
    * Últimos solves de una sesión (nuevos primero).
    * @param {string} sessionId UUID
    * @param {number} limit
+   * @param {object} [opts]
+   * @param {boolean} [opts.includeDeleted=false]
    * @returns {Promise<Solve[]>}
    */
-  async listRecentForSession(sessionId, limit) {
+  async listRecentForSession(sessionId, limit, { includeDeleted = false } = {}) {
     if (!isValidUuid(sessionId)) throw new ValidationError("sessionId must be a valid UUID");
     if (!Number.isInteger(limit) || limit <= 0) {
       throw new ValidationError("limit must be a positive integer");
     }
-    return this.#repository.listRecentBySession(sessionId, limit);
+    return this.#repository.listRecentBySession(sessionId, limit, { includeDeleted });
   }
 
   /**
    * Busca varios solves por sus UUIDs.
    * @param {string[]} ids
+   * @param {object} [opts]
+   * @param {boolean} [opts.includeDeleted=true]
    * @returns {Promise<Solve[]>}
    */
-  async findByIds(ids) {
-    return this.#repository.findByIds(ids);
+  async findByIds(ids, { includeDeleted = true } = {}) {
+    return this.#repository.findByIds(ids, { includeDeleted });
+  }
+
+  /**
+   * @param {string} id UUID
+   * @param {object} [opts]
+   * @param {boolean} [opts.includeDeleted=true]
+   * @returns {Promise<Solve | null>}
+   */
+  async getById(id, { includeDeleted = true } = {}) {
+    if (!isValidUuid(id)) throw new ValidationError("id must be a valid UUID");
+    return this.#repository.getById(id, { includeDeleted });
   }
 }

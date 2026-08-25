@@ -47,7 +47,7 @@ let sessionCounter2 = 100;
 function nextSid() { sessionCounter2++; const hex = sessionCounter2.toString(16).padStart(12,'0'); return `00000000-0000-4000-a000-${hex}`; }
 function buildPayload(overrides = {}) {
   return {
-    version: 2,
+    version: 1,
     sessions: [
       {
         id: nextSid(),
@@ -855,7 +855,7 @@ test("importar archivo vacio (sin sesiones ni solves) es valido", async () => {
   const services = createTestServices();
   const importService = createImportService(services);
 
-  const payload = { version: 2, sessions: [], solves: [] };
+  const payload = { version: 1, sessions: [], solves: [] };
   const result = await importService.import(JSON.stringify(payload));
   assert.equal(result.sessionsImported, 0);
   assert.equal(result.sessionsReused, 0);
@@ -1136,9 +1136,22 @@ test("actualiza solve existente cuando updatedAt importado es mayor", async () =
   });
 
   const payload = buildPayload({
+    sessions: [
+      {
+        id: session.id,
+        event: "3x3x3",
+        modality: "standard",
+        name: "Session 1",
+        createdAt: 1,
+        updatedAt: 2,
+        isDeleted: false,
+        deletedAt: null,
+      },
+    ],
     solves: [
       {
         id: existing.id,
+        sessionId: session.id,
         event: "3x3x3",
         modality: "standard",
         sessionName: "Session 1",
@@ -1146,7 +1159,9 @@ test("actualiza solve existente cuando updatedAt importado es mayor", async () =
         scramble: "SAME",
         penalty: "+2",
         createdAt: existing.createdAt,
-        updatedAt: existing.updatedAt + 1,
+        updatedAt: Date.now(),
+        isDeleted: false,
+        deletedAt: null,
       },
     ],
   });
@@ -1239,7 +1254,7 @@ test("modificaciones posteriores se propagan mediante export/import", async () =
   await sourceServices.db.solves.update(solve.id, {
     timeMs: 20_000,
     penalty: "DNF",
-    updatedAt: solve.updatedAt + 1,
+    updatedAt: Date.now(),
   });
 
   const secondExport = await sourceExportService.export();

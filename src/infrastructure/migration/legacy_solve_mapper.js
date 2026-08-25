@@ -67,6 +67,8 @@ export function mapLegacySolve(record) {
     scramble: typeof record.scramble === "string" ? record.scramble : "",
     penalty,
     createdAt,
-    updatedAt: createdAt,
+    updatedAt: null,
+    isDeleted: false,
+    deletedAt: null,
   };
 }

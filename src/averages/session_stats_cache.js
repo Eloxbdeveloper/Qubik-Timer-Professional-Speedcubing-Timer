@@ -121,6 +121,7 @@ export class SessionStatsCache {
     if (idx < 0) return null;
 
     const oldSolve = this.#solves[idx];
+    if (oldSolve.penalty.value === penaltyValue) return oldSolve;
     const updatedSolve = new Solve({
       id: oldSolve.id,
       sessionId: oldSolve.sessionId,
@@ -131,6 +132,8 @@ export class SessionStatsCache {
       penalty: Penalty.from(penaltyValue),
       createdAt: oldSolve.createdAt,
       updatedAt: Date.now(),
+      isDeleted: oldSolve.isDeleted,
+      deletedAt: oldSolve.deletedAt,
     });
 
     const oldTime = this.#times[idx];

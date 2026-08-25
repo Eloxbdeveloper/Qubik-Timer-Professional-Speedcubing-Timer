@@ -15,8 +15,10 @@ export class Session {
   #name;
   #createdAt;
   #updatedAt;
+  #isDeleted;
+  #deletedAt;
 
-  constructor({ id = null, event, modality, name, createdAt, updatedAt }) {
+  constructor({ id = null, event, modality, name, createdAt, updatedAt = null, isDeleted = false, deletedAt = null }) {
     const uuid = id ?? randomUuid();
     if (!isValidUuid(uuid)) {
       throw new ValidationError(`Invalid session id (must be UUID v4): ${uuid}`);
@@ -28,8 +30,23 @@ export class Session {
     if (!Number.isInteger(createdAt) || createdAt <= 0) {
       throw new ValidationError(`Invalid createdAt: ${createdAt}`);
     }
-    if (!Number.isInteger(updatedAt) || updatedAt <= 0) {
+    if (updatedAt !== null && (!Number.isInteger(updatedAt) || updatedAt <= 0)) {
       throw new ValidationError(`Invalid updatedAt: ${updatedAt}`);
+    }
+    if (updatedAt !== null && createdAt > updatedAt) {
+      throw new ValidationError(`createdAt (${createdAt}) must be <= updatedAt (${updatedAt})`);
+    }
+    if (typeof isDeleted !== "boolean") {
+      throw new ValidationError(`isDeleted must be boolean, got ${isDeleted}`);
+    }
+    if (deletedAt !== null && (!Number.isInteger(deletedAt) || deletedAt <= 0)) {
+      throw new ValidationError(`deletedAt must be integer timestamp > 0 or null, got ${deletedAt}`);
+    }
+    if (isDeleted && deletedAt === null) {
+      throw new ValidationError("deletedAt must be set when isDeleted is true");
+    }
+    if (!isDeleted && deletedAt !== null) {
+      throw new ValidationError("deletedAt must be null when isDeleted is false");
     }
 
     this.#id = uuid;
@@ -38,6 +55,8 @@ export class Session {
     this.#name = normalizedName;
     this.#createdAt = createdAt;
     this.#updatedAt = updatedAt;
+    this.#isDeleted = isDeleted;
+    this.#deletedAt = deletedAt;
     Object.freeze(this);
   }
 
@@ -66,9 +85,19 @@ export class Session {
     return this.#createdAt;
   }
 
-  /** @returns {number} Época en ms de última actualización. */
+  /** @returns {number | null} Época en ms de última actualización. */
   get updatedAt() {
     return this.#updatedAt;
+  }
+
+  /** @returns {boolean} */
+  get isDeleted() {
+    return this.#isDeleted;
+  }
+
+  /** @returns {number | null} Timestamp de eliminación. */
+  get deletedAt() {
+    return this.#deletedAt;
   }
 
   /** Clave compuesta única del combo al que pertenece la sesión. */

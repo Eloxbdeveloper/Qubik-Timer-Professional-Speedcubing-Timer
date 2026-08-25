@@ -4,6 +4,7 @@ import { solveToDto, dtoToSolve } from "../mappers/solve_mapper.js";
 /**
  * Implementación de SolveRepository sobre Dexie.
  * La tabla `solves` guarda DTOs; al leer devuelve entidades.
+ * Operaciones de borrado son soft-delete (isDeleted).
  */
 export class DexieSolveRepository extends SolveRepository {
   /** @type {Dexie} */
@@ -23,30 +24,38 @@ export class DexieSolveRepository extends SolveRepository {
   }
 
   /** @inheritDoc */
-  async listBySession(sessionId) {
+  async listBySession(sessionId, { includeDeleted = false } = {}) {
     const dtos = await this.#db.solves.where("sessionId").equals(sessionId).sortBy("createdAt");
-    return dtos.map(dtoToSolve);
+    const filtered = includeDeleted ? dtos : dtos.filter((d) => !d.isDeleted);
+    return filtered.map(dtoToSolve);
   }
 
   /** @inheritDoc */
-  async listRecentBySession(sessionId, limit) {
+  async listRecentBySession(sessionId, limit, { includeDeleted = false } = {}) {
     const dtos = await this.#db.solves
       .where("sessionId")
       .equals(sessionId)
       .sortBy("createdAt");
-    const recent = dtos.slice(-limit).reverse();
+    const filtered = includeDeleted ? dtos : dtos.filter((d) => !d.isDeleted);
+    const recent = filtered.slice(-limit).reverse();
     return recent.map(dtoToSolve);
   }
 
   /** @inheritDoc */
   async updatePenalty(id, penaltyValue) {
+    const dto = await this.#db.solves.get(id);
+    if (!dto) return;
+    if (dto.isDeleted) return;
+    if (dto.penalty === penaltyValue) return;
     await this.#db.solves.update(id, { penalty: penaltyValue, updatedAt: Date.now() });
   }
 
   /** @inheritDoc */
-  async findByIds(ids) {
+  async findByIds(ids, { includeDeleted = true } = {}) {
     const dtos = await this.#db.solves.bulkGet(ids);
-    return dtos.filter((dto) => dto !== undefined).map(dtoToSolve);
+    const filtered = dtos.filter((dto) => dto !== undefined);
+    const result = includeDeleted ? filtered : filtered.filter((d) => !d.isDeleted);
+    return result.map(dtoToSolve);
   }
 
   /** @inheritDoc */
@@ -61,11 +70,23 @@ export class DexieSolveRepository extends SolveRepository {
       penalty: dto.penalty,
       createdAt: dto.createdAt,
       updatedAt: dto.updatedAt,
+      isDeleted: dto.isDeleted,
+      deletedAt: dto.deletedAt,
     });
   }
 
   /** @inheritDoc */
   async delete(id) {
-    await this.#db.solves.delete(id);
+    const now = Date.now();
+    const deletedAt = now;
+    await this.#db.solves.update(id, { isDeleted: true, deletedAt, updatedAt: now });
+  }
+
+  /** @inheritDoc */
+  async getById(id, { includeDeleted = true } = {}) {
+    const dto = await this.#db.solves.get(id);
+    if (!dto) return null;
+    if (!includeDeleted && dto.isDeleted) return null;
+    return dtoToSolve(dto);
   }
 }

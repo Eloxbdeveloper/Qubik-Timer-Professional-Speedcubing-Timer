@@ -34,7 +34,7 @@ function createImportService(s) {
 }
 function buildPayload(overrides = {}) {
   return {
-    version: 2,
+    version: 1,
     sessions: [{ event: "3x3x3", modality: "standard", name: "SyncSession", createdAt: 1, updatedAt: 2 }],
     solves: [{ id: "11111111-1111-4111-9111-111111111111", event: "3x3x3", modality: "standard", sessionName: "SyncSession", timeMs: 12345, scramble: "R U R' U'", penalty: null, createdAt: 100, updatedAt: 101 }],
     settings: {

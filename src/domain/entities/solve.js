@@ -31,6 +31,8 @@ export class Solve {
   #penalty;
   #createdAt;
   #updatedAt;
+  #isDeleted;
+  #deletedAt;
 
   constructor({
     id = null,
@@ -41,7 +43,9 @@ export class Solve {
     scramble,
     penalty,
     createdAt,
-    updatedAt,
+    updatedAt = null,
+    isDeleted = false,
+    deletedAt = null,
   }) {
     if (id !== null && !isValidUuid(id)) {
       throw new ValidationError(`Invalid solve id: ${id}`);
@@ -60,7 +64,24 @@ export class Solve {
       throw new ValidationError("penalty must be a Penalty instance");
     }
     assertPositiveInt(createdAt, "createdAt");
-    assertPositiveInt(updatedAt, "updatedAt");
+    if (updatedAt !== null && (!Number.isInteger(updatedAt) || updatedAt <= 0)) {
+      throw new ValidationError(`Invalid updatedAt: ${updatedAt}`);
+    }
+    if (updatedAt !== null && createdAt > updatedAt) {
+      throw new ValidationError(`createdAt (${createdAt}) must be <= updatedAt (${updatedAt})`);
+    }
+    if (typeof isDeleted !== "boolean") {
+      throw new ValidationError(`isDeleted must be boolean, got ${isDeleted}`);
+    }
+    if (deletedAt !== null && (!Number.isInteger(deletedAt) || deletedAt <= 0)) {
+      throw new ValidationError(`deletedAt must be integer timestamp > 0 or null, got ${deletedAt}`);
+    }
+    if (isDeleted && deletedAt === null) {
+      throw new ValidationError("deletedAt must be set when isDeleted is true");
+    }
+    if (!isDeleted && deletedAt !== null) {
+      throw new ValidationError("deletedAt must be null when isDeleted is false");
+    }
 
     this.#id = id;
     this.#sessionId = sessionId;
@@ -71,6 +92,8 @@ export class Solve {
     this.#penalty = penalty;
     this.#createdAt = createdAt;
     this.#updatedAt = updatedAt;
+    this.#isDeleted = isDeleted;
+    this.#deletedAt = deletedAt;
     Object.freeze(this);
   }
 
@@ -124,9 +147,19 @@ export class Solve {
     return this.#createdAt;
   }
 
-  /** @returns {number} Época en ms de última actualización. */
+  /** @returns {number | null} Época en ms de última actualización. */
   get updatedAt() {
     return this.#updatedAt;
+  }
+
+  /** @returns {boolean} */
+  get isDeleted() {
+    return this.#isDeleted;
+  }
+
+  /** @returns {number | null} */
+  get deletedAt() {
+    return this.#deletedAt;
   }
 
   /** Clona el solve asignando un id persistido. @returns {Solve} */
@@ -141,6 +174,8 @@ export class Solve {
       penalty: this.#penalty,
       createdAt: this.#createdAt,
       updatedAt: this.#updatedAt,
+      isDeleted: this.#isDeleted,
+      deletedAt: this.#deletedAt,
     });
   }
 }

@@ -18,6 +18,8 @@ export function solveToDto(solve) {
     penalty: solve.penalty.value,
     createdAt: solve.createdAt,
     updatedAt: solve.updatedAt,
+    isDeleted: solve.isDeleted,
+    deletedAt: solve.deletedAt,
   });
 }
 
@@ -36,6 +38,8 @@ export function dtoToSolve(dto) {
     scramble: dto.scramble,
     penalty: Penalty.from(dto.penalty),
     createdAt: dto.createdAt,
-    updatedAt: dto.updatedAt,
+    updatedAt: dto.updatedAt ?? null,
+    isDeleted: dto.isDeleted ?? false,
+    deletedAt: dto.deletedAt ?? null,
   });
 }

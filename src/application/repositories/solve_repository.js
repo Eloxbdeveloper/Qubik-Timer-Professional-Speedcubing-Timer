@@ -15,9 +15,11 @@ export class SolveRepository {
   /**
    * Solves de una sesión, orden ascendente por fecha de creación.
    * @param {string} sessionId UUID de la sesión
+   * @param {object} [opts]
+   * @param {boolean} [opts.includeDeleted=false]
    * @returns {Promise<import("../../../domain/entities/solve.js").Solve[]>}
    */
-  async listBySession(sessionId) {
+  async listBySession(sessionId, { includeDeleted = false } = {}) {
     throw new Error("SolveRepository#listBySession is not implemented");
   }
 
@@ -25,9 +27,11 @@ export class SolveRepository {
    * Últimos solves de una sesión, orden descendente por fecha.
    * @param {string} sessionId UUID de la sesión
    * @param {number} limit
+   * @param {object} [opts]
+   * @param {boolean} [opts.includeDeleted=false]
    * @returns {Promise<import("../../../domain/entities/solve.js").Solve[]>}
    */
-  async listRecentBySession(sessionId, limit) {
+  async listRecentBySession(sessionId, limit, { includeDeleted = false } = {}) {
     throw new Error("SolveRepository#listRecentBySession is not implemented");
   }
 
@@ -43,9 +47,11 @@ export class SolveRepository {
   /**
    * Busca varios solves por sus UUIDs.
    * @param {string[]} ids
+   * @param {object} [opts]
+   * @param {boolean} [opts.includeDeleted=true]
    * @returns {Promise<import("../../../domain/entities/solve.js").Solve[]>} Solo los encontrados (sin nulls).
    */
-  async findByIds(ids) {
+  async findByIds(ids, { includeDeleted = true } = {}) {
     throw new Error("SolveRepository#findByIds is not implemented");
   }
 
@@ -60,10 +66,21 @@ export class SolveRepository {
   }
 
   /**
+   * Soft-delete de un solve.
    * @param {string} id
    * @returns {Promise<void>}
    */
   async delete(id) {
     throw new Error("SolveRepository#delete is not implemented");
+  }
+
+  /**
+   * @param {string} id UUID
+   * @param {object} [opts]
+   * @param {boolean} [opts.includeDeleted=true]
+   * @returns {Promise<import("../../../domain/entities/solve.js").Solve | null>}
+   */
+  async getById(id, { includeDeleted = true } = {}) {
+    throw new Error("SolveRepository#getById is not implemented");
   }
 }

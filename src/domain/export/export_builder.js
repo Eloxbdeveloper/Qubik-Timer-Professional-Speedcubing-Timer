@@ -7,7 +7,7 @@ import { ValidationError } from "../errors.js";
  * @property {number} version Version del schema de exportacion.
  * @property {number} exportedAt Epoch ms de cuando se genero el archivo.
  * @property {ExportSession[]} sessions Sesiones exportadas (con UUID).
- * @property {ExportSolve[]} solves Solves exportados (sin sessionId local, con sessionName).
+ * @property {ExportSolve[]} solves Solves exportados (con sessionId y sessionName).
  * @property {ExportSettings} [settings] Ajustes exportados.
  */
 
@@ -18,20 +18,25 @@ import { ValidationError } from "../errors.js";
  * @property {string} modality
  * @property {string} name
  * @property {number} createdAt
- * @property {number} updatedAt
+ * @property {number | null} updatedAt
+ * @property {boolean} isDeleted
+ * @property {number | null} deletedAt
  */
 
 /**
  * @typedef {object} ExportSolve
  * @property {string} id UUID unico e inmutable del solve.
+ * @property {string} sessionId UUID de la sesión (referencia principal).
  * @property {string} event
  * @property {string} modality
- * @property {string} sessionName Nombre de la sesion a la que pertenece dentro del mismo combo.
+ * @property {string} sessionName Nombre de la sesion a la que pertenece dentro del mismo combo (compatibilidad/contexto).
  * @property {number} timeMs
  * @property {string} scramble
  * @property {null | "+2" | "DNF"} penalty
  * @property {number} createdAt
- * @property {number} updatedAt
+ * @property {number | null} updatedAt
+ * @property {boolean} isDeleted
+ * @property {number | null} deletedAt
  */
 
 /**
@@ -40,7 +45,7 @@ import { ValidationError } from "../errors.js";
  * @property {object} averagePrefs
  */
 
-export const EXPORT_VERSION = 2;
+export const EXPORT_VERSION = 1;
 export const EXPORT_FILENAME = "qubik-timer-backup.json";
 
 /**

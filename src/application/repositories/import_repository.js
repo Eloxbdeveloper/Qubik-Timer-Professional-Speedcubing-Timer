@@ -9,13 +9,14 @@ export class ImportRepository {
    *
    * @param {object} input
    * @param {import("../../domain/entities/session.js").Session[]} input.sessionsToCreate Sesiones con UUID.
+   * @param {object[]} input.sessionsToUpdate Sesiones existentes a actualizar (isDeleted, deletedAt, name, updatedAt).
    * @param {Map<string, string>} input.existingSessionIds Mapa UUID payload -> UUID DB para sesiones ya existentes.
    * @param {object[]} input.solvesToCreate Datos planos de solves con `sessionId` (UUID ya resuelto).
    * @param {object[]} input.solvesToUpdate Solves existentes a reemplazar por la version importada.
    * @param {number} [input.maxSessionsPerEvent] Limite de sesiones por combo; por defecto usa el valor de produccion.
-   * @returns {Promise<{ sessionsImported: number, solvesImported: number, solvesUpdated: number }>}
+   * @returns {Promise<{ sessionsImported: number, sessionsUpdated: number, solvesImported: number, solvesUpdated: number }>}
    */
-  async importBatch({ sessionsToCreate, existingSessionIds, solvesToCreate, solvesToUpdate }) {
+  async importBatch({ sessionsToCreate, sessionsToUpdate, existingSessionIds, solvesToCreate, solvesToUpdate }) {
     throw new Error("ImportRepository#importBatch is not implemented");
   }
 }

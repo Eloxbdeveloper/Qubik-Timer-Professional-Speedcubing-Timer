@@ -19,6 +19,8 @@ function validSession(overrides = {}) {
     name: "Session 1",
     createdAt: 1,
     updatedAt: 2,
+    isDeleted: false,
+    deletedAt: null,
     ...overrides,
   };
 }
@@ -26,6 +28,7 @@ function validSession(overrides = {}) {
 function validSolve(overrides = {}) {
   return {
     id: "11111111-1111-4111-9111-111111111111",
+    sessionId: "00000000-0000-4000-a000-000000000001",
     event: "3x3x3",
     modality: "standard",
     sessionName: "Session 1",
@@ -34,22 +37,49 @@ function validSolve(overrides = {}) {
     penalty: null,
     createdAt: 3,
     updatedAt: 4,
+    isDeleted: false,
+    deletedAt: null,
     ...overrides,
   };
 }
 
 function validPayload(overrides = {}) {
-  return {
-    version: 2,
-    sessions: [validSession()],
-    solves: [validSolve()],
+  const session = validSession();
+  const solve = validSolve({ sessionId: session.id, sessionName: session.name });
+  const payload = {
+    version: 1,
+    sessions: [session],
+    solves: [solve],
     ...overrides,
   };
+  // Auto-fix solves sessionId for tests that provide solves without matching sessionId
+  if (Array.isArray(overrides.solves)) {
+    const validIds = new Set(Array.isArray(payload.sessions) ? payload.sessions.map((s) => s.id) : []);
+    payload.solves = payload.solves.map((s) => {
+      if (s && validIds.has(s.sessionId)) return s;
+      // Keep intentional orphans (999... or 888...)
+      if (s && s.sessionId && s.sessionId.startsWith("99999999")) return s;
+      if (s && s.sessionId && s.sessionId.startsWith("88888888")) return s;
+      // Default case: patch to first session id
+      if (s && s.sessionId === "00000000-0000-4000-a000-000000000001" && validIds.size > 0) {
+        return { ...s, sessionId: Array.from(validIds)[0] };
+      }
+      // If custom sessionName test without sessionId, keep as is for orphan test
+      return s;
+    });
+  }
+  if (Array.isArray(overrides.sessions) && !overrides.solves) {
+    // Adjust default solve to match new session
+    if (Array.isArray(payload.sessions) && payload.sessions[0]) {
+      payload.solves = payload.solves.map((s) => ({ ...s, sessionId: payload.sessions[0].id, sessionName: payload.sessions[0].name }));
+    }
+  }
+  return payload;
 }
 
 test("valida un payload completo", () => {
   const result = validateImportPayload(validPayload());
-  assert.equal(result.version, 2);
+  assert.equal(result.version, 1);
   assert.equal(result.sessions.length, 1);
   assert.equal(result.solves.length, 1);
   assert.equal(result.solves[0].id, "11111111-1111-4111-9111-111111111111");
@@ -67,8 +97,8 @@ test("rechaza version faltante", () => {
 
 test("rechaza version no soportada", () => {
   assert.throws(
-    () => validateImportPayload(validPayload({ version: 1 })),
-    /Unsupported export version: 1/,
+    () => validateImportPayload(validPayload({ version: 2 })),
+    /Unsupported export version: 2/,
   );
 });
 
@@ -191,7 +221,7 @@ test("acepta sesiones con mismo nombre pero distinto evento", () => {
         modality: "standard",
         name: "S" }),
       ],
-      solves: [validSolve({ event: "3x3x3", modality: "standard", sessionName: "S" })],
+      solves: [validSolve({ sessionId: "00000000-0000-4000-a000-000000000407", event: "3x3x3", modality: "standard", sessionName: "S" })],
     }),
   );
   assert.equal(result.sessions.length, 2);
@@ -212,7 +242,7 @@ test("acepta sesiones con mismo nombre y evento pero distinta modalidad", () => 
         modality: "blindfolded",
         name: "S" }),
       ],
-      solves: [validSolve({ event: "3x3x3", modality: "standard", sessionName: "S" })],
+      solves: [validSolve({ sessionId: "00000000-0000-4000-a000-000000000409", event: "3x3x3", modality: "standard", sessionName: "S" })],
     }),
   );
   assert.equal(result.sessions.length, 2);
@@ -253,9 +283,9 @@ test("rechaza solve huerfano", () => {
   assert.throws(
     () =>
       validateImportPayload(
-        validPayload({ solves: [validSolve({ sessionName: "Otra sesion" })] }),
+        validPayload({ solves: [validSolve({ sessionId: "99999999-9999-4999-a999-999999999999", sessionName: "Otra sesion" })] }),
       ),
-    /references unknown session "Otra sesion"/,
+    /references unknown sessionId "99999999-9999-4999-a999-999999999999"/,
   );
 });
 
@@ -319,7 +349,7 @@ test("payload array deberia rechazarse como objeto invalido", () => {
 });
 
 test("rechaza payload que es un string JSON", () => {
-  assert.throws(() => validateImportPayload('{"version":2}'), /Import payload must be an object/);
+  assert.throws(() => validateImportPayload('{"version":1}'), /Import payload must be an object/);
 });
 
 test("rechaza version undefined", () => {
@@ -538,8 +568,8 @@ test("rechaza solve con penalty string vacio", () => {
 
 test("rechaza solve huerfano con sessionName que existe en DB pero no en payload", () => {
   assert.throws(
-    () => validateImportPayload(validPayload({ solves: [validSolve({ sessionName: "Otra sesion" })] })),
-    /references unknown session "Otra sesion"/,
+    () => validateImportPayload(validPayload({ solves: [validSolve({ sessionId: "99999999-9999-4999-a999-999999999999", sessionName: "Otra sesion" })] })),
+    /references unknown sessionId "99999999-9999-4999-a999-999999999999"/,
   );
 });
 

@@ -33,14 +33,15 @@ export class ExportService {
    * @returns {Promise<{ filename: string, content: string }>}
    */
   async export() {
-    const sessions = await this.#sessionService.listAll();
+    const sessions = await this.#sessionService.listAll({ includeDeleted: true });
     const solves = [];
 
     for (const session of sessions) {
-      const sessionSolves = await this.#solveService.listForSession(session.id);
+      const sessionSolves = await this.#solveService.listForSession(session.id, { includeDeleted: true });
       for (const solve of sessionSolves) {
         solves.push({
           id: solve.id,
+          sessionId: solve.sessionId,
           event: solve.event,
           modality: solve.modality,
           sessionName: session.name,
@@ -49,6 +50,8 @@ export class ExportService {
           penalty: solve.penalty.value,
           createdAt: solve.createdAt,
           updatedAt: solve.updatedAt,
+          isDeleted: solve.isDeleted,
+          deletedAt: solve.deletedAt,
         });
       }
     }
@@ -61,6 +64,8 @@ export class ExportService {
         name: session.name,
         createdAt: session.createdAt,
         updatedAt: session.updatedAt,
+        isDeleted: session.isDeleted,
+        deletedAt: session.deletedAt,
       })),
       solves,
       settings: {

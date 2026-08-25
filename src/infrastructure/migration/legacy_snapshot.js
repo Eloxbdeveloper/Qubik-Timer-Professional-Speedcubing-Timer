@@ -56,8 +56,8 @@ export function buildLegacySnapshot(raw) {
         : now;
     const updatedAt =
       sessionSolves.length > 0
-        ? Math.max(...sessionSolves.map((s) => s.updatedAt))
-        : now;
+        ? Math.max(...sessionSolves.map((s) => s.updatedAt ?? s.createdAt))
+        : null;
     sessions.push({
       sessionKey,
       event,
@@ -65,6 +65,8 @@ export function buildLegacySnapshot(raw) {
       name: sessionName,
       createdAt,
       updatedAt,
+      isDeleted: false,
+      deletedAt: null,
     });
   }
 

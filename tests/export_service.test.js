@@ -66,14 +66,19 @@ test("exporta sesiones, solves y settings", async () => {
   assert.equal(filename, "qubik-timer-backup.json");
 
   const payload = JSON.parse(content);
-  assert.equal(payload.version, 2);
+  assert.equal(payload.version, 1);
   assert.equal(payload.sessions.length, 1);
   assert.equal(payload.sessions[0].name, "Export Session");
   assert.ok(isValidUuid(payload.sessions[0].id));
+  assert.equal(payload.sessions[0].isDeleted, false);
+  assert.equal(payload.sessions[0].deletedAt, null);
   assert.equal(payload.solves.length, 1);
   assert.equal(payload.solves[0].timeMs, 12_345);
   assert.equal(payload.solves[0].sessionName, "Export Session");
-  assert.equal(payload.solves[0].sessionId, undefined);
+  assert.ok(isValidUuid(payload.solves[0].sessionId));
+  assert.equal(payload.solves[0].sessionId, session.id);
+  assert.equal(payload.solves[0].isDeleted, false);
+  assert.equal(payload.solves[0].deletedAt, null);
   assert.ok(isValidUuid(payload.solves[0].id), "solve id must be a valid UUID v4");
   assert.equal(payload.settings.config.hideTime, true);
   assert.equal(payload.settings.averagePrefs.Ao5, "best");
@@ -239,7 +244,7 @@ test("exporta solves con timeMs cero y tiempo muy alto", async () => {
   assert.ok(payload.solves.some((s) => s.timeMs === 3_599_999));
 });
 
-test("no exporta ids locales de sesion ni sessionId de solve", async () => {
+test("exporta sessionId de solve y mantiene sessionName", async () => {
   const services = createTestServices();
   const exportService = createExportService(services);
 
@@ -260,7 +265,9 @@ test("no exporta ids locales de sesion ni sessionId de solve", async () => {
   const { content } = await exportService.export();
   const payload = JSON.parse(content);
   assert.ok(isValidUuid(payload.sessions[0].id));
-  assert.equal(payload.solves[0].sessionId, undefined);
+  assert.ok(isValidUuid(payload.solves[0].sessionId));
+  assert.equal(payload.solves[0].sessionId, session.id);
+  assert.equal(payload.solves[0].sessionName, "No Local IDs");
   assert.equal(payload.solves[0].id, solve.id);
   assert.ok(isValidUuid(payload.solves[0].id));
 });

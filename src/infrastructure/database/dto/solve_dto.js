@@ -14,7 +14,9 @@ import { isValidUuid } from "../../../utils/uuid.js";
  * @property {string} scramble
  * @property {null | "+2" | "DNF"} penalty
  * @property {number} createdAt
- * @property {number} updatedAt
+ * @property {number | null} updatedAt
+ * @property {boolean} isDeleted
+ * @property {number | null} deletedAt
  */
 
 /**
@@ -31,7 +33,9 @@ export function createSolveDto({
   scramble,
   penalty,
   createdAt,
-  updatedAt,
+  updatedAt = null,
+  isDeleted = false,
+  deletedAt = null,
 }) {
   if (id !== undefined && !isValidUuid(id)) {
     throw new ValidationError(`Invalid solve id: ${id}`);
@@ -57,8 +61,20 @@ export function createSolveDto({
   if (!Number.isInteger(createdAt) || createdAt <= 0) {
     throw new ValidationError(`Invalid createdAt: ${createdAt}`);
   }
-  if (!Number.isInteger(updatedAt) || updatedAt <= 0) {
+  if (updatedAt !== null && (!Number.isInteger(updatedAt) || updatedAt <= 0)) {
     throw new ValidationError(`Invalid updatedAt: ${updatedAt}`);
+  }
+  if (typeof isDeleted !== "boolean") {
+    throw new ValidationError(`isDeleted must be boolean, got ${isDeleted}`);
+  }
+  if (deletedAt !== null && (!Number.isInteger(deletedAt) || deletedAt <= 0)) {
+    throw new ValidationError(`deletedAt must be integer timestamp > 0 or null, got ${deletedAt}`);
+  }
+  if (isDeleted && deletedAt === null) {
+    throw new ValidationError("deletedAt must be set when isDeleted is true");
+  }
+  if (!isDeleted && deletedAt !== null) {
+    throw new ValidationError("deletedAt must be null when isDeleted is false");
   }
 
   return {
@@ -71,5 +87,7 @@ export function createSolveDto({
     penalty,
     createdAt,
     updatedAt,
+    isDeleted,
+    deletedAt,
   };
 }

@@ -17,6 +17,7 @@ import { EXPORT_VERSION } from "./export_builder.js";
 /**
  * @typedef {object} ImportSolve
  * @property {string} id UUID del solve.
+ * @property {string} sessionId UUID de la sesión (referencia principal).
  * @property {string} event
  * @property {string} modality
  * @property {string} sessionName
@@ -24,12 +25,14 @@ import { EXPORT_VERSION } from "./export_builder.js";
  * @property {string} scramble
  * @property {null | "+2" | "DNF"} penalty
  * @property {number} createdAt
- * @property {number} updatedAt
+ * @property {number | null} updatedAt
+ * @property {boolean} isDeleted
+ * @property {number | null} deletedAt
  */
 
 const VALID_ROOT_KEYS = Object.freeze(["version", "exportedAt", "sessions", "solves", "settings"]);
-const VALID_SESSION_KEYS = Object.freeze(["id", "event", "modality", "name", "createdAt", "updatedAt"]);
-const VALID_SOLVE_KEYS = Object.freeze(["id", "event", "modality", "sessionName", "timeMs", "scramble", "penalty", "createdAt", "updatedAt"]);
+const VALID_SESSION_KEYS = Object.freeze(["id", "event", "modality", "name", "createdAt", "updatedAt", "isDeleted", "deletedAt"]);
+const VALID_SOLVE_KEYS = Object.freeze(["id", "sessionId", "event", "modality", "sessionName", "timeMs", "scramble", "penalty", "createdAt", "updatedAt", "isDeleted", "deletedAt"]);
 const VALID_SETTING_KEYS = Object.freeze(["config", "averagePrefs"]);
 const CONFIG_KEYS = Object.freeze(["inspection", "hideTime", "manualInput", "visualization"]);
 const AVERAGE_KEYS = Object.freeze(["Mo3", "Ao5", "Ao12", "Ao25", "Ao50", "Ao100"]);
@@ -95,12 +98,16 @@ function validateSession(item, index) {
     throw new ValidationError(`Session at index ${index} must be an object`);
   }
   assertNoUnknownKeys(item, VALID_SESSION_KEYS, `Session at index ${index}`);
-  // id es opcional en payloads antiguos; si falta se genera uno determinístico temporalmente
-  // Pero si está presente debe ser válido
   if (item.id !== undefined && !isValidUuid(item.id)) {
     throw new ValidationError(`Session at index ${index}: id must be a valid UUID v4`);
   }
-  const normalized = { ...item };
+  // Normalizar isDeleted/deletedAt defaults
+  const normalized = {
+    isDeleted: false,
+    deletedAt: null,
+    updatedAt: null,
+    ...item,
+  };
   if (normalized.id === undefined) {
     normalized.id = randomUuid();
   }
@@ -122,6 +129,7 @@ function validateSolve(item, index) {
 
   const {
     id,
+    sessionId,
     event,
     modality,
     sessionName,
@@ -129,11 +137,18 @@ function validateSolve(item, index) {
     scramble,
     penalty,
     createdAt,
-    updatedAt,
+    updatedAt = null,
+    isDeleted = false,
+    deletedAt = null,
   } = item;
 
   if (!isValidUuid(id)) {
     throw new ValidationError(`Solve at index ${index}: id must be a valid UUID v4`);
+  }
+  if (sessionId !== undefined && sessionId !== null) {
+    if (!isValidUuid(sessionId)) {
+      throw new ValidationError(`Solve at index ${index}: sessionId must be a valid UUID v4`);
+    }
   }
   try {
     validateSessionName(sessionName);
@@ -160,13 +175,26 @@ function validateSolve(item, index) {
   if (!Number.isInteger(createdAt) || createdAt <= 0) {
     throw new ValidationError(`Solve at index ${index}: Invalid createdAt: ${createdAt}`);
   }
-  if (!Number.isInteger(updatedAt) || updatedAt <= 0) {
+  if (updatedAt !== null && (!Number.isInteger(updatedAt) || updatedAt <= 0)) {
     throw new ValidationError(`Solve at index ${index}: Invalid updatedAt: ${updatedAt}`);
+  }
+  if (typeof isDeleted !== "boolean") {
+    throw new ValidationError(`Solve at index ${index}: isDeleted must be boolean`);
+  }
+  if (deletedAt !== null && (!Number.isInteger(deletedAt) || deletedAt <= 0)) {
+    throw new ValidationError(`Solve at index ${index}: deletedAt must be integer timestamp > 0 or null`);
+  }
+  if (isDeleted && deletedAt === null) {
+    throw new ValidationError(`Solve at index ${index}: deletedAt must be set when isDeleted is true`);
+  }
+  if (!isDeleted && deletedAt !== null) {
+    throw new ValidationError(`Solve at index ${index}: deletedAt must be null when isDeleted is false`);
   }
   assertTemporalCoherence(createdAt, updatedAt, `Solve at index ${index}`);
 
   return {
     id,
+    sessionId,
     event,
     modality,
     sessionName: validateSessionName(sessionName),
@@ -175,6 +203,8 @@ function validateSolve(item, index) {
     penalty,
     createdAt,
     updatedAt,
+    isDeleted,
+    deletedAt,
   };
 }
 
@@ -258,18 +288,26 @@ function assertNoDuplicateSessions(sessions) {
 }
 
 function assertNoOrphanSolves(solves, sessions) {
-  const validKeys = new Set(
-    sessions.map((s) => sessionKey(s.event, s.modality, s.name)),
-  );
+  const validIds = new Set(sessions.map((s) => s.id));
+  const validKeys = new Set(sessions.map((s) => sessionKey(s.event, s.modality, s.name)));
 
   for (let i = 0; i < solves.length; i++) {
     const solve = solves[i];
-    const key = sessionKey(solve.event, solve.modality, solve.sessionName);
-    if (!validKeys.has(key)) {
-      throw new ValidationError(
-        `Solve at index ${i} references unknown session "${solve.sessionName}" ` +
-          `for combo ${solve.event}/${solve.modality}`,
-      );
+    if (solve.sessionId) {
+      if (!validIds.has(solve.sessionId)) {
+        throw new ValidationError(
+          `Solve at index ${i} references unknown sessionId "${solve.sessionId}" ` +
+            `for combo ${solve.event}/${solve.modality}`,
+        );
+      }
+    } else {
+      const key = sessionKey(solve.event, solve.modality, solve.sessionName);
+      if (!validKeys.has(key)) {
+        throw new ValidationError(
+          `Solve at index ${i} references unknown session "${solve.sessionName}" ` +
+            `for combo ${solve.event}/${solve.modality}`,
+        );
+      }
     }
   }
 }
@@ -309,7 +347,7 @@ function assertPositiveInt(payload, field) {
 }
 
 function assertTemporalCoherence(createdAt, updatedAt, context) {
-  if (createdAt > updatedAt) {
+  if (updatedAt !== null && createdAt > updatedAt) {
     throw new ValidationError(
       `${context}: createdAt (${createdAt}) must be <= updatedAt (${updatedAt})`,
     );

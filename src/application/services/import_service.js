@@ -9,7 +9,7 @@ const MAX_RETRY_ATTEMPTS = 3;
 /**
  * Caso de uso: importar datos desde un archivo JSON de forma no destructiva.
  * No conoce ni IndexedDB ni el DOM; delega la persistencia atomica en ImportRepository.
- * Identidad de sesión: UUID.
+ * Identidad de sesión: UUID. Los solves referencian sessionId directamente.
  */
 export class ImportService {
   /** @type {import("./session_service.js").SessionService} */
@@ -82,17 +82,18 @@ export class ImportService {
     let lastError;
 
     for (let attempt = 0; attempt < MAX_RETRY_ATTEMPTS; attempt++) {
-      const { sessionsToCreate, existingSessionIds, payloadNameToId, warnings } = await this.#resolveSessions(sessions);
+      const { sessionsToCreate, sessionsToUpdate, existingSessionIds, warnings } = await this.#resolveSessions(sessions);
       const { solvesToCreate, solvesToUpdate, solvesSkipped, solvesDiscardedBySessionLimit } = await this.#resolveSolves(
         solves,
         existingSessionIds,
         sessionsToCreate,
-        payloadNameToId,
+        sessions,
       );
 
       try {
         const result = await this.#importRepository.importBatch({
           sessionsToCreate,
+          sessionsToUpdate,
           existingSessionIds,
           solvesToCreate,
           solvesToUpdate,
@@ -121,23 +122,20 @@ export class ImportService {
 
   /**
    * Resuelve que sesiones ya existen y cuales deben crearse.
-   * Identidad por UUID. Respeta el limite de sesiones por combo.
+   * Identidad por UUID. Respeta el limite de sesiones por combo (solo activas).
+   * Maneja soft-delete/restore y renombre con LWW (updatedAt).
    */
   async #resolveSessions(payloadSessions) {
     /** @type {Map<string, string>} payload UUID -> DB UUID (reused) */
     const existingSessionIds = new Map();
     /** @type {Session[]} */
     const sessionsToCreate = [];
+    /** @type {object[]} */
+    const sessionsToUpdate = [];
     /** @type {string[]} */
     const warnings = [];
-    /** @type {Map<string, string>} sessionKey(name) -> payload UUID */
-    const payloadNameToId = new Map();
 
-    for (const ps of payloadSessions) {
-      payloadNameToId.set(sessionKey(ps), ps.id);
-    }
-
-    /** @type {Map<string, { existing: Session[]; pendingCount: number }>} */
+    /** @type {Map<string, { existing: import("../../domain/entities/session.js").Session[]; pendingCount: number }>} */
     const comboState = new Map();
 
     for (const payloadSession of payloadSessions) {
@@ -148,41 +146,73 @@ export class ImportService {
           existing: await this.#sessionService.listByCombo(
             payloadSession.event,
             payloadSession.modality,
+            { includeDeleted: true },
           ),
           pendingCount: 0,
         };
         comboState.set(comboKey, state);
       }
 
-      const matchById = payloadSession.id ? state.existing.find((s) => s.id === payloadSession.id) : null;
+      const matchById = state.existing.find((s) => s.id === payloadSession.id) ?? null;
 
       if (matchById) {
         existingSessionIds.set(payloadSession.id, matchById.id);
-        // Si el nombre cambió, renombrar la sesión existente
+
+        // Manejo de soft-delete / restore
+        if (payloadSession.isDeleted !== matchById.isDeleted) {
+          // Si isDeleted difiere, propagar estado del payload (siempre, incluso si updatedAt es null, para asegurar borrados)
+          // Pero si ambos tienen updatedAt, respetar LWW: solo actualizar si payload es más reciente
+          const payloadUpdated = payloadSession.updatedAt ?? -1;
+          const localUpdated = matchById.updatedAt ?? -1;
+          const shouldApply = payloadSession.isDeleted ? true : payloadUpdated > localUpdated;
+          // Para borrados: siempre aplicar (para evitar zombies). Para restores: solo si más reciente.
+          if (payloadSession.isDeleted || shouldApply) {
+            sessionsToUpdate.push({
+              id: matchById.id,
+              isDeleted: payloadSession.isDeleted,
+              deletedAt: payloadSession.deletedAt,
+              updatedAt: payloadSession.updatedAt ?? Date.now(),
+            });
+          }
+          continue;
+        }
+
+        // Si payload está eliminado y local también, no hacer nada
+        if (payloadSession.isDeleted && matchById.isDeleted) {
+          continue;
+        }
+
+        // Renombrado con LWW
         if (matchById.name !== payloadSession.name) {
-          try {
-            await this.#sessionService.renameSession(matchById.id, payloadSession.name);
-            const idx = state.existing.findIndex((s) => s.id === matchById.id);
-            if (idx >= 0) {
-              state.existing[idx] = await this.#sessionService.listByCombo(payloadSession.event, payloadSession.modality)
-                .then((list) => list.find((s) => s.id === matchById.id));
+          const payloadUpdated = payloadSession.updatedAt ?? -1;
+          const localUpdated = matchById.updatedAt ?? -1;
+          if (payloadUpdated > localUpdated) {
+            // Verificar duplicado de nombre entre activas
+            const duplicate = state.existing.find((s) => s.id !== matchById.id && !s.isDeleted && s.name === payloadSession.name);
+            if (!duplicate) {
+              sessionsToUpdate.push({
+                id: matchById.id,
+                name: payloadSession.name,
+                updatedAt: payloadSession.updatedAt ?? Date.now(),
+              });
             }
-          } catch {
-            // Si falla el rename (p.ej. nombre duplicado), se ignora
           }
         }
         continue;
       }
 
-      // Fallback por nombre para compatibilidad con payloads sin UUID correcto (tests antiguos)
-      const matchByName = state.existing.find((s) => s.name.trim() === payloadSession.name);
+      // Fallback por nombre para compatibilidad con payloads sin UUID estable (tests antiguos)
+      const matchByName = state.existing.find((s) => !s.isDeleted && s.name.trim() === payloadSession.name);
       if (matchByName) {
-        // Mapea el UUID del payload al UUID real en BD
         existingSessionIds.set(payloadSession.id, matchByName.id);
         continue;
       }
 
-      if (state.existing.length + state.pendingCount >= this.#maxSessionsPerEvent) {
+      // No existe -> crear
+      const activeInCombo = state.existing.filter((s) => !s.isDeleted).length;
+      const isDeleted = payloadSession.isDeleted ?? false;
+      // Solo las activas consumen cupo
+      if (!isDeleted && activeInCombo + state.pendingCount >= this.#maxSessionsPerEvent) {
         warnings.push(
           `Skipped session "${payloadSession.name}" for ${payloadSession.event}/${payloadSession.modality}: ` +
             `max sessions reached (${this.#maxSessionsPerEvent}).`,
@@ -198,30 +228,30 @@ export class ImportService {
           name: payloadSession.name,
           createdAt: payloadSession.createdAt,
           updatedAt: payloadSession.updatedAt,
+          isDeleted: payloadSession.isDeleted ?? false,
+          deletedAt: payloadSession.deletedAt ?? null,
         }),
       );
-      state.pendingCount++;
+      if (!isDeleted) state.pendingCount++;
     }
 
-    return { sessionsToCreate, existingSessionIds, payloadNameToId, warnings };
+    return { sessionsToCreate, sessionsToUpdate, existingSessionIds, warnings };
   }
 
   /**
    * Clasifica solves entrantes en insertar / actualizar / ignorar usando
-   * el UUID como identidad y updatedAt para resolver conflictos.
-   *
-   * Los solves a insertar ya llevan sessionId (UUID) resuelto.
-   * Los solves a actualizar ya llevan su sessionId resuelto desde la BD.
+   * el UUID como identidad y la lógica de isDeleted + updatedAt.
+   * Usa sessionId directo (sin payloadNameToId).
    */
-  async #resolveSolves(payloadSolves, existingSessionIds, sessionsToCreate, payloadNameToId) {
+  async #resolveSolves(payloadSolves, existingSessionIds, sessionsToCreate, payloadSessions) {
     const incomingByUuid = indexByUuid(payloadSolves);
     const incomingUuids = Array.from(incomingByUuid.keys());
 
-    const existingSolves = await this.#solveService.findByIds(incomingUuids);
+    const existingSolves = await this.#solveService.findByIds(incomingUuids, { includeDeleted: true });
     const existingByUuid = new Map(
       existingSolves.map((solve) => [
         solve.id,
-        { updatedAt: solve.updatedAt, sessionId: solve.sessionId },
+        { updatedAt: solve.updatedAt, isDeleted: solve.isDeleted, sessionId: solve.sessionId },
       ]),
     );
 
@@ -231,6 +261,12 @@ export class ImportService {
     );
 
     const newSessionIds = new Set(sessionsToCreate.map((s) => s.id));
+    const payloadSessionMap = new Map(payloadSessions.map((s) => [s.id, s]));
+    // Fallback para payloads legacy sin sessionId (vía sessionName)
+    const payloadNameToId = new Map();
+    for (const ps of payloadSessions) {
+      payloadNameToId.set(sessionKey(ps), ps.id);
+    }
 
     /** @type {object[]} */
     const solvesToCreate = [];
@@ -240,13 +276,23 @@ export class ImportService {
     let solvesDiscardedBySessionLimit = 0;
 
     for (const solve of toInsert) {
-      const payloadSessionId = payloadNameToId.get(sessionKey(solve));
+      let payloadSessionId = solve.sessionId;
+      if (!payloadSessionId) {
+        payloadSessionId = payloadNameToId.get(sessionKey(solve)) ?? null;
+      }
       if (!payloadSessionId) {
         solvesDiscardedBySessionLimit++;
         continue;
       }
       const actualSessionId = existingSessionIds.get(payloadSessionId) ?? (newSessionIds.has(payloadSessionId) ? payloadSessionId : null);
       if (!actualSessionId) {
+        solvesDiscardedBySessionLimit++;
+        continue;
+      }
+      // Si la sesión de destino está eliminada y el solve no lo está, descartar para evitar zombie en sesión borrada
+      const payloadSession = payloadSessionMap.get(payloadSessionId);
+      const sessionIsDeleted = payloadSession ? payloadSession.isDeleted : false;
+      if (sessionIsDeleted && !solve.isDeleted) {
         solvesDiscardedBySessionLimit++;
         continue;
       }

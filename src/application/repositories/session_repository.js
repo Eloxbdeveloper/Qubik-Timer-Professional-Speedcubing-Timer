@@ -14,9 +14,11 @@ export class SessionRepository {
 
   /**
    * @param {string} id UUID
+   * @param {object} [opts]
+   * @param {boolean} [opts.includeDeleted=false]
    * @returns {Promise<import("../../../domain/entities/session.js").Session | null>}
    */
-  async getById(id) {
+  async getById(id, { includeDeleted = true } = {}) {
     throw new Error("SessionRepository#getById is not implemented");
   }
 
@@ -24,32 +26,40 @@ export class SessionRepository {
    * Sesiones de un combo, orden ascendente por creación.
    * @param {string} event
    * @param {string} modality
+   * @param {object} [opts]
+   * @param {boolean} [opts.includeDeleted=false]
    * @returns {Promise<import("../../../domain/entities/session.js").Session[]>}
    */
-  async listByCombo(event, modality) {
+  async listByCombo(event, modality, { includeDeleted = false } = {}) {
     throw new Error("SessionRepository#listByCombo is not implemented");
   }
 
   /**
+   * @param {object} [opts]
+   * @param {boolean} [opts.includeDeleted=false]
    * @returns {Promise<import("../../../domain/entities/session.js").Session[]>}
    */
-  async listAll() {
+  async listAll({ includeDeleted = false } = {}) {
     throw new Error("SessionRepository#listAll is not implemented");
   }
 
   /**
    * @param {string} event
    * @param {string} modality
+   * @param {object} [opts]
+   * @param {boolean} [opts.includeDeleted=false]
    * @returns {Promise<number>}
    */
-  async countByCombo(event, modality) {
+  async countByCombo(event, modality, { includeDeleted = false } = {}) {
     throw new Error("SessionRepository#countByCombo is not implemented");
   }
 
   /**
+   * @param {object} [opts]
+   * @param {boolean} [opts.includeDeleted=false]
    * @returns {Promise<number>}
    */
-  async countAll() {
+  async countAll({ includeDeleted = false } = {}) {
     throw new Error("SessionRepository#countAll is not implemented");
   }
 
@@ -63,7 +73,7 @@ export class SessionRepository {
   }
 
   /**
-   * Elimina la sesión y sus solves en cascada, de forma atómica.
+   * Soft-delete: marca isDeleted=true, deletedAt=now, updatedAt=now y sus solves.
    * @param {string} id UUID
    * @returns {Promise<void>}
    */
@@ -75,7 +85,7 @@ export class SessionRepository {
    * Fusiona sesiones duplicadas dentro del mismo combo (misma tripleta
    * event+modality+name). Mueve todos los solves a la sesión sobreviviente
    * (menor createdAt / UUID ordenado) y borra las cáscaras duplicadas. Idempotente: retorna 0 si
-   * no hay duplicados.
+   * no hay duplicados. Ignora sesiones soft-deleted.
    * @returns {Promise<{ merged: number }>} Número de grupos duplicados fusionados.
    */
   async mergeDuplicates() {

@@ -92,7 +92,7 @@ function sessionFactory(name, overrides = {}) {
 
 function buildPayload(sessions, solves, settings) {
   const payload = {
-    version: 2,
+    version: 1,
     sessions,
     solves,
   };

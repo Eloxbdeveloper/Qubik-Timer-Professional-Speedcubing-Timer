@@ -1,6 +1,4 @@
 import { ImportRepository } from "../../../application/repositories/import_repository.js";
-import { Session } from "../../../domain/entities/session.js";
-import { Solve } from "../../../domain/entities/solve.js";
 import { MAX_SESSIONS_PER_EVENT } from "../../../domain/constants.js";
 import { createSessionDto } from "../dto/session_dto.js";
 import { createSolveDto } from "../dto/solve_dto.js";
@@ -8,7 +6,7 @@ import { createSolveDto } from "../dto/solve_dto.js";
 /**
  * Implementacion de ImportRepository sobre Dexie.
  * Ejecuta la insercion de sesiones y solves dentro de una transaccion atomica.
- * Identidad de sesión por UUID.
+ * Identidad de sesión por UUID. Soporta soft-delete con isDeleted/deletedAt.
  */
 export class DexieImportRepository extends ImportRepository {
   /** @type {Dexie} */
@@ -22,12 +20,10 @@ export class DexieImportRepository extends ImportRepository {
 
   /**
    * @inheritDoc
-   *
-   * `solvesToCreate` ya contiene `sessionId` (UUID) resuelto.
-   * `solvesToUpdate` ya contiene `sessionId` (resuelto desde la BD).
    */
   async importBatch({
     sessionsToCreate,
+    sessionsToUpdate = [],
     existingSessionIds,
     solvesToCreate,
     solvesToUpdate,
@@ -35,13 +31,14 @@ export class DexieImportRepository extends ImportRepository {
   }) {
     return this.#db.transaction("rw", this.#db.sessions, this.#db.solves, async () => {
       let sessionsImported = 0;
+      let sessionsUpdated = 0;
       let solvesImported = 0;
       let solvesUpdated = 0;
 
       /** @type {Map<string, string>} UUID -> UUID */
       const sessionIds = new Map(existingSessionIds);
 
-      /** @type {Map<string, {name:string}[]>} cache por combo */
+      /** @type {Map<string, {name:string,isDeleted:boolean}[]>} cache por combo (solo activas para límite) */
       const comboSessions = new Map();
       const createdIds = new Set();
 
@@ -53,26 +50,27 @@ export class DexieImportRepository extends ImportRepository {
         const comboKey = `${session.event}|${session.modality}`;
         let existing = comboSessions.get(comboKey);
         if (existing === undefined) {
-          existing = await this.#db.sessions
+          const all = await this.#db.sessions
             .where("[event+modality]")
             .equals([session.event, session.modality])
             .toArray();
+          existing = all.filter((s) => !s.isDeleted);
           comboSessions.set(comboKey, existing);
         }
 
-        // Si ya existe una sesión con ese UUID (carrera), es error recuperable para retry
         const existsById = await this.#db.sessions.get(session.id);
         if (existsById) {
           throw new Error(`Session "${session.name}" with id "${session.id}" already exists`);
         }
 
-        if (existing.some((s) => s.name === session.name)) {
+        if (existing.some((s) => s.name === session.name && !s.isDeleted)) {
           throw new Error(
             `Session "${session.name}" for ${session.event}/${session.modality} already exists`,
           );
         }
 
-        if (maxSessionsPerEvent !== Infinity && existing.length >= maxSessionsPerEvent) {
+        const isDeleted = session.isDeleted ?? false;
+        if (!isDeleted && maxSessionsPerEvent !== Infinity && existing.length >= maxSessionsPerEvent) {
           throw new Error(
             `Max sessions (${maxSessionsPerEvent}) reached for combo ${session.event}/${session.modality}`,
           );
@@ -85,23 +83,51 @@ export class DexieImportRepository extends ImportRepository {
           name: session.name,
           createdAt: session.createdAt,
           updatedAt: session.updatedAt,
+          isDeleted: session.isDeleted ?? false,
+          deletedAt: session.deletedAt ?? null,
         });
         await this.#db.sessions.add(dto);
         sessionIds.set(session.id, session.id);
         createdIds.add(session.id);
-        existing.push({ name: dto.name });
+        if (!isDeleted) {
+          existing.push({ name: dto.name, isDeleted: dto.isDeleted });
+        }
         sessionsImported++;
+      }
+
+      // Aplicar actualizaciones de sesiones existentes (soft-delete, restore, rename)
+      for (const upd of sessionsToUpdate) {
+        const existing = await this.#db.sessions.get(upd.id);
+        if (!existing) continue;
+        const patch = {};
+        if (upd.name !== undefined && upd.name !== existing.name) patch.name = upd.name;
+        if (upd.isDeleted !== undefined && upd.isDeleted !== existing.isDeleted) {
+          patch.isDeleted = upd.isDeleted;
+          patch.deletedAt = upd.deletedAt ?? null;
+        }
+        if (upd.updatedAt !== undefined) patch.updatedAt = upd.updatedAt;
+        // Solo actualizar si hay cambios
+        if (Object.keys(patch).length > 0) {
+          await this.#db.sessions.update(upd.id, patch);
+          // Si se marcó como eliminada, también soft-delete sus solves
+          if (patch.isDeleted === true) {
+            const now = patch.updatedAt ?? Date.now();
+            const deletedAt = patch.deletedAt ?? now;
+            await this.#db.solves.where("sessionId").equals(upd.id).modify({ isDeleted: true, deletedAt, updatedAt: now });
+          }
+          // Si se restauró, no restauramos automáticamente sus solves (quedan eliminados hasta import de solves)
+          sessionsUpdated++;
+        }
       }
 
       const solveDtosToCreate = [];
       for (const solve of solvesToCreate) {
         const sessionId = solve.sessionId;
         if (!sessionId || !sessionIds.has(sessionId)) {
-          // Verificar si la sesión existe en DB (reused pero no en map por carrera)
           const exists = await this.#db.sessions.get(sessionId);
           if (!exists) {
             throw new Error(
-              `Solve references unresolved session "${solve.sessionName}" for ${solve.event}/${solve.modality}`,
+              `Solve references unresolved session "${solve.sessionName ?? solve.sessionId}" for ${solve.event}/${solve.modality}`,
             );
           }
           sessionIds.set(sessionId, sessionId);
@@ -118,6 +144,8 @@ export class DexieImportRepository extends ImportRepository {
             penalty: solve.penalty,
             createdAt: solve.createdAt,
             updatedAt: solve.updatedAt,
+            isDeleted: solve.isDeleted ?? false,
+            deletedAt: solve.deletedAt ?? null,
           }),
         );
       }
@@ -135,23 +163,18 @@ export class DexieImportRepository extends ImportRepository {
           penalty: solve.penalty,
           createdAt: solve.createdAt,
           updatedAt: solve.updatedAt,
+          isDeleted: solve.isDeleted ?? false,
+          deletedAt: solve.deletedAt ?? null,
         }),
       );
       await bulkPutInChunks(this.#db.solves, solveDtosToUpdate, 5000);
       solvesUpdated += solveDtosToUpdate.length;
 
-      return { sessionsImported, solvesImported, solvesUpdated };
+      return { sessionsImported, sessionsUpdated, solvesImported, solvesUpdated };
     });
   }
 }
 
-/**
- * bulkAdd por chunks para evitar el coste de miles de awaits secuenciales
- * dentro de una transacción.
- * @param {Dexie.Table} table
- * @param {object[]} items
- * @param {number} chunkSize
- */
 async function bulkAddInChunks(table, items, chunkSize) {
   for (let i = 0; i < items.length; i += chunkSize) {
     const chunk = items.slice(i, i + chunkSize);
@@ -159,12 +182,6 @@ async function bulkAddInChunks(table, items, chunkSize) {
   }
 }
 
-/**
- * bulkPut por chunks.
- * @param {Dexie.Table} table
- * @param {object[]} items
- * @param {number} chunkSize
- */
 async function bulkPutInChunks(table, items, chunkSize) {
   for (let i = 0; i < items.length; i += chunkSize) {
     const chunk = items.slice(i, i + chunkSize);
