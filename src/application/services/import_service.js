@@ -49,7 +49,7 @@ export class ImportService {
    * @param {string} jsonString
    * @param {object} [options]
    * @param {boolean} [options.importSettings=false]
-   * @returns {Promise<{ sessionsImported: number, sessionsReused: number, sessionsSkipped: number, solvesImported: number, solvesUpdated: number, solvesSkipped: number, solvesDiscardedBySessionLimit: number, warnings: string[] }>}
+   * @returns {Promise<{ sessionsImported: number, sessionsReused: number, sessionsSkipped: number, sessionsDiscarded: number, sessionsDeleted: number, sessionsUpdated: number, solvesImported: number, solvesUpdated: number, solvesDeleted: number, solvesSkipped: number, solvesDiscarded: number, solvesDiscardedBySessionLimit: number, warnings: string[] }>}
    */
   async import(jsonString, { importSettings = false } = {}) {
     if (typeof jsonString !== "string") {
@@ -82,7 +82,7 @@ export class ImportService {
     let lastError;
 
     for (let attempt = 0; attempt < MAX_RETRY_ATTEMPTS; attempt++) {
-      const { sessionsToCreate, sessionsToUpdate, existingSessionIds, warnings } = await this.#resolveSessions(sessions);
+      const { sessionsToCreate, sessionsToUpdate, existingSessionIds, sessionsDiscarded, warnings } = await this.#resolveSessions(sessions);
       const { solvesToCreate, solvesToUpdate, solvesSkipped, solvesDiscardedBySessionLimit } = await this.#resolveSolves(
         solves,
         existingSessionIds,
@@ -100,14 +100,32 @@ export class ImportService {
           maxSessionsPerEvent: this.#maxSessionsPerEvent,
         });
 
+        const sessionsDeleted = result.sessionsDeleted ?? 0;
+        const sessionsUpdated = result.sessionsUpdated ?? 0;
+        const solvesDeleted = result.solvesDeleted ?? 0;
+        const solvesUpdated = result.solvesUpdated ?? 0;
+        const solvesDiscarded = solvesDiscardedBySessionLimit;
+
+        // existingSessionIds incluye todas las sesiones que ya existían (reutilizadas + eliminadas + actualizadas)
+        const sessionsReused = Math.max(0, existingSessionIds.size - sessionsDeleted - sessionsUpdated);
+        const sessionsSkipped = Math.max(
+          0,
+          sessions.length - result.sessionsImported - sessionsReused - sessionsDiscarded - sessionsDeleted - sessionsUpdated,
+        );
+
         return {
           sessionsImported: result.sessionsImported,
-          sessionsReused: existingSessionIds.size,
-          sessionsSkipped: sessions.length - result.sessionsImported - existingSessionIds.size,
+          sessionsReused,
+          sessionsSkipped,
+          sessionsDiscarded,
+          sessionsDeleted,
+          sessionsUpdated,
           solvesImported: result.solvesImported,
-          solvesUpdated: result.solvesUpdated,
+          solvesUpdated,
+          solvesDeleted,
           solvesSkipped,
-          solvesDiscardedBySessionLimit,
+          solvesDiscarded,
+          solvesDiscardedBySessionLimit: solvesDiscarded,
           warnings,
         };
       } catch (error) {
@@ -134,6 +152,7 @@ export class ImportService {
     const sessionsToUpdate = [];
     /** @type {string[]} */
     const warnings = [];
+    let sessionsDiscarded = 0;
 
     /** @type {Map<string, { existing: import("../../domain/entities/session.js").Session[]; pendingCount: number }>} */
     const comboState = new Map();
@@ -167,12 +186,21 @@ export class ImportService {
           const shouldApply = payloadSession.isDeleted ? true : payloadUpdated > localUpdated;
           // Para borrados: siempre aplicar (para evitar zombies). Para restores: solo si más reciente.
           if (payloadSession.isDeleted || shouldApply) {
-            sessionsToUpdate.push({
-              id: matchById.id,
-              isDeleted: payloadSession.isDeleted,
-              deletedAt: payloadSession.deletedAt,
-              updatedAt: payloadSession.updatedAt ?? Date.now(),
-            });
+            if (payloadSession.isDeleted) {
+              // Borrado: no tocar updatedAt, solo isDeleted/deletedAt
+              sessionsToUpdate.push({
+                id: matchById.id,
+                isDeleted: true,
+                deletedAt: payloadSession.deletedAt,
+              });
+            } else {
+              sessionsToUpdate.push({
+                id: matchById.id,
+                isDeleted: payloadSession.isDeleted,
+                deletedAt: payloadSession.deletedAt,
+                updatedAt: payloadSession.updatedAt ?? Date.now(),
+              });
+            }
           }
           continue;
         }
@@ -217,6 +245,7 @@ export class ImportService {
           `Skipped session "${payloadSession.name}" for ${payloadSession.event}/${payloadSession.modality}: ` +
             `max sessions reached (${this.#maxSessionsPerEvent}).`,
         );
+        sessionsDiscarded++;
         continue;
       }
 
@@ -235,7 +264,7 @@ export class ImportService {
       if (!isDeleted) state.pendingCount++;
     }
 
-    return { sessionsToCreate, sessionsToUpdate, existingSessionIds, warnings };
+    return { sessionsToCreate, sessionsToUpdate, existingSessionIds, sessionsDiscarded, warnings };
   }
 
   /**

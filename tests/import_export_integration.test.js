@@ -339,7 +339,7 @@ test("importar archivo con sesion omitida por limite descarta sus solves silenci
   );
 
   const result = await importService.import(JSON.stringify(payload));
-  assert.equal(result.sessionsSkipped, 1);
+  assert.equal(result.sessionsDiscarded, 1);
   assert.equal(result.solvesImported, 0);
   assert.equal(result.solvesSkipped, 0);
   assert.equal(result.solvesDiscardedBySessionLimit, 1);

@@ -79,12 +79,11 @@ export class DexieSessionRepository extends SessionRepository {
   /** @inheritDoc */
   async deleteCascade(id) {
     await this.#db.transaction("rw", this.#db.sessions, this.#db.solves, async () => {
-      const now = Date.now();
-      const deletedAt = now;
-      // Soft-delete solves
-      await this.#db.solves.where("sessionId").equals(id).modify({ isDeleted: true, deletedAt, updatedAt: now });
-      // Soft-delete session
-      await this.#db.sessions.update(id, { isDeleted: true, deletedAt, updatedAt: now });
+      const deletedAt = Date.now();
+      // Soft-delete solves sin tocar updatedAt (requerimiento: isDeleted/deletedAt si, updatedAt no)
+      await this.#db.solves.where("sessionId").equals(id).modify({ isDeleted: true, deletedAt });
+      // Soft-delete session sin tocar updatedAt
+      await this.#db.sessions.update(id, { isDeleted: true, deletedAt });
     });
   }
 

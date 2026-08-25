@@ -302,7 +302,7 @@ test("respeta limite maximo de sesiones por combo", async () => {
 
   const result = await importService.import(JSON.stringify(payload));
   assert.equal(result.sessionsImported, 0);
-  assert.equal(result.sessionsSkipped, 1);
+  assert.equal(result.sessionsDiscarded, 1);
   assert.equal(result.solvesImported, 0);
   assert.equal(result.solvesSkipped, 0);
   assert.equal(result.solvesDiscardedBySessionLimit, 1);
@@ -339,7 +339,7 @@ test("limita a 10 sesiones nuevas cuando el payload trae 11 del mismo combo", as
 
   const result = await importService.import(JSON.stringify(payload));
   assert.equal(result.sessionsImported, 10);
-  assert.equal(result.sessionsSkipped, 1);
+  assert.equal(result.sessionsDiscarded, 1);
   assert.equal(result.solvesImported, 0);
   assert.equal(result.solvesDiscardedBySessionLimit, 1);
   assert.equal(result.warnings.length, 1);
@@ -385,7 +385,7 @@ test("omite sesiones sobrantes respetando el orden del archivo", async () => {
 
   const result = await importService.import(JSON.stringify(payload));
   assert.equal(result.sessionsImported, 2);
-  assert.equal(result.sessionsSkipped, 2);
+  assert.equal(result.sessionsDiscarded, 2);
 
   const names = (await services.sessionService.listByCombo("3x3x3", "standard"))
     .map((s) => s.name);
@@ -418,7 +418,7 @@ test("el limite es independiente por evento", async () => {
 
   const result = await importService.import(JSON.stringify(buildPayload({ sessions, solves: [] })));
   assert.equal(result.sessionsImported, 15);
-  assert.equal(result.sessionsSkipped, 1);
+  assert.equal(result.sessionsDiscarded, 1);
 
   assert.equal((await services.sessionService.listByCombo("3x3x3", "standard")).length, 10);
   assert.equal((await services.sessionService.listByCombo("2x2x2", "standard")).length, 5);
@@ -447,7 +447,7 @@ test("el limite es independiente por modalidad", async () => {
 
   const result = await importService.import(JSON.stringify(buildPayload({ sessions, solves: [] })));
   assert.equal(result.sessionsImported, 15);
-  assert.equal(result.sessionsSkipped, 1);
+  assert.equal(result.sessionsDiscarded, 1);
 
   assert.equal((await services.sessionService.listByCombo("3x3x3", "standard")).length, 10);
   assert.equal((await services.sessionService.listByCombo("3x3x3", "blindfolded")).length, 5);
@@ -486,7 +486,7 @@ test("las sesiones existentes no consumen cupo al importar", async () => {
   const result = await importService.import(JSON.stringify(payload));
   assert.equal(result.sessionsImported, 0);
   assert.equal(result.sessionsReused, 10);
-  assert.equal(result.sessionsSkipped, 1);
+  assert.equal(result.sessionsDiscarded, 1);
 
   const combo = await services.sessionService.listByCombo("3x3x3", "standard");
   assert.equal(combo.length, 10);
@@ -534,7 +534,7 @@ test("importa solves de sesiones creadas y descarta solves de sesiones omitidas 
 
   const result = await importService.import(JSON.stringify(payload));
   assert.equal(result.sessionsImported, 10);
-  assert.equal(result.sessionsSkipped, 1);
+  assert.equal(result.sessionsDiscarded, 1);
   assert.equal(result.solvesImported, 1);
   assert.equal(result.solvesDiscardedBySessionLimit, 1);
 
@@ -559,12 +559,12 @@ test("reimportar archivo parcial importado es idempotente", async () => {
 
   const first = await importService.import(json);
   assert.equal(first.sessionsImported, 10);
-  assert.equal(first.sessionsSkipped, 1);
+  assert.equal(first.sessionsDiscarded, 1);
 
   const second = await importService.import(json);
   assert.equal(second.sessionsImported, 0);
   assert.equal(second.sessionsReused, 10);
-  assert.equal(second.sessionsSkipped, 1);
+  assert.equal(second.sessionsDiscarded, 1);
 
   assert.equal((await services.sessionService.listByCombo("3x3x3", "standard")).length, 10);
 });
@@ -914,7 +914,7 @@ test("sesion omitida por limite descarta multiples solves", async () => {
 
   const result = await importService.import(JSON.stringify(payload));
   assert.equal(result.sessionsImported, 0);
-  assert.equal(result.sessionsSkipped, 1);
+  assert.equal(result.sessionsDiscarded, 1);
   assert.equal(result.solvesImported, 0);
   assert.equal(result.solvesSkipped, 0);
   assert.equal(result.solvesDiscardedBySessionLimit, 2);
@@ -992,7 +992,7 @@ test("contadores de solvesSkipped y solvesDiscardedBySessionLimit son independie
   const result = await importService.import(JSON.stringify(payload));
   assert.equal(result.sessionsImported, 0);
   assert.equal(result.sessionsReused, 1);
-  assert.equal(result.sessionsSkipped, 1);
+  assert.equal(result.sessionsDiscarded, 1);
   assert.equal(result.solvesImported, 0);
   assert.equal(result.solvesSkipped, 1);
   assert.equal(result.solvesDiscardedBySessionLimit, 1);

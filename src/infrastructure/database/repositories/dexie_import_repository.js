@@ -32,8 +32,10 @@ export class DexieImportRepository extends ImportRepository {
     return this.#db.transaction("rw", this.#db.sessions, this.#db.solves, async () => {
       let sessionsImported = 0;
       let sessionsUpdated = 0;
+      let sessionsDeleted = 0;
       let solvesImported = 0;
       let solvesUpdated = 0;
+      let solvesDeleted = 0;
 
       /** @type {Map<string, string>} UUID -> UUID */
       const sessionIds = new Map(existingSessionIds);
@@ -99,24 +101,31 @@ export class DexieImportRepository extends ImportRepository {
       for (const upd of sessionsToUpdate) {
         const existing = await this.#db.sessions.get(upd.id);
         if (!existing) continue;
+        const isRealDelete = upd.isDeleted === true && existing.isDeleted === false;
         const patch = {};
         if (upd.name !== undefined && upd.name !== existing.name) patch.name = upd.name;
         if (upd.isDeleted !== undefined && upd.isDeleted !== existing.isDeleted) {
           patch.isDeleted = upd.isDeleted;
           patch.deletedAt = upd.deletedAt ?? null;
         }
-        if (upd.updatedAt !== undefined) patch.updatedAt = upd.updatedAt;
+        // Solo incluir updatedAt si no es un borrado real (requerimiento: updatedAt no cambia al eliminar)
+        if (upd.updatedAt !== undefined && !isRealDelete) patch.updatedAt = upd.updatedAt;
         // Solo actualizar si hay cambios
         if (Object.keys(patch).length > 0) {
           await this.#db.sessions.update(upd.id, patch);
-          // Si se marcó como eliminada, también soft-delete sus solves
-          if (patch.isDeleted === true) {
-            const now = patch.updatedAt ?? Date.now();
-            const deletedAt = patch.deletedAt ?? now;
-            await this.#db.solves.where("sessionId").equals(upd.id).modify({ isDeleted: true, deletedAt, updatedAt: now });
+          if (isRealDelete) {
+            // Contar solo como deleted, no como updated
+            sessionsDeleted++;
+            // Soft-delete en cascada de sus solves (sin tocar updatedAt)
+            const deletedAt = patch.deletedAt ?? Date.now();
+            const activeSolves = await this.#db.solves.where("sessionId").equals(upd.id).filter((s) => !s.isDeleted).toArray();
+            if (activeSolves.length > 0) {
+              solvesDeleted += activeSolves.length;
+              await this.#db.solves.where("sessionId").equals(upd.id).filter((s) => !s.isDeleted).modify({ isDeleted: true, deletedAt });
+            }
+          } else {
+            sessionsUpdated++;
           }
-          // Si se restauró, no restauramos automáticamente sus solves (quedan eliminados hasta import de solves)
-          sessionsUpdated++;
         }
       }
 
@@ -152,7 +161,37 @@ export class DexieImportRepository extends ImportRepository {
       await bulkAddInChunks(this.#db.solves, solveDtosToCreate, 5000);
       solvesImported += solveDtosToCreate.length;
 
-      const solveDtosToUpdate = solvesToUpdate.map((solve) =>
+      // Separar solves a actualizar en borrados reales vs actualizaciones normales
+      const solvesToDelete = [];
+      const solvesToUpdateNormal = [];
+      if (solvesToUpdate.length > 0) {
+        const keys = solvesToUpdate.map((s) => [s.id, s.sessionId]);
+        const existingDtos = await this.#db.solves.bulkGet(keys);
+        const existingMap = new Map();
+        for (let i = 0; i < keys.length; i++) {
+          const dto = existingDtos[i];
+          if (dto) existingMap.set(`${keys[i][0]}|${keys[i][1]}`, dto);
+        }
+        for (const solve of solvesToUpdate) {
+          const key = `${solve.id}|${solve.sessionId}`;
+          const existing = existingMap.get(key);
+          const isRealDelete = solve.isDeleted === true && existing && existing.isDeleted === false;
+          if (isRealDelete) {
+            solvesToDelete.push(solve);
+          } else {
+            solvesToUpdateNormal.push(solve);
+          }
+        }
+      }
+
+      // Aplicar borrados sin tocar updatedAt
+      for (const solve of solvesToDelete) {
+        const deletedAt = solve.deletedAt ?? Date.now();
+        await this.#db.solves.update([solve.id, solve.sessionId], { isDeleted: true, deletedAt });
+        solvesDeleted++;
+      }
+
+      const solveDtosToUpdateNormal = solvesToUpdateNormal.map((solve) =>
         createSolveDto({
           id: solve.id,
           sessionId: solve.sessionId,
@@ -167,10 +206,10 @@ export class DexieImportRepository extends ImportRepository {
           deletedAt: solve.deletedAt ?? null,
         }),
       );
-      await bulkPutInChunks(this.#db.solves, solveDtosToUpdate, 5000);
-      solvesUpdated += solveDtosToUpdate.length;
+      await bulkPutInChunks(this.#db.solves, solveDtosToUpdateNormal, 5000);
+      solvesUpdated += solveDtosToUpdateNormal.length;
 
-      return { sessionsImported, sessionsUpdated, solvesImported, solvesUpdated };
+      return { sessionsImported, sessionsUpdated, sessionsDeleted, solvesImported, solvesUpdated, solvesDeleted };
     });
   }
 }

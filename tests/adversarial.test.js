@@ -174,7 +174,7 @@ test("ADV-CONC-04: importaciones paralelas con sesion al limite no sobrepasan MA
     return payload(1, [mkSession(name)], [mkSolve(nextUuid(),name)]);
   };
   const results = await Promise.all([over("OA"),over("OB"),over("OC")].map(function(p){return imp.import(JSON.stringify(p))}));
-  const skippedSum = results.reduce(function(s,r){return s+r.sessionsSkipped},0);
+  const skippedSum = results.reduce(function(s,r){return s+r.sessionsDiscarded},0);
   const discardedSum = results.reduce(function(s,r){return s+r.solvesDiscardedBySessionLimit},0);
   assert.equal(skippedSum, 3);
   assert.equal(discardedSum, 3);

@@ -14,7 +14,7 @@ export class ImportRepository {
    * @param {object[]} input.solvesToCreate Datos planos de solves con `sessionId` (UUID ya resuelto).
    * @param {object[]} input.solvesToUpdate Solves existentes a reemplazar por la version importada.
    * @param {number} [input.maxSessionsPerEvent] Limite de sesiones por combo; por defecto usa el valor de produccion.
-   * @returns {Promise<{ sessionsImported: number, sessionsUpdated: number, solvesImported: number, solvesUpdated: number }>}
+   * @returns {Promise<{ sessionsImported: number, sessionsUpdated: number, sessionsDeleted: number, solvesImported: number, solvesUpdated: number, solvesDeleted: number }>}
    */
   async importBatch({ sessionsToCreate, sessionsToUpdate, existingSessionIds, solvesToCreate, solvesToUpdate }) {
     throw new Error("ImportRepository#importBatch is not implemented");

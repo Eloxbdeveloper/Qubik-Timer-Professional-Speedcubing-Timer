@@ -95,12 +95,13 @@ export class DexieSolveRepository extends SolveRepository {
 
   /** @inheritDoc */
   async delete(id) {
-    const now = Date.now();
-    const deletedAt = now;
+    const deletedAt = Date.now();
     // Con PK compuesta, eliminar todos los solves con ese id (normalmente uno) manteniendo compatibilidad.
+    // Requerimiento: al eliminar solo isDeleted/deletedAt, no updatedAt
     const dtos = await this.#db.solves.where("id").equals(id).toArray();
     for (const dto of dtos) {
-      await this.#db.solves.update([dto.id, dto.sessionId], { isDeleted: true, deletedAt, updatedAt: now });
+      if (dto.isDeleted) continue;
+      await this.#db.solves.update([dto.id, dto.sessionId], { isDeleted: true, deletedAt });
     }
   }
 
