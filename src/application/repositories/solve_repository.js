@@ -46,6 +46,8 @@ export class SolveRepository {
 
   /**
    * Busca varios solves por sus UUIDs.
+   * Nota: con PK compuesta [id+sessionId], este método busca solo por id (puede devolver varios con mismo id en distintas sesiones).
+   * Para identidad exacta por solveId+sessionId, usar findByCompositeKeys.
    * @param {string[]} ids
    * @param {object} [opts]
    * @param {boolean} [opts.includeDeleted=true]
@@ -53,6 +55,29 @@ export class SolveRepository {
    */
   async findByIds(ids, { includeDeleted = true } = {}) {
     throw new Error("SolveRepository#findByIds is not implemented");
+  }
+
+  /**
+   * Busca un solve por identidad compuesta solveId + sessionId.
+   * @param {string} id UUID del solve.
+   * @param {string} sessionId UUID de la sesión.
+   * @param {object} [opts]
+   * @param {boolean} [opts.includeDeleted=true]
+   * @returns {Promise<import("../../../domain/entities/solve.js").Solve | null>}
+   */
+  async getByCompositeKey(id, sessionId, { includeDeleted = true } = {}) {
+    throw new Error("SolveRepository#getByCompositeKey is not implemented");
+  }
+
+  /**
+   * Busca múltiples solves por claves compuestas [id+sessionId].
+   * @param {Array<{id: string, sessionId: string}>} keys
+   * @param {object} [opts]
+   * @param {boolean} [opts.includeDeleted=true]
+   * @returns {Promise<import("../../../domain/entities/solve.js").Solve[]>} Solo los encontrados (sin nulls).
+   */
+  async findByCompositeKeys(keys, { includeDeleted = true } = {}) {
+    throw new Error("SolveRepository#findByCompositeKeys is not implemented");
   }
 
   /**

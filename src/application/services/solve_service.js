@@ -107,6 +107,31 @@ export class SolveService {
   }
 
   /**
+   * Busca un solve por clave compuesta solveId + sessionId.
+   * @param {string} id UUID del solve.
+   * @param {string} sessionId UUID de la sesión.
+   * @param {object} [opts]
+   * @param {boolean} [opts.includeDeleted=true]
+   * @returns {Promise<Solve | null>}
+   */
+  async getByCompositeKey(id, sessionId, { includeDeleted = true } = {}) {
+    if (!isValidUuid(id)) throw new ValidationError("id must be a valid UUID");
+    if (!isValidUuid(sessionId)) throw new ValidationError("sessionId must be a valid UUID");
+    return this.#repository.getByCompositeKey(id, sessionId, { includeDeleted });
+  }
+
+  /**
+   * Busca múltiples solves por claves compuestas [id+sessionId].
+   * @param {Array<{id: string, sessionId: string}>} keys
+   * @param {object} [opts]
+   * @param {boolean} [opts.includeDeleted=true]
+   * @returns {Promise<Solve[]>}
+   */
+  async findByCompositeKeys(keys, { includeDeleted = true } = {}) {
+    return this.#repository.findByCompositeKeys(keys, { includeDeleted });
+  }
+
+  /**
    * @param {string} id UUID
    * @param {object} [opts]
    * @param {boolean} [opts.includeDeleted=true]

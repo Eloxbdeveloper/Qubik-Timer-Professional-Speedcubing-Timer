@@ -8,6 +8,7 @@
 /**
  * @typedef {object} SolveLike
  * @property {string} id UUID del solve.
+ * @property {string} sessionId UUID de la sesión.
  * @property {string} event
  * @property {string} modality
  * @property {string} scramble
@@ -59,10 +60,21 @@ export function groupSolvesByFingerprint(solves) {
 }
 
 /**
+ * Genera la clave compuesta solveId + sessionId que identifica un solve de forma unica.
+ *
+ * @param {SolveLike} solve
+ * @returns {string}
+ */
+export function solveCompositeKey(solve) {
+  return `${solve.id}|${solve.sessionId}`;
+}
+
+/**
  * Indexa solves por UUID. Si un mismo UUID aparece varias veces, conserva
  * la version con el updatedAt mas reciente.
  * Prioriza: updatedAt no-null > null; si ambos no-null, mayor gana; si isDeleted difiere,
  * prioriza el que tiene isDeleted=true con mayor updatedAt o el más reciente.
+ * @deprecated Usar indexByCompositeKey para identidad por solveId+sessionId.
  *
  * @param {SolveLike[]} solves
  * @returns {Map<string, SolveLike>}
@@ -90,13 +102,45 @@ export function indexByUuid(solves) {
 }
 
 /**
+ * Indexa solves por clave compuesta solveId + sessionId. Si la misma tupla
+ * aparece varias veces, conserva la version con el updatedAt mas reciente.
+ * Prioriza: updatedAt no-null > null; si ambos no-null, mayor gana; si isDeleted difiere,
+ * prioriza el que tiene isDeleted=true con mayor updatedAt o el más reciente.
+ *
+ * @param {SolveLike[]} solves
+ * @returns {Map<string, SolveLike>}
+ */
+export function indexByCompositeKey(solves) {
+  const map = new Map();
+  for (const solve of solves) {
+    const key = solveCompositeKey(solve);
+    const existing = map.get(key);
+    if (!existing) {
+      map.set(key, solve);
+      continue;
+    }
+    const existingUpdated = existing.updatedAt ?? -1;
+    const incomingUpdated = solve.updatedAt ?? -1;
+    if (incomingUpdated > existingUpdated) {
+      map.set(key, solve);
+    } else if (incomingUpdated === existingUpdated) {
+      if (solve.isDeleted && !existing.isDeleted) {
+        map.set(key, solve);
+      }
+    }
+  }
+  return map;
+}
+
+/**
  * Clasifica solves entrantes frente a los existentes.
  * Considera isDeleted como cambio semántico que siempre requiere actualización
  * si difiere, independientemente de updatedAt. Para cambios no-delete,
  * compara updatedAt con LWW (last-writer-wins).
+ * La clave del Map debe ser la identidad compuesta solveId+sessionId (solveCompositeKey).
  *
- * @param {Map<string, SolveLike>} incoming Indexados por UUID.
- * @param {Map<string, { updatedAt: number | null, isDeleted: boolean }>} existing UUID -> { updatedAt, isDeleted } de la BD.
+ * @param {Map<string, SolveLike>} incoming Indexados por clave compuesta solveId|sessionId.
+ * @param {Map<string, { updatedAt: number | null, isDeleted: boolean }>} existing Clave compuesta -> { updatedAt, isDeleted } de la BD.
  * @returns {{ toInsert: SolveLike[], toUpdate: SolveLike[], skipped: number }}
  */
 export function classifySolves(incoming, existing) {

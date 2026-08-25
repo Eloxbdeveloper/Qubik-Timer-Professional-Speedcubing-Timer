@@ -1,7 +1,7 @@
 import { Session } from "../../domain/entities/session.js";
 import { ValidationError } from "../../domain/errors.js";
 import { validateImportPayload } from "../../domain/export/import_validator.js";
-import { indexByUuid, classifySolves } from "../../domain/export/import_deduplicator.js";
+import { indexByCompositeKey, classifySolves, solveCompositeKey } from "../../domain/export/import_deduplicator.js";
 import { MAX_SESSIONS_PER_EVENT } from "../../domain/constants.js";
 
 const MAX_RETRY_ATTEMPTS = 3;
@@ -240,26 +240,10 @@ export class ImportService {
 
   /**
    * Clasifica solves entrantes en insertar / actualizar / ignorar usando
-   * el UUID como identidad y la lógica de isDeleted + updatedAt.
-   * Usa sessionId directo (sin payloadNameToId).
+   * la identidad compuesta solveId + sessionId y la lógica de isDeleted + updatedAt.
+   * Usa sessionId directo (sin payloadNameToId) resuelto antes de deduplicar.
    */
   async #resolveSolves(payloadSolves, existingSessionIds, sessionsToCreate, payloadSessions) {
-    const incomingByUuid = indexByUuid(payloadSolves);
-    const incomingUuids = Array.from(incomingByUuid.keys());
-
-    const existingSolves = await this.#solveService.findByIds(incomingUuids, { includeDeleted: true });
-    const existingByUuid = new Map(
-      existingSolves.map((solve) => [
-        solve.id,
-        { updatedAt: solve.updatedAt, isDeleted: solve.isDeleted, sessionId: solve.sessionId },
-      ]),
-    );
-
-    const { toInsert, toUpdate: uuidsToUpdate, skipped } = classifySolves(
-      incomingByUuid,
-      existingByUuid,
-    );
-
     const newSessionIds = new Set(sessionsToCreate.map((s) => s.id));
     const payloadSessionMap = new Map(payloadSessions.map((s) => [s.id, s]));
     // Fallback para payloads legacy sin sessionId (vía sessionName)
@@ -268,14 +252,10 @@ export class ImportService {
       payloadNameToId.set(sessionKey(ps), ps.id);
     }
 
-    /** @type {object[]} */
-    const solvesToCreate = [];
-    /** @type {object[]} */
-    const solvesToUpdate = [];
-    let solvesSkipped = skipped;
+    // Resolver sessionId para cada solve entrante antes de deduplicar (clave compuesta necesita sessionId resuelto)
+    const resolvedIncoming = [];
     let solvesDiscardedBySessionLimit = 0;
-
-    for (const solve of toInsert) {
+    for (const solve of payloadSolves) {
       let payloadSessionId = solve.sessionId;
       if (!payloadSessionId) {
         payloadSessionId = payloadNameToId.get(sessionKey(solve)) ?? null;
@@ -296,12 +276,41 @@ export class ImportService {
         solvesDiscardedBySessionLimit++;
         continue;
       }
-      solvesToCreate.push({ ...solve, sessionId: actualSessionId });
+      resolvedIncoming.push({ ...solve, sessionId: actualSessionId, _payloadSessionId: payloadSessionId });
     }
 
-    for (const solve of uuidsToUpdate) {
-      const existing = /** @type {{ sessionId: string }} */ (existingByUuid.get(solve.id));
-      solvesToUpdate.push({ ...solve, sessionId: existing.sessionId });
+    const incomingByKey = indexByCompositeKey(resolvedIncoming);
+    const incomingKeys = Array.from(incomingByKey.values()).map((s) => ({ id: s.id, sessionId: s.sessionId }));
+
+    const existingSolves = incomingKeys.length > 0
+      ? await this.#solveService.findByCompositeKeys(incomingKeys, { includeDeleted: true })
+      : [];
+    const existingByKey = new Map(
+      existingSolves.map((solve) => [
+        solveCompositeKey(solve),
+        { updatedAt: solve.updatedAt, isDeleted: solve.isDeleted, sessionId: solve.sessionId },
+      ]),
+    );
+
+    const { toInsert, toUpdate, skipped } = classifySolves(
+      incomingByKey,
+      existingByKey,
+    );
+
+    /** @type {object[]} */
+    const solvesToCreate = [];
+    /** @type {object[]} */
+    const solvesToUpdate = [];
+    const solvesSkipped = skipped;
+
+    for (const solve of toInsert) {
+      const { _payloadSessionId, ...rest } = solve;
+      solvesToCreate.push(rest);
+    }
+
+    for (const solve of toUpdate) {
+      const { _payloadSessionId, ...rest } = solve;
+      solvesToUpdate.push(rest);
     }
 
     return { solvesToCreate, solvesToUpdate, solvesSkipped, solvesDiscardedBySessionLimit };

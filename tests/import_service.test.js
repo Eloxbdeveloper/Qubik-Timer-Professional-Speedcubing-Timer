@@ -1251,7 +1251,7 @@ test("modificaciones posteriores se propagan mediante export/import", async () =
   await createImportService(targetServices).import(firstExport.content);
 
   // Simulamos una modificacion en el origen: cambiamos el tiempo y la penalizacion.
-  await sourceServices.db.solves.update(solve.id, {
+  await sourceServices.db.solves.update([solve.id, solve.sessionId], {
     timeMs: 20_000,
     penalty: "DNF",
     updatedAt: Date.now(),

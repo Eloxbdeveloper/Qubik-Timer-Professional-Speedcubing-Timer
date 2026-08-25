@@ -15,5 +15,10 @@ export function createDatabase(name = DATABASE_NAME) {
     sessions: "id, [event+modality], isDeleted",
     settings: "key",
   });
+  db.version(2).stores({
+    solves: "[id+sessionId], id, sessionId, createdAt, isDeleted",
+    sessions: "id, [event+modality], isDeleted",
+    settings: "key",
+  });
   return db;
 }
