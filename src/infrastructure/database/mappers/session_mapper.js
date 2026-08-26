@@ -16,6 +16,7 @@ export function sessionToDto(session) {
     updatedAt: session.updatedAt,
     isDeleted: session.isDeleted,
     deletedAt: session.deletedAt,
+    isDefault: session.isDefault,
   });
 }
 
@@ -34,5 +35,6 @@ export function dtoToSession(dto) {
     updatedAt: dto.updatedAt ?? null,
     isDeleted: dto.isDeleted ?? false,
     deletedAt: dto.deletedAt ?? null,
+    isDefault: dto.isDefault ?? false,
   });
 }

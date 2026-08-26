@@ -15,6 +15,7 @@ import { isValidUuid } from "../../../utils/uuid.js";
  * @property {number | null} updatedAt
  * @property {boolean} isDeleted
  * @property {number | null} deletedAt
+ * @property {boolean} isDefault
  */
 
 /**
@@ -31,6 +32,7 @@ export function createSessionDto({
   updatedAt = null,
   isDeleted = false,
   deletedAt = null,
+  isDefault = false,
 }) {
   if (!isValidUuid(id)) {
     throw new ValidationError(`Invalid session id (must be UUID v4): ${id}`);
@@ -60,6 +62,9 @@ export function createSessionDto({
   if (!isDeleted && deletedAt !== null) {
     throw new ValidationError("deletedAt must be null when isDeleted is false");
   }
+  if (typeof isDefault !== "boolean") {
+    throw new ValidationError(`isDefault must be boolean, got ${isDefault}`);
+  }
 
-  return { id, event, modality, name: normalizedName, createdAt, updatedAt, isDeleted, deletedAt };
+  return { id, event, modality, name: normalizedName, createdAt, updatedAt, isDeleted, deletedAt, isDefault };
 }

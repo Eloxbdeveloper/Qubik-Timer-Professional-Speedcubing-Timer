@@ -1270,3 +1270,207 @@ test("modificaciones posteriores se propagan mediante export/import", async () =
   assert.equal(importedSolves[0].timeMs, 20_000);
   assert.equal(importedSolves[0].penalty.value, "DNF");
 });
+
+test("importar solve marcado como eliminado incrementa solvesDeleted no solvesUpdated", async () => {
+  const services = createTestServices();
+  const importService = createImportService(services);
+
+  const session = await services.sessionService.createSession({
+    event: "3x3x3",
+    modality: "standard",
+    name: "Session 1",
+  });
+  const existing = await services.solveService.addSolve({
+    sessionId: session.id,
+    event: "3x3x3",
+    modality: "standard",
+    timeMs: 10000,
+    scramble: "R U R' U'",
+    penalty: null,
+  });
+
+  const now = Date.now();
+  const payload = buildPayload({
+    sessions: [
+      {
+        id: session.id,
+        event: "3x3x3",
+        modality: "standard",
+        name: "Session 1",
+        createdAt: 1,
+        updatedAt: 2,
+        isDeleted: false,
+        deletedAt: null,
+      },
+    ],
+    solves: [
+      {
+        id: existing.id,
+        sessionId: session.id,
+        event: "3x3x3",
+        modality: "standard",
+        sessionName: "Session 1",
+        timeMs: 10000,
+        scramble: "R U R' U'",
+        penalty: null,
+        createdAt: existing.createdAt,
+        updatedAt: now,
+        isDeleted: true,
+        deletedAt: now,
+      },
+    ],
+  });
+
+  const result = await importService.import(JSON.stringify(payload));
+
+  assert.equal(result.solvesDeleted, 1);
+  assert.equal(result.solvesUpdated, 0);
+  assert.equal(result.solvesImported, 0);
+  assert.equal(result.solvesSkipped, 0);
+
+  const solves = await services.solveService.listForSession(session.id, { includeDeleted: true });
+  assert.equal(solves.length, 1);
+  assert.equal(solves[0].isDeleted, true);
+  assert.notEqual(solves[0].deletedAt, null);
+});
+
+test("importar sesion marcada como eliminada incrementa sessionsDeleted y cascada solvesDeleted", async () => {
+  const services = createTestServices();
+  const importService = createImportService(services);
+
+  const session = await services.sessionService.createSession({
+    event: "3x3x3",
+    modality: "standard",
+    name: "Session 1",
+  });
+  const solves = [];
+  for (let i = 0; i < 3; i++) {
+    solves.push(
+      await services.solveService.addSolve({
+        sessionId: session.id,
+        event: "3x3x3",
+        modality: "standard",
+        timeMs: (i + 1) * 1000,
+        scramble: "R U R' U'",
+        penalty: null,
+      }),
+    );
+  }
+
+  const now = Date.now();
+  const payload = buildPayload({
+    sessions: [
+      {
+        id: session.id,
+        event: "3x3x3",
+        modality: "standard",
+        name: "Session 1",
+        createdAt: 1,
+        updatedAt: 2,
+        isDeleted: true,
+        deletedAt: now,
+      },
+    ],
+    solves: solves.map((s, i) => ({
+      id: s.id,
+      sessionId: session.id,
+      event: "3x3x3",
+      modality: "standard",
+      sessionName: "Session 1",
+      timeMs: (i + 1) * 1000,
+      scramble: "R U R' U'",
+      penalty: null,
+      createdAt: s.createdAt,
+      updatedAt: now,
+      isDeleted: true,
+      deletedAt: now,
+    })),
+  });
+
+  const result = await importService.import(JSON.stringify(payload));
+
+  assert.equal(result.sessionsDeleted, 1);
+  assert.equal(result.sessionsUpdated, 0);
+  assert.equal(result.sessionsImported, 0);
+
+  // Los solves del payload ya vienen borrados; la cascada de sesion suma
+  // los que aun estaban activos. Verificamos que no haya doble conteo de updated.
+  assert.equal(result.solvesUpdated, 0);
+  // solvesDeleted incluye al menos los 3 de la cascada (puede ser 3)
+  assert.ok(result.solvesDeleted >= 3, `expected solvesDeleted >= 3, got ${result.solvesDeleted}`);
+  assert.equal(result.solvesImported, 0);
+
+  const dbSessions = await services.sessionService.listAll({ includeDeleted: true });
+  const dbSession = dbSessions.find((s) => s.id === session.id);
+  assert.equal(dbSession.isDeleted, true);
+
+  const dbSolves = await services.solveService.listForSession(session.id, { includeDeleted: true });
+  assert.equal(dbSolves.length, 3);
+  for (const s of dbSolves) {
+    assert.equal(s.isDeleted, true);
+    assert.notEqual(s.deletedAt, null);
+  }
+});
+
+test("importar solve restaurado (isDeleted false tras true) incrementa solvesUpdated", async () => {
+  const services = createTestServices();
+  const importService = createImportService(services);
+
+  const session = await services.sessionService.createSession({
+    event: "3x3x3",
+    modality: "standard",
+    name: "Session 1",
+  });
+  const existing = await services.solveService.addSolve({
+    sessionId: session.id,
+    event: "3x3x3",
+    modality: "standard",
+    timeMs: 10000,
+    scramble: "R U R' U'",
+    penalty: null,
+  });
+  await services.solveService.deleteSolve(existing.id);
+
+  const now = Date.now();
+  const payload = buildPayload({
+    sessions: [
+      {
+        id: session.id,
+        event: "3x3x3",
+        modality: "standard",
+        name: "Session 1",
+        createdAt: 1,
+        updatedAt: now,
+        isDeleted: false,
+        deletedAt: null,
+      },
+    ],
+    solves: [
+      {
+        id: existing.id,
+        sessionId: session.id,
+        event: "3x3x3",
+        modality: "standard",
+        sessionName: "Session 1",
+        timeMs: 10000,
+        scramble: "R U R' U'",
+        penalty: null,
+        createdAt: existing.createdAt,
+        updatedAt: now,
+        isDeleted: false,
+        deletedAt: null,
+      },
+    ],
+  });
+
+  const result = await importService.import(JSON.stringify(payload));
+
+  assert.equal(result.solvesUpdated, 1);
+  assert.equal(result.solvesDeleted, 0);
+  assert.equal(result.solvesImported, 0);
+
+  const solves = await services.solveService.listForSession(session.id);
+  assert.equal(solves.length, 1);
+  assert.equal(solves[0].isDeleted, false);
+  assert.equal(solves[0].deletedAt, null);
+});

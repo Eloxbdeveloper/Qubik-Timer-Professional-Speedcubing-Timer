@@ -21,6 +21,7 @@ import { ValidationError } from "../errors.js";
  * @property {number | null} updatedAt
  * @property {boolean} isDeleted
  * @property {number | null} deletedAt
+ * @property {boolean} isDefault
  */
 
 /**

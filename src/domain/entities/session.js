@@ -17,8 +17,9 @@ export class Session {
   #updatedAt;
   #isDeleted;
   #deletedAt;
+  #isDefault;
 
-  constructor({ id = null, event, modality, name, createdAt, updatedAt = null, isDeleted = false, deletedAt = null }) {
+  constructor({ id = null, event, modality, name, createdAt, updatedAt = null, isDeleted = false, deletedAt = null, isDefault = false }) {
     const uuid = id ?? randomUuid();
     if (!isValidUuid(uuid)) {
       throw new ValidationError(`Invalid session id (must be UUID v4): ${uuid}`);
@@ -48,6 +49,9 @@ export class Session {
     if (!isDeleted && deletedAt !== null) {
       throw new ValidationError("deletedAt must be null when isDeleted is false");
     }
+    if (typeof isDefault !== "boolean") {
+      throw new ValidationError(`isDefault must be boolean, got ${isDefault}`);
+    }
 
     this.#id = uuid;
     this.#event = event;
@@ -57,6 +61,7 @@ export class Session {
     this.#updatedAt = updatedAt;
     this.#isDeleted = isDeleted;
     this.#deletedAt = deletedAt;
+    this.#isDefault = isDefault;
     Object.freeze(this);
   }
 
@@ -98,6 +103,11 @@ export class Session {
   /** @returns {number | null} Timestamp de eliminación. */
   get deletedAt() {
     return this.#deletedAt;
+  }
+
+  /** @returns {boolean} Si es sesión creada por defecto (semilla). */
+  get isDefault() {
+    return this.#isDefault;
   }
 
   /** Clave compuesta única del combo al que pertenece la sesión. */

@@ -87,6 +87,7 @@ export class DexieImportRepository extends ImportRepository {
           updatedAt: session.updatedAt,
           isDeleted: session.isDeleted ?? false,
           deletedAt: session.deletedAt ?? null,
+          isDefault: session.isDefault ?? false,
         });
         await this.#db.sessions.add(dto);
         sessionIds.set(session.id, session.id);
@@ -98,6 +99,7 @@ export class DexieImportRepository extends ImportRepository {
       }
 
       // Aplicar actualizaciones de sesiones existentes (soft-delete, restore, rename)
+      const cascadedSessionIds = new Set();
       for (const upd of sessionsToUpdate) {
         const existing = await this.#db.sessions.get(upd.id);
         if (!existing) continue;
@@ -116,6 +118,7 @@ export class DexieImportRepository extends ImportRepository {
           if (isRealDelete) {
             // Contar solo como deleted, no como updated
             sessionsDeleted++;
+            cascadedSessionIds.add(upd.id);
             // Soft-delete en cascada de sus solves (sin tocar updatedAt)
             const deletedAt = patch.deletedAt ?? Date.now();
             const activeSolves = await this.#db.solves.where("sessionId").equals(upd.id).filter((s) => !s.isDeleted).toArray();
@@ -173,6 +176,8 @@ export class DexieImportRepository extends ImportRepository {
           if (dto) existingMap.set(`${keys[i][0]}|${keys[i][1]}`, dto);
         }
         for (const solve of solvesToUpdate) {
+          // Si el solve pertenece a una sesion ya borrada en cascada, ya fue contado
+          if (cascadedSessionIds.has(solve.sessionId)) continue;
           const key = `${solve.id}|${solve.sessionId}`;
           const existing = existingMap.get(key);
           const isRealDelete = solve.isDeleted === true && existing && existing.isDeleted === false;

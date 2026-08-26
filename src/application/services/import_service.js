@@ -229,6 +229,58 @@ export class ImportService {
         continue;
       }
 
+      // Remap por isDefault: misma sesion semilla cross-device pese a UUIDs distintos
+      // Si ambas son isDefault y mismo combo, son la misma sesion logica -> reutilizar UUID local
+      if (payloadSession.isDefault) {
+        const localDefault = state.existing.find(
+          (s) => s.isDefault && !s.isDeleted && s.event === payloadSession.event && s.modality === payloadSession.modality,
+        );
+        if (localDefault) {
+          existingSessionIds.set(payloadSession.id, localDefault.id);
+
+          // Propagar isDeleted si difiere (LWW para borrados)
+          if (payloadSession.isDeleted !== localDefault.isDeleted) {
+            const payloadUpdated = payloadSession.updatedAt ?? -1;
+            const localUpdated = localDefault.updatedAt ?? -1;
+            const shouldApply = payloadSession.isDeleted ? true : payloadUpdated > localUpdated;
+            if (payloadSession.isDeleted || shouldApply) {
+              if (payloadSession.isDeleted) {
+                sessionsToUpdate.push({
+                  id: localDefault.id,
+                  isDeleted: true,
+                  deletedAt: payloadSession.deletedAt,
+                });
+              } else {
+                sessionsToUpdate.push({
+                  id: localDefault.id,
+                  isDeleted: payloadSession.isDeleted,
+                  deletedAt: payloadSession.deletedAt,
+                  updatedAt: payloadSession.updatedAt ?? Date.now(),
+                });
+              }
+            }
+            continue;
+          }
+
+          // Si ambas no eliminadas, aplicar LWW para renombre
+          if (!payloadSession.isDeleted && !localDefault.isDeleted && payloadSession.name !== localDefault.name) {
+            const payloadUpdated = payloadSession.updatedAt ?? -1;
+            const localUpdated = localDefault.updatedAt ?? -1;
+            if (payloadUpdated > localUpdated) {
+              const duplicate = state.existing.find((s) => s.id !== localDefault.id && !s.isDeleted && s.name === payloadSession.name);
+              if (!duplicate) {
+                sessionsToUpdate.push({
+                  id: localDefault.id,
+                  name: payloadSession.name,
+                  updatedAt: payloadSession.updatedAt ?? Date.now(),
+                });
+              }
+            }
+          }
+          continue;
+        }
+      }
+
       // Fallback por nombre para compatibilidad con payloads sin UUID estable (tests antiguos)
       const matchByName = state.existing.find((s) => !s.isDeleted && s.name.trim() === payloadSession.name);
       if (matchByName) {
@@ -259,6 +311,7 @@ export class ImportService {
           updatedAt: payloadSession.updatedAt,
           isDeleted: payloadSession.isDeleted ?? false,
           deletedAt: payloadSession.deletedAt ?? null,
+          isDefault: payloadSession.isDefault ?? false,
         }),
       );
       if (!isDeleted) state.pendingCount++;

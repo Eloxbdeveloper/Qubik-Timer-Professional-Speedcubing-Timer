@@ -66,6 +66,7 @@ export class ExportService {
         updatedAt: session.updatedAt,
         isDeleted: session.isDeleted,
         deletedAt: session.deletedAt,
+        isDefault: session.isDefault,
       })),
       solves,
       settings: {

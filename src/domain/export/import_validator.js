@@ -31,7 +31,7 @@ import { EXPORT_VERSION } from "./export_builder.js";
  */
 
 const VALID_ROOT_KEYS = Object.freeze(["version", "exportedAt", "sessions", "solves", "settings"]);
-const VALID_SESSION_KEYS = Object.freeze(["id", "event", "modality", "name", "createdAt", "updatedAt", "isDeleted", "deletedAt"]);
+const VALID_SESSION_KEYS = Object.freeze(["id", "event", "modality", "name", "createdAt", "updatedAt", "isDeleted", "deletedAt", "isDefault"]);
 const VALID_SOLVE_KEYS = Object.freeze(["id", "sessionId", "event", "modality", "sessionName", "timeMs", "scramble", "penalty", "createdAt", "updatedAt", "isDeleted", "deletedAt"]);
 const VALID_SETTING_KEYS = Object.freeze(["config", "averagePrefs"]);
 const CONFIG_KEYS = Object.freeze(["inspection", "hideTime", "manualInput", "visualization"]);
@@ -101,11 +101,12 @@ function validateSession(item, index) {
   if (item.id !== undefined && !isValidUuid(item.id)) {
     throw new ValidationError(`Session at index ${index}: id must be a valid UUID v4`);
   }
-  // Normalizar isDeleted/deletedAt defaults
+  // Normalizar isDeleted/deletedAt/isDefault defaults
   const normalized = {
     isDeleted: false,
     deletedAt: null,
     updatedAt: null,
+    isDefault: false,
     ...item,
   };
   if (normalized.id === undefined) {

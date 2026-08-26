@@ -99,6 +99,7 @@ export class SessionService {
       updatedAt: null,
       isDeleted: false,
       deletedAt: null,
+      isDefault: false,
     });
     return this.#repository.add(session);
   }
@@ -163,7 +164,7 @@ export class SessionService {
       if (count > 0) continue;
       for (let i = 1; i <= DEFAULT_SESSIONS_PER_EVENT; i++) {
         await this.#repository.add(
-          new Session({ event, modality, name: `Session ${i}`, createdAt: now, updatedAt: null, isDeleted: false, deletedAt: null }),
+          new Session({ event, modality, name: `Session ${i}`, createdAt: now, updatedAt: null, isDeleted: false, deletedAt: null, isDefault: true }),
         );
         created++;
       }
