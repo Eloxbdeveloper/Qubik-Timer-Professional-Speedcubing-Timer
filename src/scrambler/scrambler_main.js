@@ -143,8 +143,8 @@ window.addEventListener("DOMContentLoaded", () => {
         const bestVal = document.querySelector(
             '.quick-stat[data-type="best"] .quick-stat-value',
         );
-        const actualVal = document.querySelector(
-            '.quick-stat[data-type="actual"] .quick-stat-value',
+        const meanVal = document.querySelector(
+            '.quick-stat[data-type="mean"] .quick-stat-value',
         );
         const mo3Val = document.querySelector(
             '.quick-stat[data-type="mo3"] .quick-stat-value',
@@ -158,8 +158,8 @@ window.addEventListener("DOMContentLoaded", () => {
 
         if (singleH2 && bestVal)
             bestVal.textContent = singleH2.textContent.replace("Single: ", "");
-        if (mediaH2 && actualVal)
-            actualVal.textContent = mediaH2.textContent.replace("Mean: ", "");
+        if (mediaH2 && meanVal)
+            meanVal.textContent = mediaH2.textContent.replace("Mean: ", "");
         if (mo3El && mo3Val) mo3Val.textContent = mo3El.textContent;
         if (ao5El && ao5Val) ao5Val.textContent = ao5El.textContent;
         if (ao12El && ao12Val) ao12Val.textContent = ao12El.textContent;
