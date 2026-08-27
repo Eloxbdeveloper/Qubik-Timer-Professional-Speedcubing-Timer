@@ -63,14 +63,39 @@ window.addEventListener("DOMContentLoaded", () => {
     });
 
     // --- Bottom Sheet A (times) ---
+    const sheetHandle = filaFront?.querySelector(".sheet-handle");
+
+    function setSheetExpanded(isOpen) {
+        sheetHandle?.setAttribute("aria-expanded", String(isOpen));
+    }
+
+    sheetHandle?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const isOpen = filaFront.classList.toggle("open");
+        setSheetExpanded(isOpen);
+    });
+
+    sheetHandle?.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            e.stopPropagation();
+            const isOpen = filaFront.classList.toggle("open");
+            setSheetExpanded(isOpen);
+        }
+    });
+
+    // Compatibilidad: click en el área del handle sin .sheet-handle (fallback)
     filaFront?.addEventListener("click", function (e) {
+        if (sheetHandle?.contains(e.target)) return;
+        // Si existe handle, solo él controla el toggle
+        if (sheetHandle) return;
         e.stopPropagation();
         const rect = this.getBoundingClientRect();
         const clickY = e.clientY - rect.top;
         const handleHeight = 44;
-
         if (clickY <= handleHeight) {
-            this.classList.toggle("open");
+            const isOpen = this.classList.toggle("open");
+            setSheetExpanded(isOpen);
         }
     });
 
@@ -78,6 +103,7 @@ window.addEventListener("DOMContentLoaded", () => {
     document.addEventListener("click", function (e) {
         if (filaFront && !filaFront.contains(e.target)) {
             filaFront.classList.remove("open");
+            setSheetExpanded(false);
         }
     });
 
@@ -117,6 +143,10 @@ window.addEventListener("DOMContentLoaded", () => {
     const mobileMQ = window.matchMedia("(max-width: 1000px)");
     const resetMobileSheets = (e) => {
         if (e.matches) return;
+        if (filaFront?.classList.contains("open")) {
+            filaFront.classList.remove("open");
+            setSheetExpanded(false);
+        }
         if (promedios?.classList.contains("expanded")) {
             promedios.classList.remove("expanded");
             filaFront?.appendChild(promedios);

@@ -14,6 +14,10 @@
     display: contents;
 }
 
+.sheet-handle {
+    display: none;
+}
+
 /* ==========================================================================
    SECCION: ADAPTACION RESPONSIVE — TABLETS (1024px)
    Compacta el layout desktop sin reestructurar. Mantiene sidebar visible.
@@ -750,19 +754,74 @@
     }
 
     .fila_front::before {
-        content: "";
-        display: block;
+        display: none;
+    }
+
+    .sheet-handle {
+        display: flex;
+        flex-direction: column;
+        align-self: center;
+        justify-content: center;
+        gap: 10px;
+        height: 48px;
+        min-height: 48px;
+        flex-shrink: 0;
+        cursor: pointer;
+        user-select: none;
+        padding: 8px 0 6px;
+        box-sizing: border-box;
+        outline: none;
+        -webkit-tap-highlight-color: transparent;
+        tap-highlight-color: transparent;
+    }
+
+    .sheet-handle:focus-visible {
+        outline: none;
+        box-shadow: none;
+    }
+
+    .sheet-handle:focus {
+        outline: none;
+        box-shadow: none;
+    }
+
+    .sheet-handle:active {
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    .sheet-handle__bar {
         width: 8em;
         height: 4px;
         background: rgba(255, 255, 255, 0.3);
         border-radius: 2px;
-        align-self: center;
-        margin: 12px 0 8px 0;
         flex-shrink: 0;
     }
 
+    .sheet-handle__label {
+        font-family: "Oxanium", sans-serif;
+        font-size: clamp(11px, 1.8vmin, 13px);
+        font-weight: 600;
+        color: rgba(255, 255, 255, 0.65);
+        text-transform: uppercase;
+        text-align: center;
+        letter-spacing: 0.6px;
+        white-space: nowrap;
+        line-height: 1;
+        transition:
+            color 0.2s ease,
+            opacity 0.2s ease;
+    }
+
+    .fila_front.open .sheet-handle__label {
+        color: rgba(255, 255, 255, 0.92);
+    }
+
+    .sheet-handle:hover .sheet-handle__label {
+        color: rgba(255, 255, 255, 0.85);
+    }
+
     .contenedor_data {
-        height: calc(100% - 44px) !important;
+        height: calc(100% - 48px) !important;
         border-radius: 0;
         border-top-left-radius: 20px;
         border-top-right-radius: 20px;
@@ -1217,6 +1276,11 @@
     .session-group .btn-session {
         width: 26px;
         height: 26px;
+    }
+
+    .sheet-handle__label {
+        font-size: 10px;
+        letter-spacing: 0.4px;
     }
 }
 
