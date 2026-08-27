@@ -352,7 +352,6 @@
     /* --- BLOQUE SCRAMBLE: menos desplazado, más estrecho y más alto --- */
     .scramble-menu {
         width: 58%;
-        right: 100px;
         height: 52%;
     }
 
