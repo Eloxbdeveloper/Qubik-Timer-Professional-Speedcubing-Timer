@@ -304,9 +304,9 @@ async function eliminarSesion() {
 select_evento?.addEventListener("change", async () => {
     const event = select_evento.value;
     poblarModalidades();
-    const modality = select_modalidad.value || MODALITY.STANDARD;
-    await setActiveCombo(event, modality);
-    await refrescarSelectSesiones(event, modality);
+    select_modalidad.value = MODALITY.STANDARD;
+    await setActiveCombo(event, MODALITY.STANDARD);
+    await refrescarSelectSesiones(event, MODALITY.STANDARD);
     await aplicarCambio();
 });
 
