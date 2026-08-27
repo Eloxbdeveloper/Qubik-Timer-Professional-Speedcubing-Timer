@@ -271,9 +271,18 @@
     outline: none;
 }
 
-.select_modalidad:disabled {
+.select_evento:disabled,
+.select_modalidad:disabled,
+.select_sesiones:disabled {
     opacity: 0.55;
     cursor: default;
+    /* Mantiene exactamente las mismas dimensiones visuales que en estado activo (136x30 en Full HD) */
+    box-sizing: border-box;
+    width: 136px;
+    min-width: 131px;
+    max-width: 220px;
+    height: 30px;
+    padding: 5px 30px;
 }
 
 /**
