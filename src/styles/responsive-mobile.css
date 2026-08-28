@@ -562,7 +562,7 @@
         /* Reserva la zona fija del cubo para que el bloque anclado
            scramble-botones-contador nunca quede debajo de .cube-stats-row */
         padding-bottom: calc(
-            clamp(170px, 36vh, 440px) + 56px +
+            clamp(170px, 35vh, 440px) + 56px +
                 env(safe-area-inset-bottom, 0px)
         );
     }
@@ -1532,18 +1532,5 @@
        barra ni bajo la interfaz del navegador */
     .navbar__item:last-child {
         margin-bottom: clamp(8px, 1.5vh, 16px);
-    }
-
-    .hamburger-btn {
-        top: clamp(14px, 2vmin, 20px);
-        left: clamp(14px, 2vmin, 20px);
-        width: clamp(48px, 7vmin, 72px);
-        height: clamp(48px, 7vmin, 72px);
-        border-radius: 14px;
-    }
-
-    .hamburger-btn svg {
-        width: clamp(28px, 4.2vmin, 42px);
-        height: clamp(22px, 3.4vmin, 34px);
     }
 }

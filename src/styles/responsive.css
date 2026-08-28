@@ -41,9 +41,6 @@
     .scramble-menu {
         bottom: 85px;
     }
-    .notacion {
-       font-size: 14px;
-    }
 
     /* Reducción tipográfica del contador principal del Timer */
     .time {
