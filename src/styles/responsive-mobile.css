@@ -990,8 +990,8 @@
     }
 
     .cubo_card .mini_cubo {
-        width: clamp(140px, min(30vh, 40vw), 220px);
-        height: clamp(140px, min(30vh, 40vw), 220px);
+        width: clamp(260px, 68vw, 380px);
+        height: clamp(260px, 68vw, 380px);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -1361,8 +1361,8 @@
     }
 
     .cubo_card .mini_cubo {
-        width: clamp(180px, min(30vh, 32vw), 320px);
-        height: clamp(180px, min(30vh, 32vw), 320px);
+        width: clamp(320px, 42vw, 460px);
+        height: clamp(320px, 42vw, 460px);
     }
 
     .btns_card_top {
