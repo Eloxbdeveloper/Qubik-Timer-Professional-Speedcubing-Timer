@@ -1,0 +1,19 @@
+{
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "generate-assets": "node scripts/generate-assets.js",
+        "generate-solves": "node scripts/generate-solves-backup.js",
+        "build:vendor": "node scripts/build-vendor.js",
+        "test": "node --test --experimental-test-module-mocks"
+    },
+    "dependencies": {
+        "cubing": "^0.63.3",
+        "dexie": "^4.4.4"
+    },
+    "devDependencies": {
+        "esbuild": "^0.28.1",
+        "fake-indexeddb": "^6.2.5",
+        "jsdom": "^30.0.1"
+    }
+}
