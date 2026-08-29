@@ -37,10 +37,6 @@
         2. ELEMENTOS DEL CRONÓMETRO Y ESCRAMBLE (TIMER & VIEWPORT)
         ---------------------------------------------------------------------- */
 
-    
-    .scramble-menu {
-        top: -9%;
-    }
 
     /* Reducción tipográfica del contador principal del Timer */
     .time {
@@ -178,6 +174,11 @@
     }
 }
 
+@media  screen and (min-width: 1250px), screen and (max-height: 550px) {
+        .scramble-menu {
+        top: -9%;
+    }
+}
 
 /* ==========================================================================
    SECCIÓN: MEDIA QUERY - ESCALA ULTRA-WIDESCREEN (TV / MONITORES GRANDES)
