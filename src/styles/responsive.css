@@ -39,7 +39,7 @@
 
     
     .scramble-menu {
-        bottom: 85px;
+        top: -10%;
     }
 
     /* Reducción tipográfica del contador principal del Timer */

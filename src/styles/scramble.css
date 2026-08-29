@@ -97,7 +97,7 @@
    último elemento de la pila) quede protagonista en el centro del viewport. */
 @media screen and (min-width: 1001px) {
     .scramble-menu {
-        bottom: max(8vh, 85px) !important;
+        bottom: max(8vh, 70px) !important;
         justify-content: center;
     }
 
