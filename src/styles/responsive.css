@@ -15,7 +15,7 @@
      * Compactación del margen superior del sidebar.
      * Previene el desbordamiento de los botones inferiores (Donate/Settings).
      */
-    .logos_container:nth-last-child(2) {
+    .navbar__item:nth-last-child(2) {
         margin-top: 6vh;
     }
 
@@ -39,7 +39,7 @@
 
     
     .scramble-menu {
-        top: -10%;
+        top: -9%;
     }
 
     /* Reducción tipográfica del contador principal del Timer */
@@ -415,6 +415,58 @@
         height: 180px !important;
         min-height: 180px !important;
         max-height: 180px !important;
+    }
+}
+
+/* ==========================================================================
+   SECCIÓN: MEDIA QUERY - SIDEBAR COMPACTO POR ALTURA LIMITADA (≤660px)
+   Evita que el último botón del sidebar salga del viewport en pantallas
+   de poca altura (ej: 1280x600). Solo aplica en escritorio (≥1001px) para
+   no interferir con las reglas off-canvas de tablet/móvil. Compactación
+   progresiva de márgenes y altura mínima de items; ancho del sidebar
+   permanece intacto.
+   ========================================================================== */
+@media screen and (max-height: 660px) and (min-width: 1001px) {
+
+    .navbar__logo {
+        margin-top: 3vh;
+        margin-bottom: 8vh;
+    }
+
+    .navbar__item:nth-last-child(2) {
+        margin-top: 15vh;
+    }
+
+    .navbar__item {
+        min-height: 46px;
+    }
+}
+
+/* ==========================================================================
+   SECCIÓN: MEDIA QUERY - SIDEBAR ULTRA-COMPACTO (≤520px)
+   Segunda etapa de compactación para alturas extremas. Reduce adicional-
+   mente logo, separación inferior y tamaño de iconos sin ocultar elementos
+   ni introducir scroll.
+   ========================================================================== */
+@media screen and (max-height: 520px) and (min-width: 1001px) {
+
+    .navbar__logo {
+        height: 8%;
+        margin-top: 2vh;
+        margin-bottom: 5vh;
+    }
+
+    .navbar__item:nth-last-child(2) {
+        margin-top: 10vh;
+    }
+
+    .navbar__item {
+        min-height: 42px;
+    }
+
+    .navbar__item .icon {
+        width: 22px;
+        height: 22px;
     }
 }
 
