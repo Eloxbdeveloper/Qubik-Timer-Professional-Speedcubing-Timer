@@ -378,4 +378,44 @@
     }
 }
 
+/* ==========================================================================
+   SECCIÓN: MEDIA QUERY - ALTURA LIMITADA ESCRITORIO (≤700px)
+   Corrige desbordamiento del cubo principal (.cubo) en laptops con altura
+   reducida (ej: 1280x660). Solo afecta al visor del dashboard; no toca
+   .mini_cubo de modales. El contenedor usa max-height con vh y el twisty
+   usa height explicita con clamp (como en mobile) para evitar colapso.
+   ========================================================================== */
+@media screen and (max-height: 700px) and (min-width: 1000px) {
+
+    .cubo {
+        height: 200px !important;
+        min-height: 200px !important;
+        max-height: 200px !important;
+        width: 230px !important;
+        min-width: 0 !important;
+        box-sizing: border-box !important;
+        overflow: visible !important;
+        display: flex !important;
+        justify-content: center !important;
+        align-items: center !important;
+    }
+
+    /* Altura explicita en el host evita colapso y vence vendor 288px.
+       Se usa altura fija para asegurar que el canvas Three.js mida >0. */
+    .cubo twisty-player {
+        width: 100% !important;
+        height: 180px !important;
+        min-height: 180px !important;
+        max-height: 180px !important;
+        max-width: 100% !important;
+    }
+
+    .cubo twisty-player[puzzle="square1"],
+    .cubo twisty-player[puzzle="clock"] {
+        height: 180px !important;
+        min-height: 180px !important;
+        max-height: 180px !important;
+    }
+}
+
 
