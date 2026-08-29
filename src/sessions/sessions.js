@@ -16,6 +16,7 @@ import {
     setActiveCombo,
     saveActive,
 } from "./active.js";
+import { sortSessionsByName } from "../utils/session_sort.js";
 
 // Captura de selectores HTML de evento, modalidad y sesiones
 export const select_evento = document.querySelector(".select_evento");
@@ -139,7 +140,9 @@ function poblarSelectSesiones(sessions) {
     if (!select_sesiones) return;
     select_sesiones.innerHTML = "";
 
-    for (const session of sessions) {
+    const sorted = sortSessionsByName(sessions);
+
+    for (const session of sorted) {
         const option = document.createElement("option");
         option.value = session.id;
         option.textContent = session.name;
@@ -156,8 +159,8 @@ function poblarSelectSesiones(sessions) {
     const activoId = getActiveSessionId();
     if (activoId != null && sessions.some((s) => s.id === activoId)) {
         select_sesiones.value = activoId;
-    } else if (sessions.length > 0) {
-        select_sesiones.value = sessions[0].id;
+    } else if (sorted.length > 0) {
+        select_sesiones.value = sorted[0].id;
     }
 }
 
