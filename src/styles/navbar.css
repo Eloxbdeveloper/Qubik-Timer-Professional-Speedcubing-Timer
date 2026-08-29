@@ -1,0 +1,379 @@
+/* ==========================================================================
+   SECCIÓN: BARRA DE NAVEGACIÓN LATERAL (EXPANDABLE SIDEBAR)
+   ========================================================================== */
+
+/**
+ * Contenedor de navegación principal fijado a la izquierda.
+ * - Estado Base: Barra colapsada fija de 70px de ancho.
+ * - Layout: Distribución en columna alineada verticalmente.
+ * - Estética: Degradado lineal oscuro con un borde derecho sutil y sombra proyectada.
+ * - Arquitectura de capas: Asignado a un z-index base de 1 para actuar como el fondo del layout fijo, 
+ * asegurando que los modales (z-index: 3) abran por encima de este panel sin conflicto.
+ */
+.navbar {
+    position: fixed;
+    left: 0;
+    top: 0;
+
+    width: 45px;
+    height: 100vh;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    padding: 13px 8px;
+
+    background: linear-gradient(180deg, #1e1e1e 0%, #151515 50%, #101010 100%);
+
+    border-right: 1px solid rgba(255, 255, 255, 0.05);
+    box-shadow: 5px 0 20px rgba(0, 0, 0, 0.35);
+
+    z-index: 1;
+
+    /* Transición fluida para el efecto de despliegue */
+    transition: width 0.25s ease;
+}
+
+/**
+ * Estado Expandido del Navbar:
+ * Al posicionar el cursor, la barra incrementa su ancho al 15% revelando el menú completo.
+ */
+.navbar:hover {
+    width: 15%;
+}
+
+/* ==========================================================================
+   SECCIÓN: COMPONENTE LOGO INTERNO
+   ========================================================================== */
+
+/**
+ * Logotipo de la aplicación empotrado como imagen de fondo.
+ * - Conserva sus dimensiones proporcionales (background-size: contain).
+ * - Utiliza márgenes basados en vh (viewport height) para aislarse en la zona superior.
+ */
+.navbar__logo {
+    width: 95%;
+    height: 10%;
+
+    flex-shrink: 0;
+    margin-top: 5vh;
+    margin-bottom: 15vh;
+
+    background: url("../images/logo.png") center no-repeat;
+    background-size: contain;
+
+    transition: transform 0.25s ease;
+}
+
+/**
+ * Escalado dinámico del logo cuando la barra de navegación se expande.
+ */
+.navbar:hover .navbar__logo {
+    transform: scale(2.2);
+}
+
+/* ==========================================================================
+   SECCIÓN: CONTENEDORES DE ÍTEMS / BOTONES DE NAVEGACIÓN
+   ========================================================================== */
+
+/**
+ * Envoltura individual para cada opción del menú (Ícono + Texto).
+ * - Calcula el ancho de manera dinámica restando paddings laterales (calc).
+ * - Define un alto mínimo para asegurar un área de clic óptima y accesible.
+ */
+.navbar__item {
+    display: flex;
+    align-items: center;
+
+    width: 100%;
+    min-height: 52px;
+
+    margin: 4px 0;
+    padding: 0;
+
+    border-radius: 16px;
+    transition: 0.18s ease;
+}
+
+/**
+ * Comportamiento de enfoque en los ítems:
+ * Añade un fondo sutil translúcido y un leve desplazamiento vertical hacia arriba.
+ */
+.navbar__item:hover {
+    cursor: pointer;
+    background: rgba(255, 255, 255, 0.05);
+    transform: translateY(-2px);
+}
+
+/**
+ * Separador posicional para las opciones inferiores (Ej: Ajustes, Donaciones).
+ * Empuja de forma elástica las últimas opciones hacia abajo usando un margen superior alto basado en vh.
+ */
+.navbar__item:nth-last-child(2) {
+    margin-top: 12vh;
+}
+
+.navbar__list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    width: 100%;
+}
+
+/* --------------------------------------------------------------------------
+   ÍCONOS SVG
+   -------------------------------------------------------------------------- */
+
+/**
+ * Estilos para los iconos SVG inline.
+ * - Hereda color del padre vía currentColor.
+ * - Tamaño controlado por la clase base .icon (base.css).
+ */
+.navbar__item .icon {
+    background: transparent;
+    border: none;
+    outline: none;
+
+    min-width: 24px;
+    padding: 0;
+
+    font-size: 24px;
+    color: #a5a5a5;
+
+    cursor: pointer;
+    transition: 0.18s ease;
+    user-select: none;
+}
+
+.navbar__item:hover .icon {
+    color: #ffffff;
+}
+
+.navbar__link {
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+    box-sizing: border-box;
+    width: 100%;
+    align-self: stretch;
+    padding: 0 12px;
+}
+
+.navbar__button {
+    display: flex;
+    align-items: center;
+    background: transparent;
+    border: none;
+    box-sizing: border-box;
+    width: 100%;
+    align-self: stretch;
+    padding: 0 12px;
+    cursor: pointer;
+}
+
+/* --------------------------------------------------------------------------
+   ETIQUETAS DESCRIPTIVAS (TEXT LABELS)
+   -------------------------------------------------------------------------- */
+
+/**
+ * Texto descriptivo de cada opción del menú.
+ * - Estado Base: Completamente oculto (`opacity: 0` y `visibility: hidden`) 
+ * e interrupción del salto de línea (`white-space: nowrap`) para evitar que se renderice colapsado.
+ */
+.navbar__label {
+    margin-left: 16px;
+    color: #d8d8d8;
+    font-size: 14px;
+    font-weight: 500;
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+    transition: 0.18s ease;
+    user-select: none;
+    cursor: pointer;
+}
+
+/**
+ * Disparador de visibilidad sincrónico:
+ * Muestra el texto de todos los ítems únicamente cuando la barra de navegación es enfocada por el usuario.
+ */
+.navbar:hover .navbar__label {
+    opacity: 1;
+    visibility: visible;
+}
+
+/**
+ * Resaltado tipográfico individual al pasar el cursor sobre la opción activa.
+ */
+.navbar__item:hover .navbar__label {
+    color: white;
+}
+
+/* ==========================================================================
+   SECCIÓN: SELECTORES DE CATEGORÍA Y MENÚS DESPLEGABLES (DROPDOWNS)
+   ========================================================================== */
+
+/**
+ * Contenedor flotante superior para selectores de la sesión actual (Ej: Tipo de cubo / Sesiones).
+ * Ubicado estratégicamente en formato absoluto respecto al viewport superior izquierdo.
+ */
+.selects_category {
+    position: absolute;
+    left: 8%;
+    top: 3%;
+
+    display: flex;
+    gap: 12px;
+}
+
+/**
+ * Componente Select customizado (Evento / Modalidad / Sesiones).
+ * - Resetea los estilos de flechas nativos del sistema operativo mediante `appearance: none`.
+ * - Inyecta dinámicamente un vector SVG en Base64 que dibuja una flecha minimalista clara.
+ * - Aplica tipografía temática y dimensiones de padding que evitan solapamiento del texto con la flecha.
+ */
+.select_evento,
+.select_modalidad,
+.select_sesiones {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 220px;
+    height: 30px;
+    padding: 5px 30px;
+
+    text-align: center;
+
+    border-radius: 14px;
+
+    /* Background dual: Imagen SVG + Color sólido de fondo */
+    background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23eaeaea' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+            no-repeat,
+        #212121;
+
+    /* Centrado e indentación de la flecha SVG en el borde derecho */
+    background-position: calc(100% - 12px) 50%;
+
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: #eaeaea;
+
+    font-family: "Oxanium", sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+
+    cursor: pointer;
+    transition: 0.2s ease;
+    outline: none;
+}
+
+.select_evento:disabled,
+.select_modalidad:disabled,
+.select_sesiones:disabled {
+    opacity: 0.55;
+    cursor: default;
+    /* Mantiene exactamente las mismas dimensiones visuales que en estado activo (136x30 en Full HD) */
+    box-sizing: border-box;
+    width: 136px;
+    min-width: 131px;
+    max-width: 220px;
+    height: 30px;
+    padding: 5px 30px;
+}
+
+/**
+ * Efecto Glow/Brillo sutil en bordes y sombras al enfocar o pasar el cursor por los dropdowns.
+ */
+.select_evento:hover,
+.select_modalidad:hover:not(:disabled),
+.select_sesiones:hover {
+    border-color: rgba(255, 255, 255, 0.18);
+
+    box-shadow:
+        0 0 25px rgba(255, 255, 255, 0.08),
+        inset 0 0 10px rgba(255, 255, 255, 0.02);
+}
+
+/**
+ * Estilización de las opciones nativas de la lista desplegable (Dropdown Options).
+ * Mantiene la coherencia de fondo oscuro e idénticos parámetros tipográficos que el selector superior.
+ */
+.select_evento option,
+.select_modalidad option,
+.select_sesiones option {
+    background-color: #161616;
+    color: #eaeaea;
+
+    font-family: "Oxanium", sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 8px 10px;
+    text-align: left;
+}
+
+/**
+ * Optimización de renderizado para navegadores modernos (Chromium / Webkit).
+ * Fuerza al motor del navegador a adoptar un esquema de color oscuro nativo para barras de scroll e interfaces internas del tag select.
+ */
+.select_evento,
+.select_modalidad,
+.select_sesiones {
+    color-scheme: dark;
+}
+
+/**
+ * Grupo sesión: select dinámico + botones de renombrar / eliminar.
+ */
+.session-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+/**
+ * Botones de acción de sesión (Renombrar / Eliminar).
+ * Comparten el lenguaje visual de los selects: fondo oscuro, borde sutil y glow al hover.
+ */
+.btn-session {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 30px;
+    height: 30px;
+
+    padding: 0;
+
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: #212121;
+    color: #eaeaea;
+
+    cursor: pointer;
+    transition: 0.2s ease;
+    outline: none;
+}
+
+.btn-session .icon {
+    width: 15px;
+    height: 15px;
+}
+
+.btn-session:hover {
+    border-color: rgba(255, 255, 255, 0.18);
+    box-shadow:
+        0 0 25px rgba(255, 255, 255, 0.08),
+        inset 0 0 10px rgba(255, 255, 255, 0.02);
+}
+
+.btn-session-rename:hover {
+    color: #ffb74d;
+}
+
+.btn-session-delete:hover {
+    color: #ff5252;
+}

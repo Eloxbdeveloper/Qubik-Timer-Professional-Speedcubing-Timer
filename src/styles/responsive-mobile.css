@@ -1,0 +1,1536 @@
+/* ==========================================================================
+   SECCION: ELEMENTOS MOBILE-ONLY — OCULTOS POR DEFECTO
+   ========================================================================== */
+
+.hamburger-btn {
+    display: none;
+}
+
+.stats-inline {
+    display: none;
+}
+
+.cube-stats-row {
+    display: contents;
+}
+
+.sheet-handle {
+    display: none;
+}
+
+/* ==========================================================================
+   SECCION: ADAPTACION RESPONSIVE — TABLETS (1024px)
+   Compacta el layout desktop sin reestructurar. Mantiene sidebar visible.
+   ========================================================================== */
+@media screen and (max-width: 1000px) {
+    .overlay_card {
+        position: fixed !important;
+        inset: 0;
+        width: auto;
+        height: auto;
+        z-index: 110;
+    }
+
+    .config-overlay {
+        z-index: 110;
+    }
+
+    /* ----------------------------------------------------------------------
+       1. HAMBURGER BUTTON
+       ---------------------------------------------------------------------- */
+
+    .hamburger-btn {
+        display: flex;
+        position: fixed;
+        top: 12px;
+        left: 12px;
+        z-index: 101;
+        width: clamp(42px, 6.5vmin, 64px);
+        height: clamp(42px, 6.5vmin, 64px);
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        cursor: pointer;
+        padding: 0;
+        outline: none;
+    }
+
+    .hamburger-btn svg {
+        display: block;
+        width: clamp(25px, 4vmin, 38px);
+        height: clamp(20px, 3.2vmin, 30px);
+    }
+
+    /* Rotacion alrededor del centro de cada linea (no del viewBox) */
+    .hamburger-btn .line-top,
+    .hamburger-btn .line-mid,
+    .hamburger-btn .line-bot {
+        transform-box: fill-box;
+        transform-origin: center;
+        transition:
+            transform 0.25s ease,
+            opacity 0.25s ease;
+    }
+
+    .contenedor.nav-open .hamburger-btn .line-top {
+        transform: translateY(20px) rotate(45deg);
+    }
+
+    .contenedor.nav-open .hamburger-btn .line-mid {
+        opacity: 0;
+    }
+
+    .contenedor.nav-open .hamburger-btn .line-bot {
+        transform: translateY(-20px) rotate(-45deg);
+    }
+
+    /* ----------------------------------------------------------------------
+       2. SIDEBAR — OFF-CANVAS
+       ---------------------------------------------------------------------- */
+
+    .navbar {
+        position: fixed !important;
+        left: 0;
+        top: 0;
+        width: 260px !important;
+        height: 100vh !important;
+        z-index: 100 !important;
+        transform: translateX(-100%);
+        transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        padding: 64px 12px 20px !important;
+        border-radius: 0;
+    }
+
+    .navbar.open {
+        transform: translateX(0);
+    }
+
+    .navbar:hover {
+        width: 260px !important;
+    }
+
+    .navbar__label {
+        display: flex !important;
+        opacity: 1;
+        visibility: visible;
+    }
+
+    .navbar .navbar__logo {
+        width: 80%;
+        height: 42px;
+        margin-top: 0;
+        margin-bottom: 4vh;
+    }
+
+    .navbar:hover .navbar__logo {
+        transform: scale(1.1);
+    }
+
+    .navbar__item {
+        min-height: 48px;
+        padding: 0;
+        width: 100%;
+    }
+
+    .navbar__item .icon {
+        width: clamp(22px, 3vmin, 30px);
+        height: clamp(22px, 3vmin, 30px);
+        min-width: 22px;
+    }
+
+    .navbar__item:nth-last-child(2) {
+        margin-top: 4vh;
+    }
+
+    /* Overlay oscuro detras del sidebar */
+    .nav-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.6);
+        z-index: 50;
+    }
+
+    /* ----------------------------------------------------------------------
+       3. SELECTORES DE CATEGORIA — ANCLADOS JUNTO A LA NAV
+       ---------------------------------------------------------------------- */
+
+    .selects_category {
+        left: 14px !important;
+        top: 14px !important;
+        gap: 8px;
+        margin-left: 3em;
+    }
+
+    .select_evento,
+    .select_modalidad,
+    .select_sesiones {
+        min-width: 0;
+        width: auto;
+        max-width: 140px;
+        height: 28px;
+        padding: 4px 24px;
+        font-size: 11px;
+        border-radius: 12px;
+        background-position: calc(100% - 10px) 50%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        text-align: center;
+    }
+
+    .select_evento:disabled,
+    .select_modalidad:disabled,
+    .select_sesiones:disabled {
+        box-sizing: border-box;
+        width: 120px;
+        min-width: 120px;
+        max-width: 140px;
+        height: 28px;
+        padding: 4px 24px;
+        opacity: 0.55;
+        cursor: default;
+    }
+
+    .session-group .btn-session {
+        width: 28px;
+        height: 28px;
+        border-radius: 12px;
+    }
+
+    /* ----------------------------------------------------------------------
+        3. MENU DE SCRAMBLE + TIMER — RECOMPACTO
+       ---------------------------------------------------------------------- */
+
+    .scramble-menu {
+        right: 150px !important;
+        bottom: 120px !important;
+        width: 42% !important;
+        padding-right: 6em;
+    }
+
+    .notacion {
+        width: 95% !important;
+        max-width: 420px;
+        font-size: 16px !important;
+    }
+
+    /* ----------------------------------------------------------------------
+       4. CRONOMETRO PRINCIPAL
+       ---------------------------------------------------------------------- */
+
+    .time {
+        font-size: 90px !important;
+    }
+
+    .manually_times {
+        width: 70%;
+        font-size: 48px;
+    }
+
+    .toast {
+        top: 16px;
+        font-size: 13px;
+        padding: 10px 16px;
+        white-space: normal;
+    }
+
+    /* ----------------------------------------------------------------------
+       5. VISOR DEL CUBO 2D + QUICK STATS — BARRA FIJA INFERIOR
+       Ancla el cubo y los promedios al área libre inferior (entre la navbar
+       colapsada y el sidebar derecho), aprovechando el espacio desaprovechado.
+       ---------------------------------------------------------------------- */
+
+    .cube-stats-row {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        position: fixed;
+        left: 5%;
+        right: 47%;
+        bottom: 16px;
+        z-index: 30;
+        box-sizing: border-box;
+        padding: 12px 18px;
+    }
+
+    .cube-stats-row .cubo {
+        flex: 0 0 auto;
+        width: min(30vw, 26vh);
+        min-width: 0;
+        height: auto;
+        transform: none;
+        transform-origin: initial;
+        position: relative !important;
+        left: auto !important;
+        bottom: auto !important;
+        margin: 0;
+        background: none !important;
+        backdrop-filter: none !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0;
+    }
+
+    .select_visualization {
+        position: absolute;
+        top: 25px;
+        right: 0;
+    }
+
+    .cube-stats-row .cubo twisty-player {
+        width: 100%;
+        height: clamp(180px, 30vh, 280px);
+    }
+
+    .cube-stats-row .stats-inline {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 6px;
+        flex: 1 1 0;
+        min-width: 0;
+        box-sizing: border-box;
+        padding: 8px 10px;
+    }
+
+    .quick-stat {
+        display: flex;
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        padding: 0 4px;
+    }
+
+    .quick-stat-label {
+        font-size: clamp(10px, 1.6vw, 12px);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: #8f8f8f;
+        font-family: "Oxanium", sans-serif;
+        flex-shrink: 0;
+    }
+
+    .quick-stat-value {
+        font-family: "Oxanium", sans-serif;
+        font-size: clamp(15px, 2.6vw, 22px);
+        font-weight: 600;
+        color: #f5f5f5;
+        text-align: right;
+    }
+
+    /* ----------------------------------------------------------------------
+       6. PANEL DERECHO (SOLVES + PROMEDIOS)
+       ---------------------------------------------------------------------- */
+
+    .fila_front {
+        width: 45% !important;
+        right: 2px;
+        height: 96vh;
+        --panel-gap: 6px;
+        --panel-padding: 6px;
+        gap: var(--panel-gap);
+        padding: 6px 6px 6px 10px;
+        align-items: flex-end;
+    }
+
+    /* Panel de historial de tiempos */
+    .contenedor_data {
+        height: 42% !important;
+        min-height: 120px;
+        padding: 8px 14px;
+        border-radius: 22px;
+        width: 100%;
+        position: absolute;
+        left: 0;
+        bottom: 0;
+    }
+
+    .archivador {
+        gap: 6px;
+    }
+
+    .archivador::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    /* Filas de tiempos */
+    .indice,
+    .tiempo {
+        font-size: 15px;
+    }
+
+    .mini_btn {
+        font-size: 13px;
+        padding: 5px 6px;
+    }
+
+    /* Panel de promedios */
+    .promedios {
+        height: 60% !important;
+        flex: 0 0 190px !important;
+        border-radius: 22px;
+    }
+
+    .box_promedios {
+        gap: var(--panel-gap);
+        padding: var(--panel-padding);
+    }
+
+    .promedios_ao5 {
+        border-radius: 16px;
+    }
+
+    .time_promedio {
+        font-size: 15px !important;
+    }
+
+    /* Tarjeta destacada (Ao50) */
+    .promedios_ao5:nth-child(2) .time_promedio {
+        font-size: 22px !important;
+        margin-bottom: 40px;
+    }
+
+    .promedios_ao5 select {
+        margin: 5px 10px;
+        padding: 5px;
+        font-size: 10px;
+        width: 75%;
+    }
+
+    /* ----------------------------------------------------------------------
+       7. ESTADO VACIO DEL ARCHIVADOR
+       ---------------------------------------------------------------------- */
+
+    .archivador.vacio {
+        background-size: 160px;
+    }
+
+    /* ----------------------------------------------------------------------
+       8. BOTONES DE ACCION RAPIDA
+       ---------------------------------------------------------------------- */
+
+    .btn2 {
+        height: 36px;
+        width: 36px;
+        margin: 14px 8px;
+        margin-bottom: 8px;
+    }
+}
+
+/* ==========================================================================
+   SECCION: ADAPTACION RESPONSIVE — MOVILES / TABLETS (1000px)
+   Reestructuracion completa: flex column, off-canvas sidebar, bottom sheets.
+   ========================================================================== */
+@media screen and (max-width: 1000px) {
+    /* ----------------------------------------------------------------------
+        0. ROOT — FLEX COLUMN, SCROLL HABILITADO
+        ---------------------------------------------------------------------- */
+
+    html {
+        height: 100vh;
+        overflow-y: auto;
+        position: relative;
+    }
+
+    html::after {
+        content: "";
+        position: absolute;
+        top: 100vh;
+        left: 0;
+        width: 1px;
+        height: 1px;
+        pointer-events: none;
+        visibility: hidden;
+    }
+
+    body {
+        position: fixed;
+        inset: 0;
+        overflow-y: hidden;
+        overflow-x: hidden;
+    }
+
+    .contenedor {
+        display: flex !important;
+        flex-direction: column !important;
+        height: 85vh;
+        width: 100%;
+        overflow-y: hidden;
+        overflow-x: hidden;
+    }
+
+    /* ----------------------------------------------------------------------
+       1. SUB-CONTENEDOR 1 — DROPDOWNS
+       ---------------------------------------------------------------------- */
+
+    .selects_category {
+        position: relative !important;
+        left: auto !important;
+        top: auto !important;
+        display: flex;
+        justify-content: center;
+        gap: clamp(8px, 1.6vmin, 20px);
+        padding: clamp(10px, 2vmin, 20px) 16px clamp(6px, 1vmin, 12px);
+        margin-left: 0;
+        width: 100%;
+        flex-shrink: 0;
+        box-sizing: border-box;
+        overflow: hidden;
+    }
+
+    .select_evento,
+    .select_modalidad,
+    .select_sesiones {
+        flex: 0 1 auto;
+        max-width: clamp(155px, 24vmin, 320px);
+        min-width: 0;
+        width: auto;
+        height: clamp(32px, 6.25vmin, 52px);
+        font-size: clamp(12px, 1.9vmin, 20px);
+        padding: clamp(5px, 0.8vmin, 10px) 28px clamp(5px, 0.8vmin, 10px) 12px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .select_evento:disabled,
+    .select_modalidad:disabled,
+    .select_sesiones:disabled {
+        box-sizing: border-box;
+        flex: 0 1 auto;
+        width: auto;
+        min-width: 0;
+        max-width: clamp(155px, 24vmin, 320px);
+        height: clamp(32px, 6.25vmin, 52px);
+        padding: clamp(5px, 0.8vmin, 10px) 28px clamp(5px, 0.8vmin, 10px) 12px;
+        opacity: 0.55;
+        cursor: default;
+        /* Evita colapso por contenido corto: mantiene ancho cercano a Full HD escalado */
+        min-width: 120px;
+    }
+
+    .session-group {
+        flex: 0 1 auto;
+        min-width: 0;
+    }
+
+    .session-group .select_sesiones {
+        flex: 0 1 auto;
+        max-width: none;
+        width: auto;
+    }
+
+    .session-group .btn-session {
+        width: 32px;
+        height: 32px;
+        flex-shrink: 0;
+    }
+
+    /* ----------------------------------------------------------------------
+        TABLETS (451px - 1000px): selectores centrados con padding simétrico.
+       Los móviles estrechos (<=450px) quedan alineados a la izquierda para
+       aprovechar el espacio y no truncar el contenido.
+       ---------------------------------------------------------------------- */
+    .select_evento,
+    .select_modalidad,
+    .select_sesiones {
+        text-align: center;
+        padding: 5px 24px;
+    }
+
+    /* ----------------------------------------------------------------------
+       2. SUB-CONTENEDOR 2 — SCRAMBLE + TIMER
+       ---------------------------------------------------------------------- */
+
+    .scramble-menu {
+        position: relative !important;
+        right: auto !important;
+        bottom: auto !important;
+        width: 100% !important;
+        height: auto !important;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        flex: 1;
+        min-height: 0;
+        /* Reserva la zona fija del cubo para que el bloque anclado
+           scramble-botones-contador nunca quede debajo de .cube-stats-row */
+        padding-bottom: calc(
+            clamp(170px, 35vh, 440px) + 56px +
+                env(safe-area-inset-bottom, 0px)
+        );
+    }
+
+    .scramble-header {
+        /* Libera la notación y los botones como items directos del
+           scramble-menu para agrupar los botones con el contador */
+        display: contents;
+        font-size: clamp(13px, 2.6vmin, 22px);
+    }
+
+    .notacion {
+        width: 90% !important;
+        max-width: 100% !important;
+        font-size: clamp(13px, 2.6vmin, 22px) !important;
+        min-height: 0;
+        /* Crece con el espacio vertical; el clamp la detiene antes de chocar
+           con los selects y el scroll interno absorbe el excedente */
+        max-height: clamp(6em, 16vh, 25em);
+        /* Margen superior auto: todo el espacio libre queda por encima del
+           scramble, de modo que al crecer toma espacio de arriba sin mover
+           los botones ni el contador. Margen inferior mínimo para quedar
+           pegado a los botones. */
+        margin: auto auto clamp(4px, 0.6vh, 8px);
+        padding: clamp(4px, 0.7vmin, 8px);
+        overflow-y: auto;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
+    }
+
+    .time {
+        /* Relativa a la altura del viewport, con guarda de ancho (16vw) para
+           no desbordar en pantallas altas y estrechas */
+        font-size: clamp(56px, min(12vh, 16vw), 150px) !important;
+        /* Sin márgenes automáticos: el contador queda fijo justo debajo de
+           los botones, anclado sobre la reserva del cubo */
+        margin: 0 !important;
+        flex-shrink: 0;
+    }
+
+    .manually_times {
+        font-size: clamp(32px, min(8vmin, 7vh), 64px);
+        width: 85%;
+        flex-shrink: 0;
+    }
+
+    /* Con .scramble-header en display:contents el wrapper del input manual
+       pasa a ser item directo del scramble-menu: anclado igual que el
+       contador para que nunca se comprima */
+    .manually-group {
+        flex-shrink: 0;
+    }
+
+    .toast {
+        top: 12px;
+        max-width: 92%;
+        text-align: center;
+        white-space: normal;
+    }
+
+    .botones {
+        flex-direction: row;
+        justify-content: center;
+        /* Pegados al scramble (arriba) y al contador (abajo), sin moverlos */
+        margin: 0;
+        flex-shrink: 0;
+    }
+
+    .botones .icon {
+        width: clamp(20px, min(4.5vh, 6.5vw), 36px);
+        height: clamp(20px, min(4.5vh, 6.5vw), 36px);
+    }
+
+    .btn2 {
+        /* Relativa a la altura del viewport con guarda de ancho */
+        height: clamp(36px, min(5.5vh, 9vw), 64px);
+        width: clamp(36px, min(5.5vh, 9vw), 64px);
+        margin: clamp(6px, 1vmin, 14px) clamp(6px, 1vmin, 12px);
+        margin-bottom: clamp(4px, 0.6vmin, 8px);
+    }
+
+    /* ----------------------------------------------------------------------
+       3. SUB-CONTENEDOR 3 — CUBE + STATS INLINE
+       ---------------------------------------------------------------------- */
+
+    .cube-stats-row {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+        gap: clamp(10px, 2vmin, 28px);
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: calc(48px + env(safe-area-inset-bottom, 0px) + 8px);
+        z-index: 30;
+        box-sizing: border-box;
+        padding: 0 clamp(16px, 3vmin, 48px);
+        pointer-events: none;
+    }
+
+    .cube-stats-row .cubo {
+        flex: 0 0 auto;
+        width: min(52vw, 44vh);
+        max-width: 55%;
+        min-width: 0;
+        height: auto;
+        transform: none;
+        transform-origin: initial;
+        margin: 0;
+        position: relative !important;
+        left: auto !important;
+        bottom: auto !important;
+        pointer-events: auto;
+
+        background: none !important;
+        backdrop-filter: none !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0;
+    }
+
+    .cube-stats-row .cubo twisty-player {
+        width: 100%;
+        height: clamp(170px, 36vh, 440px);
+    }
+
+    .cube-stats-row .stats-inline {
+        flex: 1 1 0;
+        max-width: 50%;
+        min-width: 0;
+        box-sizing: border-box;
+        padding: clamp(8px, 1.5vmin, 18px) 10px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: clamp(6px, 1.2vmin, 14px);
+        pointer-events: auto;
+    }
+
+    .quick-stat {
+        display: flex;
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        padding: 0 4px;
+    }
+
+    .quick-stat-label {
+        font-size: clamp(10px, 1.9vmin, 15px);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: #8f8f8f;
+        font-family: "Oxanium", sans-serif;
+        flex-shrink: 0;
+    }
+
+    .quick-stat-value {
+        font-family: "Oxanium", sans-serif;
+        font-size: clamp(16px, 3.6vmin, 28px);
+        font-weight: 600;
+        color: #f5f5f5;
+        text-align: right;
+    }
+
+    /* ----------------------------------------------------------------------
+       4. BOTTOM SHEET A — LISTA DE TIEMPOS (.fila_front)
+       ---------------------------------------------------------------------- */
+
+    .fila_front {
+        display: flex;
+        position: fixed !important;
+        bottom: 0;
+        left: 0;
+        width: 100% !important;
+        height: 55vh;
+        z-index: 40;
+        transform: translateY(calc(100% - 48px));
+        transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        border-radius: 20px 20px 0 0;
+        padding: 0 !important;
+        flex-direction: column;
+    }
+
+    .fila_front.open {
+        transform: translateY(0);
+    }
+
+    .fila_front::before {
+        display: none;
+    }
+
+    .sheet-handle {
+        display: flex;
+        flex-direction: column;
+        align-self: center;
+        justify-content: center;
+        gap: 10px;
+        height: 48px;
+        min-height: 48px;
+        flex-shrink: 0;
+        cursor: pointer;
+        user-select: none;
+        padding: 8px 0 6px;
+        box-sizing: border-box;
+        outline: none;
+        -webkit-tap-highlight-color: transparent;
+        tap-highlight-color: transparent;
+    }
+
+    .sheet-handle:focus-visible {
+        outline: none;
+        box-shadow: none;
+    }
+
+    .sheet-handle:focus {
+        outline: none;
+        box-shadow: none;
+    }
+
+    .sheet-handle:active {
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    .sheet-handle__bar {
+        width: 8em;
+        height: 4px;
+        background: rgba(255, 255, 255, 0.3);
+        border-radius: 2px;
+        flex-shrink: 0;
+    }
+
+    .sheet-handle__label {
+        font-family: "Oxanium", sans-serif;
+        font-size: clamp(11px, 1.8vmin, 13px);
+        font-weight: 600;
+        color: rgba(255, 255, 255, 0.65);
+        text-transform: uppercase;
+        text-align: center;
+        letter-spacing: 0.6px;
+        white-space: nowrap;
+        line-height: 1;
+        transition:
+            color 0.2s ease,
+            opacity 0.2s ease;
+    }
+
+    .fila_front.open .sheet-handle__label {
+        color: rgba(255, 255, 255, 0.92);
+    }
+
+    .sheet-handle:hover .sheet-handle__label {
+        color: rgba(255, 255, 255, 0.85);
+    }
+
+    .contenedor_data {
+        height: calc(100% - 48px) !important;
+        border-radius: 0;
+        border-top-left-radius: 20px;
+        border-top-right-radius: 20px;
+        padding: 10px 16px;
+        min-height: auto;
+        pointer-events: none;
+    }
+
+    .fila_front.open .contenedor_data {
+        pointer-events: auto;
+    }
+
+    .archivador {
+        gap: clamp(5px, 0.8vmin, 10px);
+    }
+
+    .indice,
+    .tiempo {
+        font-size: clamp(14px, 2.2vmin, 22px);
+    }
+
+    .mini_btn {
+        font-size: clamp(12px, 1.9vmin, 18px);
+        padding: clamp(4px, 0.7vmin, 8px) clamp(5px, 0.8vmin, 10px);
+    }
+
+    /* ----------------------------------------------------------------------
+       5. BOTTOM SHEET B — ESTADISTICAS DETALLADAS (.promedios)
+       ---------------------------------------------------------------------- */
+
+    .promedios {
+        display: none !important;
+        width: 100% !important;
+        height: auto !important;
+        flex: none !important;
+        border-radius: 0;
+    }
+
+    .promedios.expanded {
+        display: flex !important;
+        position: fixed !important;
+        bottom: 0;
+        left: 0;
+        width: 100% !important;
+        height: 40vh !important;
+        z-index: 45;
+        border-radius: 20px 20px 0 0;
+        padding: 0;
+        /* Fondo mucho mas oscuro y semiopaco: oculta el cubo de detras y
+           mejora el contraste de los textos blancos del sheet */
+        background: rgba(12, 12, 14, 0.94);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    /* Handle visual del sheet B */
+    .promedios.expanded::before {
+        content: "";
+        display: block;
+        width: 40px;
+        height: 4px;
+        background: rgba(255, 255, 255, 0.28);
+        border-radius: 2px;
+        align-self: center;
+        margin: 8px auto;
+        flex-shrink: 0;
+    }
+
+    .promedios.expanded .box_promedios {
+        box-sizing: border-box;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-rows: repeat(3, minmax(0, 1fr));
+        gap: clamp(6px, 1.2vmin, 14px);
+        padding: 4px 10px 10px;
+        height: calc(100% - 32px);
+        width: 100%;
+    }
+
+    .promedios.expanded .promedios_ao5:nth-child(n + 3) {
+        display: flex;
+    }
+
+    .promedios.expanded .promedios_ao5:nth-child(2) {
+        grid-column: 1 / 3;
+        grid-row: 2 / 4;
+        flex-direction: column;
+    }
+
+    .promedios.expanded .promedios_ao5:nth-child(2) select {
+        width: 92%;
+    }
+
+    .promedios.expanded .promedios_ao5 {
+        border-radius: 14px;
+    }
+
+    .promedios.expanded .time_promedio {
+        font-size: clamp(14px, 2.4vmin, 26px) !important;
+    }
+
+    .promedios.expanded .promedios_ao5:nth-child(2) .time_promedio {
+        font-size: clamp(26px, 4.8vmin, 48px) !important;
+        margin-bottom: 10px;
+    }
+
+    .promedios.expanded .promedios_ao5 select {
+        font-size: clamp(9px, 1.6vmin, 16px);
+        margin: 4px 8px;
+        padding: 4px;
+    }
+
+    /* ----------------------------------------------------------------------
+       6. MODALES — FLUIDOS
+       Alturas guiadas por contenido con tope de viewport. Los minimos de
+       cada clamp equivalen a los valores historicos de telefono; el
+       contenido crece con el espacio disponible y solo scrollea si no cabe.
+       ---------------------------------------------------------------------- */
+
+    .overlay_card,
+    .config-overlay {
+        position: fixed !important;
+        inset: 0;
+        width: auto;
+        height: auto;
+        box-sizing: border-box;
+        padding: var(--modal-gutter);
+        --modal-gutter: clamp(8px, 2.5vmin, 16px);
+        z-index: 110;
+    }
+
+    /* --- Modal detalle de solve --- */
+
+    .card {
+        width: clamp(300px, 92vw, 520px) !important;
+        height: auto;
+        border-radius: 20px;
+        padding: clamp(8px, 2vmin, 14px);
+    }
+
+    .time_card {
+        font-size: clamp(30px, min(10vh, 20vw), 44px) !important;
+        padding-bottom: clamp(4px, 1vmin, 10px);
+    }
+
+    .date_card {
+        font-size: clamp(12px, 2.2vmin, 14px);
+        margin: clamp(6px, 1.4vmin, 12px);
+    }
+
+    .combination_card {
+        font-size: clamp(13px, min(3.4vh, 5.2vw), 18px) !important;
+        width: 94% !important;
+        line-height: 1.35 !important;
+        margin: clamp(6px, 1.6vmin, 14px) auto 0 auto !important;
+    }
+
+    .card.big-cube .combination_card {
+        font-size: clamp(11px, min(2.9vh, 4.4vw), 15px) !important;
+    }
+
+    /* Dimensionado directo del twisty-player (sin transform scale) para que
+       el cubo libere espacio real en el layout del modal */
+    .cubo_card {
+        transform: none;
+        margin: clamp(6px, 1.6vmin, 14px) auto !important;
+    }
+
+    .cubo_card .mini_cubo {
+        width: clamp(260px, 68vw, 380px);
+        height: clamp(260px, 68vw, 380px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .cubo_card twisty-player {
+        width: 100%;
+        height: 100%;
+        min-height: 0;
+        max-width: 100%;
+        max-height: 100%;
+    }
+
+    .btns_card_top {
+        height: clamp(36px, 6vmin, 48px) !important;
+        padding: clamp(4px, 1vmin, 8px) clamp(8px, 2vmin, 14px) !important;
+    }
+
+    .btn_card_start {
+        font-size: clamp(13px, 2.6vmin, 16px);
+        padding: clamp(4px, 1vmin, 8px) clamp(8px, 1.6vmin, 12px);
+    }
+
+    .btn_card_end {
+        font-size: clamp(13px, 2.6vmin, 16px);
+        padding: clamp(4px, 1vmin, 8px) clamp(10px, 2vmin, 14px);
+    }
+
+    /* --- Modal de estadisticas --- */
+
+    .card_stats {
+        width: clamp(300px, 94vw, 560px) !important;
+        height: auto !important;
+        min-height: 0;
+        /* Doble limite: la tarjeta nunca excede el viewport (termino vh) ni
+           crece mas alla de un tope razonable (~70vh, max 640px) para dejar
+           aire visible alrededor en tablets y pantallas altas */
+        max-height: min(
+            calc(100vh - 2 * var(--modal-gutter)),
+            clamp(420px, 70vh, 640px)
+        );
+        max-height: min(
+            calc(100svh - 2 * var(--modal-gutter)),
+            clamp(420px, 70svh, 640px)
+        );
+        max-height: min(
+            calc(100dvh - 2 * var(--modal-gutter)),
+            clamp(420px, 70dvh, 640px)
+        );
+        box-sizing: border-box;
+        overflow: hidden;
+        justify-content: flex-start !important;
+        border-radius: 20px;
+        padding: clamp(10px, 2.5vmin, 16px) clamp(14px, 3vmin, 22px) !important;
+    }
+
+    .card_stats .text_card {
+        margin-top: clamp(24px, 7vmin, 40px) !important;
+        padding-bottom: clamp(4px, 1vmin, 7px) !important;
+        /* Solo la lista se comprime cuando la tarjeta esta al tope */
+        flex-shrink: 0;
+    }
+
+    .card_stats .avgtext_card,
+    .card_stats .avg_stats,
+    .card_stats .actual_stats {
+        font-size: clamp(18px, 4vmin, 28px) !important;
+    }
+
+    .date_stats {
+        font-size: clamp(12px, 2.2vmin, 15px);
+        flex-shrink: 0;
+    }
+
+    .typecube_stats {
+        width: auto;
+        padding: clamp(4px, 1.2vmin, 6px) clamp(12px, 2.6vmin, 16px);
+        margin-top: clamp(6px, 1.6vmin, 10px);
+        flex-shrink: 0;
+    }
+
+    /* La lista absorbe la altura restante de la tarjeta: sin scroll cuando
+       los solves caben; scroll interno solo como ultimo recurso */
+    .card_stats .list_stats {
+        flex: 1 1 auto;
+        min-height: 120px;
+        height: auto !important;
+        margin-top: clamp(14px, 3vmin, 18px) !important;
+    }
+
+    .card_stats .index_stats,
+    .card_stats .time_stats,
+    .card_stats .view_solve {
+        font-size: clamp(14px, 2.8vmin, 18px) !important;
+    }
+
+    .view_solve {
+        width: clamp(90px, 20vmin, 110px);
+    }
+
+    .solve_stats {
+        padding: clamp(6px, 1.6vmin, 8px);
+    }
+
+    /* --- Modal de configuracion --- */
+
+    .config-card {
+        width: clamp(300px, 90vw, 520px) !important;
+        height: auto !important;
+        min-height: 0;
+        max-height: calc(100vh - 2 * var(--modal-gutter));
+        max-height: calc(100svh - 2 * var(--modal-gutter));
+        max-height: calc(100dvh - 2 * var(--modal-gutter));
+        box-sizing: border-box;
+        border-radius: 20px;
+        padding: clamp(18px, 4.5vmin, 28px) clamp(14px, 3vmin, 22px);
+    }
+
+    .config-title {
+        font-size: clamp(17px, 3.6vmin, 22px);
+        margin-bottom: clamp(12px, 2.4vmin, 18px);
+    }
+
+    .config-text {
+        font-size: clamp(14px, 2.8vmin, 17px);
+    }
+
+    .config-item {
+        padding: clamp(11px, 2.4vmin, 15px) clamp(6px, 1.4vmin, 10px);
+    }
+
+    .config-close {
+        width: clamp(36px, 8vmin, 40px);
+        height: clamp(36px, 8vmin, 40px);
+        font-size: clamp(22px, 5vmin, 26px);
+    }
+
+    .config-report-btn {
+        font-size: clamp(13px, 2.6vmin, 16px);
+        padding: clamp(6px, 1.4vmin, 9px) clamp(10px, 2vmin, 14px);
+    }
+
+    /* --- Modal de donaciones --- */
+
+    .donate-card {
+        width: clamp(280px, 90vw, 480px) !important;
+        max-width: 100% !important;
+        height: auto !important;
+        min-height: 0;
+        max-height: calc(100dvh - 2 * var(--modal-gutter));
+        box-sizing: border-box;
+        overflow-y: auto;
+        justify-content: flex-start !important;
+        border-radius: 20px;
+    }
+
+    .banner {
+        height: clamp(48px, 15vmin, 90px) !important;
+    }
+
+    .donate-title {
+        font-size: clamp(17px, 4vmin, 26px) !important;
+        margin: clamp(8px, 2.4vmin, 16px) auto clamp(10px, 3vmin, 20px) !important;
+    }
+
+    .text_donate {
+        font-size: clamp(12px, 2.6vmin, 15px) !important;
+        line-height: 1.5 !important;
+        width: 90% !important;
+    }
+
+    .qr_container {
+        flex-direction: column;
+        gap: clamp(10px, 3vmin, 20px) !important;
+        padding: clamp(8px, 2vmin, 16px) clamp(10px, 2.6vmin, 20px) clamp(12px, 3vmin, 24px) !important;
+    }
+
+    .qr_national,
+    .qr_international {
+        width: clamp(96px, min(26vh, 34vw), 170px) !important;
+        height: clamp(96px, min(26vh, 34vw), 170px) !important;
+        border-radius: clamp(14px, 3vmin, 24px) !important;
+    }
+
+    .donate_method span {
+        font-size: clamp(11px, 2.4vmin, 14px) !important;
+    }
+
+    .donate_counter {
+        margin-top: clamp(6px, 1.6vmin, 12px) !important;
+        font-size: clamp(12px, 2.4vmin, 14px);
+    }
+
+    /* ----------------------------------------------------------------------
+        7. SAFE AREA (notch / home indicator)
+        ---------------------------------------------------------------------- */
+
+    .fila_front,
+    .promedios.expanded {
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    /* ----------------------------------------------------------------------
+       8. DURANTE LA RESOLUCION — SOLO EL CRONOMETRO
+       El overlay (.ocultar, z-index 2) se eleva por encima de todos los
+       elementos fijos/anclados del móvil (bottom sheets, barra del cubo,
+       hamburger, navbar) y el tiempo se mantiene en la capa superior.
+       ---------------------------------------------------------------------- */
+
+    .ocultar.activo {
+        z-index: 200;
+    }
+
+    .ocultar.activo ~ .scramble-menu .time {
+        z-index: 201;
+    }
+}
+
+/* ==========================================================================
+   SECCION: RESOLUCIONES BAJAS Y MUY BAJAS (650px)
+   Evita que el hamburger y los selects se solapen en pantallas pequeñas.
+   ========================================================================== */
+@media screen and (max-width: 650px) {
+    .hamburger-btn {
+        width: 34px;
+        height: 34px;
+        top: 10px;
+        left: 6px;
+    }
+
+    .hamburger-btn svg {
+        width: 20px;
+        height: 16px;
+    }
+
+    .selects_category {
+        gap: 5px;
+        padding: 14px 10px 6px 54px;
+    }
+
+    .select_evento,
+    .select_modalidad,
+    .select_sesiones {
+        flex: 0 1 auto;
+        max-width: 120px;
+        font-size: 10px;
+        height: 26px;
+        padding: 3px 18px 3px 6px;
+        min-width: 0;
+        width: auto;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        background-position: calc(100% - 6px) 50%;
+        text-align: left;
+    }
+
+    .select_evento:disabled,
+    .select_modalidad:disabled,
+    .select_sesiones:disabled {
+        box-sizing: border-box;
+        flex: 0 0 100px;
+        width: 100px;
+        min-width: 100px;
+        max-width: 120px;
+        height: 26px;
+        padding: 3px 18px 3px 6px;
+        opacity: 0.55;
+        cursor: default;
+    }
+
+    .session-group {
+        flex: 0 1 auto;
+        min-width: 0;
+    }
+
+    .session-group .select_sesiones {
+        flex: 0 1 auto;
+        max-width: none;
+        width: auto;
+    }
+
+    .session-group .btn-session {
+        width: 26px;
+        height: 26px;
+    }
+
+    .sheet-handle__label {
+        font-size: 10px;
+        letter-spacing: 0.4px;
+    }
+}
+
+/* ==========================================================================
+   SECCION: MODAL DE DATOS (IMPORT/EXPORT) — ALTURA DINAMICA EN MOVIL
+   Reemplaza el height fijo en % heredado de .config-card por altura de
+   contenido con tope dinamico respecto al viewport (dvh con fallback vh).
+   El margen (-32px) evita que toque los bordes y el scroll interno del
+   .config-scroll solo aparece cuando el contenido supera el tope.
+   ========================================================================== */
+@media screen and (max-width: 1000px) {
+    .config-card.data-card {
+        height: auto !important;
+        min-height: 0;
+        max-height: calc(100vh - 32px);
+        max-height: calc(100dvh - 32px);
+    }
+}
+
+/* ==========================================================================
+   SECCION: TABLETS — ESPACIADO Y MODALES FLUIDOS
+   Con viewports de tablet (600-1000px de ancho y al menos 600px de alto)
+   se reduce la separación entre el scramble, los botones y el contador,
+   que quedan anclados sobre la zona del cubo (reservada en el bloque
+   movil con padding-bottom). Los modales escalan su contenido con el
+   espacio disponible en lugar de conservar valores de telefono.
+   ========================================================================== */
+@media screen and (min-width: 600px) and (max-width: 1000px) and (min-height: 600px) {
+    .scramble-menu {
+        /* Separación mínima entre el bloque scramble-botones-contador,
+           que queda anclado sobre la zona del cubo */
+        gap: clamp(2px, 0.6vh, 8px);
+    }
+
+    .manually_times {
+        margin: clamp(8px, 1.5vh, 20px) auto;
+    }
+
+    .selects_category {
+        gap: clamp(12px, 2.2vw, 28px);
+    }
+
+    /* ----------------------------------------------------------------------
+       MODALES — BANDA FLUIDA
+       Con mas espacio disponible el contenido escala y se redistribuye:
+       las tarjetas se ensanchan, los cubos y QRs crecen, y las zonas
+       internas absorben la altura sobrante sin generar scroll.
+       ---------------------------------------------------------------------- */
+
+    .overlay_card,
+    .config-overlay {
+        --modal-gutter: clamp(16px, 3.5vmin, 32px);
+    }
+
+    /* --- Modal detalle de solve --- */
+
+    .card {
+        width: min(92vw, clamp(480px, 70vw, 760px)) !important;
+        border-radius: 24px;
+        padding: clamp(12px, 2.5vmin, 20px);
+    }
+
+    .time_card {
+        font-size: clamp(40px, min(11vh, 18vw), 72px) !important;
+    }
+
+    .combination_card {
+        font-size: clamp(14px, min(3.2vh, 3.4vw), 18px) !important;
+        width: 90% !important;
+    }
+
+    .card.big-cube .combination_card {
+        font-size: clamp(12px, min(2.7vh, 2.9vw), 15px) !important;
+    }
+
+    .cubo_card {
+        margin: clamp(8px, 2vmin, 16px) auto !important;
+    }
+
+    .cubo_card .mini_cubo {
+        width: clamp(320px, 42vw, 460px);
+        height: clamp(320px, 42vw, 460px);
+    }
+
+    .btns_card_top {
+        height: clamp(40px, 6vmin, 52px) !important;
+        padding: clamp(5px, 1.2vmin, 8px) clamp(10px, 2.4vmin, 16px) !important;
+    }
+
+    .btn_card_start,
+    .btn_card_end {
+        font-size: clamp(14px, 2.8vmin, 16px);
+    }
+
+    /* --- Modal de estadisticas --- */
+
+    .card_stats {
+        width: min(94vw, clamp(480px, 62vw, 760px)) !important;
+        border-radius: 24px;
+    }
+
+    .card_stats .text_card {
+        margin-top: clamp(30px, 8vmin, 60px) !important;
+    }
+
+    .card_stats .avgtext_card,
+    .card_stats .avg_stats,
+    .card_stats .actual_stats {
+        font-size: clamp(22px, 4.5vmin, 32px) !important;
+    }
+
+    .card_stats .list_stats {
+        min-height: 160px;
+        margin-top: clamp(18px, 4vmin, 35px) !important;
+    }
+
+    .card_stats .index_stats,
+    .card_stats .time_stats,
+    .card_stats .view_solve {
+        font-size: clamp(15px, 2.8vmin, 20px) !important;
+    }
+
+    /* --- Modal de configuracion --- */
+
+    .config-card {
+        width: clamp(460px, 64vw, 720px) !important;
+        border-radius: 24px;
+        padding: clamp(24px, 4.5vmin, 40px) clamp(20px, 3.8vmin, 32px);
+    }
+
+    .config-title {
+        font-size: clamp(18px, 3.6vmin, 24px);
+        margin-bottom: clamp(12px, 2.8vmin, 22px);
+    }
+
+    .config-item {
+        padding: clamp(14px, 2.8vmin, 18px) clamp(8px, 1.8vmin, 12px);
+    }
+
+    /* --- Modal de donaciones --- */
+
+    .donate-card {
+        width: clamp(440px, 62vw, 750px) !important;
+        border-radius: 28px;
+    }
+
+    .banner {
+        height: clamp(64px, 12vmin, 120px) !important;
+    }
+
+    .donate-title {
+        font-size: clamp(18px, 4vmin, 32px) !important;
+        margin: clamp(8px, 2.4vmin, 18px) auto clamp(12px, 3.4vmin, 24px) !important;
+    }
+
+    .text_donate {
+        font-size: clamp(13px, 2.6vmin, 15px) !important;
+        line-height: 1.6 !important;
+        width: 85% !important;
+    }
+
+    .qr_container {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: clamp(24px, 6vw, 64px) !important;
+        padding: clamp(12px, 3vmin, 24px) clamp(20px, 4vmin, 40px) clamp(20px, 4vmin, 40px) !important;
+    }
+
+    .qr_national,
+    .qr_international {
+        width: clamp(140px, min(26vh, 24vw), 240px) !important;
+        height: clamp(140px, min(26vh, 24vw), 240px) !important;
+        border-radius: 20px !important;
+    }
+
+    /* ----------------------------------------------------------------------
+       NAVBAR — OFF-CANVAS ESCALADO
+       Con mas espacio disponible la barra crece proporcionalmente: ancho
+       fluido respecto al viewport, textos e iconos mas grandes y la lista
+       reparte el alto sobrante anclando Donate/Settings en la parte baja.
+       ---------------------------------------------------------------------- */
+
+    .navbar {
+        width: clamp(280px, 36vw, 380px) !important;
+        /* Anclada a los bordes visibles del viewport: 100vh puede medir mas
+           que la zona visible cuando el navegador muestra su barra inferior,
+           con top/bottom la barra abarca siempre justo la pantalla visible */
+        top: 0;
+        bottom: 0;
+        height: auto !important;
+        padding: clamp(76px, 9vh, 100px) clamp(16px, 2.5vw, 28px)
+            calc(clamp(24px, 4vh, 40px) + env(safe-area-inset-bottom, 0px))
+            !important;
+    }
+
+    .navbar:hover {
+        width: clamp(280px, 36vw, 380px) !important;
+    }
+
+    .navbar .navbar__logo {
+        width: 80%;
+        height: clamp(48px, 7vh, 72px);
+        margin-top: 0;
+        margin-bottom: clamp(24px, 6vh, 56px);
+    }
+
+    .navbar:hover .navbar__logo {
+        transform: scale(1.1);
+    }
+
+    .navbar__list {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+        min-height: 0;
+        width: 100%;
+        overflow-y: auto;
+    }
+
+    .navbar__item {
+        min-height: clamp(52px, 7.5vh, 68px);
+        margin: clamp(4px, 0.8vh, 8px) 0;
+        border-radius: clamp(16px, 2vw, 20px);
+    }
+
+    .navbar__item .icon {
+        width: clamp(26px, 3.8vw, 38px);
+        height: clamp(26px, 3.8vw, 38px);
+        min-width: 26px;
+    }
+
+    .navbar__label {
+        font-size: clamp(16px, 2.2vw, 20px);
+        margin-left: clamp(16px, 2.4vw, 24px);
+    }
+
+    /* El espacio sobrante se absorbe bajo GitHub (cuarto desde el final en
+       esta rama, que tiene un item extra "Data"): las redes quedan arriba y
+       Donate/Settings/Data anclados abajo sin salirse de la barra */
+    .navbar__item:nth-last-child(4) {
+        margin-bottom: auto;
+    }
+
+    .navbar__item:nth-last-child(2) {
+        margin-top: clamp(4px, 0.8vh, 8px);
+    }
+
+    /* Respiro inferior para que Settings no quede pegado al borde de la
+       barra ni bajo la interfaz del navegador */
+    .navbar__item:last-child {
+        margin-bottom: clamp(8px, 1.5vh, 16px);
+    }
+}
