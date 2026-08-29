@@ -1,4 +1,4 @@
-import{a as R}from"./chunk-EW2V7OVK.js";import{b as A,j as B,k as D}from"./chunk-ZZXIABPY.js";import"./chunk-IQQWQQOL.js";import"./chunk-SQE76S5B.js";var U=null;async function h(){return U??=e()}async function e(){return R(await B.kpuzzle(),`SubgroupSizes 24 21 18 15 12 9 6
+import{a as R}from"./chunk-IOZNWPAM.js";import{b as A,j as B,k as D}from"./chunk-DHXFAECS.js";import"./chunk-PCZU6KRA.js";import"./chunk-SQE76S5B.js";var U=null;async function h(){return U??=e()}async function e(){return R(await B.kpuzzle(),`SubgroupSizes 24 21 18 15 12 9 6
 
 Alg F
 Alg F2
@@ -97,7 +97,7 @@ Alg F D' F L' D F R2 U2 F' U'
 Alg F D' L D' L F D2 L2 B' R'
 Alg F L' D F R2 D2 L D F' U2
 Alg F L' D F2 D' L F L2 F2 U
-Alg F D F' D L2 F R' F' D' B2 U'`)}async function t(){let{getPuzzleGeometryByName:l,ExperimentalPGNotation:g}=await import("./puzzle-geometry-SOXRKG6Z.js"),L=l("megaminx",{allMoves:!0,addRotations:!0}),F=new A(L.getKPuzzleDefinition(!0),{experimentalPGNotation:new g(L,L.getOrbitsDef(!0))});return F.definition.name="megaminx",F}var n=null;async function a(){return n??=t()}var r=null;async function P(){return r??=i()}async function i(){return R(await a(),`SubgroupSizes 12 5 60 58 60 56 54 57 52 50 54 48 46 51 44 42 48 40 45 38 36 42 34 32 39 30 36 28 26 33 24 30 22 20 27 18 24 16 14 21 12 18 10 15 8 6 2 12 9 3
+Alg F D F' D L2 F R' F' D' B2 U'`)}async function t(){let{getPuzzleGeometryByName:l,ExperimentalPGNotation:g}=await import("./puzzle-geometry-MVMHJTEV.js"),L=l("megaminx",{allMoves:!0,addRotations:!0}),F=new A(L.getKPuzzleDefinition(!0),{experimentalPGNotation:new g(L,L.getOrbitsDef(!0))});return F.definition.name="megaminx",F}var n=null;async function a(){return n??=t()}var r=null;async function P(){return r??=i()}async function i(){return R(await a(),`SubgroupSizes 12 5 60 58 60 56 54 57 52 50 54 48 46 51 44 42 48 40 45 38 36 42 34 32 39 30 36 28 26 33 24 30 22 20 27 18 24 16 14 21 12 18 10 15 8 6 2 12 9 3
 
 Alg Rv
 Alg Rv2
@@ -1694,7 +1694,7 @@ Alg r
 Alg r'
 
 Alg u
-Alg u'`)}async function y(){let{getPuzzleGeometryByName:l,ExperimentalPGNotation:g}=await import("./puzzle-geometry-SOXRKG6Z.js"),L=l("skewb",{allMoves:!0,addRotations:!0});return new A(L.getKPuzzleDefinition(!0),{experimentalPGNotation:new g(L,L.getOrbitsDef(!0))})}var s=null;async function m(){return s??=y()}var z=null;async function d(){return z??=f()}async function G(){return{ordering:(await d()).ordering.slice(1)}}async function f(){return R(await m(),`SubgroupSizes 24 6 5 12 9 3 4 9 3 3
+Alg u'`)}async function y(){let{getPuzzleGeometryByName:l,ExperimentalPGNotation:g}=await import("./puzzle-geometry-MVMHJTEV.js"),L=l("skewb",{allMoves:!0,addRotations:!0});return new A(L.getKPuzzleDefinition(!0),{experimentalPGNotation:new g(L,L.getOrbitsDef(!0))})}var s=null;async function m(){return s??=y()}var z=null;async function d(){return z??=f()}async function G(){return{ordering:(await d()).ordering.slice(1)}}async function f(){return R(await m(),`SubgroupSizes 24 6 5 12 9 3 4 9 3 3
 
 Alg y
 Alg y2
