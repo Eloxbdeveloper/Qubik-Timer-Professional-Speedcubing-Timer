@@ -111,6 +111,50 @@ test("formatTime y formatMsToTime coinciden en el rango común (truncado vs redo
 });
 
 // ------------------------------------------------------------------
+// Regresión bug 10.09 → 10.08: formatMsToTime debe truncar (WCA 9f1)
+// ------------------------------------------------------------------
+test("formatMsToTime trunca (no redondea) centésimas como WCA 9f1", () => {
+    // 9.999s → WCA trunca a 9.99, NO redondea a 10.00
+    assert.equal(formatMsToTime(9995), "9.99");
+    assert.equal(formatMsToTime(9999), "9.99");
+    assert.equal(formatMsToTime(10005), "10.00");
+    // Caso reportado: 10085ms debe mostrar 10.08 (truncado), no 10.09 (redondeado)
+    assert.equal(formatMsToTime(10085), "10.08");
+    assert.equal(formatMsToTime(10089), "10.08");
+    assert.equal(formatMsToTime(10090), "10.09");
+    assert.equal(formatMsToTime(10095), "10.09");
+});
+
+test("formatMsToTime y formatTime coinciden con truncado WCA para cualquier ms", () => {
+    const samples = [0, 1, 5, 9, 10, 11, 9995, 9999, 10000, 10005, 10080, 10085, 10089, 10090, 10091, 10095, 60000, 60005, 60009];
+    for (const v of samples) {
+        const truncated = Math.floor(v / 10) * 10;
+        assert.equal(
+            formatMsToTime(v),
+            formatTime(truncated),
+            `formatMsToTime(${v}) debe coincidir con formatTime(truncado ${truncated})`,
+        );
+        assert.equal(
+            formatMsToTime(v),
+            formatMsToTime(truncated),
+            `formatMsToTime debe ser idempotente tras truncar: ${v} vs ${truncated}`,
+        );
+    }
+});
+
+test("bug reportado 10.09 → 10.08: display, persistencia y lista consistentes", () => {
+    const elapsedMs = 10085; // tiempo real al detener el timer
+    const display = formatMsToTime(elapsedMs);
+    const truncatedMs = Math.floor(elapsedMs / 10) * 10; // lógica de guardarSolve
+    const listDisplay = formatTime(truncatedMs);
+
+    assert.equal(display, "10.08");
+    assert.equal(truncatedMs, 10080);
+    assert.equal(listDisplay, "10.08");
+    assert.equal(display, listDisplay, "display y lista deben coincidir");
+});
+
+// ------------------------------------------------------------------
 // formatAverageTime: mantiene regla de redondeo con nuevo formato
 // ------------------------------------------------------------------
 test("formatAverageTime: mantiene redondeo <10 min a centésima y >=10 min a segundo", () => {

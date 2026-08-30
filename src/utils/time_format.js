@@ -90,7 +90,9 @@ export function formatMsToTime(ms) {
     const totalMs = Number(ms);
     if (Number.isNaN(totalMs)) return String(ms);
 
-    const totalCentisegundos = Math.round(totalMs / 10);
+    // WCA 9f1: los tiempos individuales se truncan (no redondean) a centésimas.
+    // Debe coincidir con formatTime() y con guardarSolve() (Math.floor(timeMs/10)*10).
+    const totalCentisegundos = Math.floor(totalMs / 10);
     const centisegundos = totalCentisegundos % 100;
     const totalSegundos = Math.floor(totalCentisegundos / 100);
     const segundos = totalSegundos % 60;
@@ -289,7 +291,8 @@ export function deleteManualDigitAtCaret(raw, maskedPos, direction) {
  * @returns {string | null} Cadena cruda (0-8 dígitos) o null.
  */
 export function formatMsToManualRaw(ms) {
-    const totalCentisegundos = Math.round(Number(ms) / 10);
+    // WCA 9f1: truncado a centésimas, consistente con formatMsToTime/formatTime
+    const totalCentisegundos = Math.floor(Number(ms) / 10);
     const cs = totalCentisegundos % 100;
     const totalSegundos = Math.floor(totalCentisegundos / 100);
     const ss = totalSegundos % 60;
