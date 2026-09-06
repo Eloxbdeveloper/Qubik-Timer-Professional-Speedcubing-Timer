@@ -1,7 +1,7 @@
 import { describe, it, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { JSDOM } from "jsdom";
-import { mostrarModalConfirmacion } from "../src/database/confirm_modal.js";
+import { mostrarModalConfirmacion, DELETE_TIME_TITLE } from "../src/database/confirm_modal.js";
 
 describe("Modal de confirmación para eliminar tiempo", () => {
     let dom;
@@ -21,7 +21,7 @@ describe("Modal de confirmación para eliminar tiempo", () => {
 
     it("Renderiza la estructura completa del modal con título, detalle y botones", () => {
         mostrarModalConfirmacion({
-            titulo: "Delete time?",
+            titulo: DELETE_TIME_TITLE,
             detalle: "12.34",
             mensaje: "This action cannot be undone.",
         });
@@ -32,7 +32,7 @@ describe("Modal de confirmación para eliminar tiempo", () => {
         assert.equal(overlay.getAttribute("aria-modal"), "true");
 
         const title = overlay.querySelector(".confirm-title");
-        assert.equal(title.textContent, "Delete time?");
+        assert.equal(title.textContent, DELETE_TIME_TITLE);
 
         const detail = overlay.querySelector(".confirm-detail");
         assert.equal(detail.textContent, "12.34");

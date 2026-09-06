@@ -5,8 +5,10 @@
 
 let modalActivo = null;
 
+export const DELETE_TIME_TITLE = "Delete time?";
+
 export function mostrarModalConfirmacion({
-    titulo = "Delete time?",
+    titulo = DELETE_TIME_TITLE,
     mensaje = "This action cannot be undone.",
     detalle = "",
     textoConfirmar = "Delete",

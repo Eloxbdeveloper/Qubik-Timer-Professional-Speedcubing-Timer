@@ -308,7 +308,6 @@ function createRow(globalIdx, solve) {
     btn3.addEventListener("click", (e) => {
         e.stopPropagation();
         mostrarModalConfirmacion({
-            titulo: "Delete time?",
             detalle: time.textContent,
             onConfirm: async () => {
                 const cache = getSessionStatsCache();

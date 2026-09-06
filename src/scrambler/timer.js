@@ -675,7 +675,6 @@ export function eventosTimer() {
         if (!lastSolve) return;
 
         mostrarModalConfirmacion({
-            titulo: "Delete time?",
             detalle: cronometro.textContent,
             onConfirm: async () => {
                 try {

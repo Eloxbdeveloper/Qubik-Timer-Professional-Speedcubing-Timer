@@ -142,7 +142,6 @@ export const crearCard = async (solve, modificable = true) => {
         btnDelete.addEventListener("click", (e) => {
             e.stopPropagation();
             mostrarModalConfirmacion({
-                titulo: "Delete time?",
                 detalle: timeCard.textContent,
                 onConfirm: async () => {
                     const cardOverlay = e.target.closest(".overlay_card");
