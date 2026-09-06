@@ -26,6 +26,7 @@ notacionEl.value = "R U R' U'";
 
 let lastUpdatedPenalty = null;
 let lastUpdatedSolveId = null;
+let deletedSolveId = null;
 let repaintedSolveId = null;
 let promediosCalled = 0;
 
@@ -40,6 +41,9 @@ const containerStub = {
       lastUpdatedSolveId = id;
       lastUpdatedPenalty = penalty;
     },
+    deleteSolve: async (id) => {
+      deletedSolveId = id;
+    },
     addSolve: async (data) => data,
   },
 };
@@ -53,6 +57,9 @@ const cacheStub = {
     if (!solve) return null;
     solve.penalty = Penalty.from(penaltyValue);
     return solve;
+  },
+  remove: (id) => {
+    mockSolves = mockSolves.filter((s) => s.id !== id);
   },
   append: () => {},
 };
@@ -77,6 +84,7 @@ mock.module(import.meta.resolve("../src/database/DB_render.js"), {
     repaintSolveRow: (id) => {
       repaintedSolveId = id;
     },
+    removeSolveRow: () => {},
   },
 });
 
@@ -108,7 +116,7 @@ mock.module(import.meta.resolve("../src/scrambler/scrambler_engine.js"), {
   },
 });
 
-const { eventosTimer } = await import("../src/scrambler/timer.js");
+const { eventosTimer, actualizarBotonDelete } = await import("../src/scrambler/timer.js");
 eventosTimer();
 
 function sendKeyDown(options = {}) {
@@ -138,8 +146,11 @@ describe("Atajos de teclado UX (Esc, 2, d)", () => {
     cronometro.style.color = "#f5f5f5";
     const btnPlus2 = doc.querySelector(".btn-penalty-plus2");
     const btnDnf = doc.querySelector(".btn-penalty-dnf");
+    const btnDelete = doc.querySelector(".btn-delete-current");
     if (btnPlus2) btnPlus2.disabled = false;
     if (btnDnf) btnDnf.disabled = false;
+    if (btnDelete) btnDelete.disabled = false;
+    deletedSolveId = null;
     doc.activeElement?.blur?.();
   });
 
@@ -287,5 +298,83 @@ describe("Atajos de teclado UX (Esc, 2, d)", () => {
     assert.equal(cronometro.textContent, "0.00");
     assert.equal(btnPlus2.disabled, true);
     assert.equal(btnDnf.disabled, true);
+  });
+
+  it("9. Botón Delete: inhabilitado en 0.00, habilitado cuando hay un tiempo mostrado", () => {
+    const btnDelete = doc.querySelector(".btn-delete-current");
+    assert.ok(btnDelete, "El botón .btn-delete-current debe existir");
+
+    actualizarBotonDelete(null);
+    assert.equal(btnDelete.disabled, true);
+
+    actualizarBotonDelete(mockSolves[0]);
+    assert.equal(btnDelete.disabled, false);
+
+    cronometro.textContent = "0.00";
+    actualizarBotonDelete(mockSolves[0]);
+    assert.equal(btnDelete.disabled, true);
+  });
+
+  it("10. Click en Delete cuando el timer no es 0.00 abre modal de confirmación", () => {
+    const btnDelete = doc.querySelector(".btn-delete-current");
+    cronometro.textContent = "12.34";
+    btnDelete.disabled = false;
+
+    btnDelete.click();
+
+    const overlay = doc.querySelector(".confirm-overlay");
+    assert.ok(overlay, "El modal de confirmación debe mostrarse");
+    assert.equal(overlay.querySelector(".confirm-detail")?.textContent, "12.34");
+
+    overlay.remove();
+  });
+
+  it("11. Presionar Esc dentro del modal de confirmación cancela la eliminación", async () => {
+    const btnDelete = doc.querySelector(".btn-delete-current");
+    cronometro.textContent = "12.34";
+    btnDelete.disabled = false;
+
+    btnDelete.click();
+    assert.ok(doc.querySelector(".confirm-overlay"), "Modal abierto");
+
+    dom.window.dispatchEvent(
+      new dom.window.KeyboardEvent("keydown", { key: "Escape", code: "Escape", bubbles: true })
+    );
+
+    assert.equal(doc.querySelector(".confirm-overlay"), null, "Modal debe cerrarse");
+    assert.equal(deletedSolveId, null, "No debe eliminarse el solve");
+    assert.equal(cronometro.textContent, "12.34", "El tiempo debe mantenerse");
+  });
+
+  it("12. Presionar Enter dentro del modal de confirmación confirma la eliminación", async () => {
+    const btnDelete = doc.querySelector(".btn-delete-current");
+    cronometro.textContent = "12.34";
+    btnDelete.disabled = false;
+
+    btnDelete.click();
+    assert.ok(doc.querySelector(".confirm-overlay"), "Modal abierto");
+
+    dom.window.dispatchEvent(
+      new dom.window.KeyboardEvent("keydown", { key: "Enter", code: "Enter", bubbles: true })
+    );
+    await new Promise((resolve) => setTimeout(resolve, 10));
+
+    assert.equal(doc.querySelector(".confirm-overlay"), null, "Modal debe cerrarse");
+    assert.equal(deletedSolveId, "solve-1", "Debe llamar a deleteSolve con el solve actual");
+    assert.equal(cronometro.textContent, "0.00", "El cronómetro debe resetearse a 0.00");
+    assert.equal(btnDelete.disabled, true, "El botón delete debe inhabilitarse tras borrar");
+  });
+
+  it("13. Tecla Delete física abre el modal de confirmación solo si el display no es 0.00", () => {
+    cronometro.textContent = "0.00";
+    sendKeyDown({ key: "Delete", code: "Delete" });
+    assert.equal(doc.querySelector(".confirm-overlay"), null, "En 0.00 no debe abrir modal");
+
+    cronometro.textContent = "14.50";
+    sendKeyDown({ key: "Delete", code: "Delete" });
+    const overlay = doc.querySelector(".confirm-overlay");
+    assert.ok(overlay, "Con tiempo visible, Delete abre el modal");
+
+    overlay.remove();
   });
 });

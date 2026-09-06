@@ -7,6 +7,7 @@ import { promedios_front } from "../averages/average_render.js";
 import {
   getSessionStatsCache,
 } from "../averages/session_stats_cache.js";
+import { mostrarModalConfirmacion } from "./confirm_modal.js";
 
 /*
   Referencias principales del DOM:
@@ -300,9 +301,31 @@ function createRow(globalIdx, solve) {
 
     rowPainters.set(currentSolve.id, pintar)
 
-    btn3.addEventListener("click", async () => {
-        await getContainer().solveService.deleteSolve(currentSolve.id)
-        await refreshSolveList()
+    btn3.addEventListener("click", (e) => {
+        e.stopPropagation();
+        mostrarModalConfirmacion({
+            titulo: "¿Eliminar tiempo?",
+            detalle: time.textContent,
+            onConfirm: async () => {
+                const cache = getSessionStatsCache();
+                const wasLastSolve = cache.solvesNewestFirst[0]?.id === currentSolve.id;
+                await getContainer().solveService.deleteSolve(currentSolve.id);
+                await refreshSolveList();
+                if (wasLastSolve) {
+                    const crono = document.querySelector(".time");
+                    const btnDel = document.querySelector(".btn-delete-current");
+                    const btnPlus2 = document.querySelector(".btn-penalty-plus2");
+                    const btnDnf = document.querySelector(".btn-penalty-dnf");
+                    if (crono && crono.textContent !== "0.00") {
+                        crono.textContent = "0.00";
+                        crono.style.color = "#f5f5f5";
+                        if (btnDel) btnDel.disabled = true;
+                        if (btnPlus2) { btnPlus2.disabled = true; btnPlus2.classList.remove("active-plus2"); }
+                        if (btnDnf) { btnDnf.disabled = true; btnDnf.classList.remove("active-dnf"); }
+                    }
+                }
+            }
+        });
     })
 
     btn2.addEventListener("click", async () => {

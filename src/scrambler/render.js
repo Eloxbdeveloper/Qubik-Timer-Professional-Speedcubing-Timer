@@ -10,7 +10,7 @@ notacion.readOnly = true;
 export let isEditable = false;
 
 // Colección de botones de control para el menú superior del scramble (Nuevo, Editar, Copiar)
-export const menuScramble = document.querySelectorAll(".btn2");
+export const menuScramble = document.querySelectorAll(".botones .btn2");
 
 export function eventosScramble() {
     // === Botón 1: Generación de un nuevo Scramble (Refrescar) ===

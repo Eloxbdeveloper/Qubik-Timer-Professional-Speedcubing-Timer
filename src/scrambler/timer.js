@@ -4,7 +4,8 @@ import {
   hasOpenBottomSheet,
   isTimerKeyboardBlocked,
 } from "./ui_state.js";
-import { contenedor, appendNewSolve, repaintSolveRow } from "../database/DB_render.js";
+import { contenedor, appendNewSolve, repaintSolveRow, removeSolveRow } from "../database/DB_render.js";
+import { mostrarModalConfirmacion } from "../database/confirm_modal.js";
 import { getSessionStatsCache } from "../averages/session_stats_cache.js";
 import { promedios_front } from "../averages/average_render.js";
 import { notacion, scramblePendiente } from "./scrambler_engine.js";
@@ -161,6 +162,7 @@ async function guardarSolve(timeMs, penalty, scramble) {
     appendNewSolve(solve);
     await promedios_front();
     actualizarBotonesPenalizacionMobile(solve);
+    actualizarBotonDelete(solve);
   } catch (error) {
     console.error("Error al guardar el solve:", error);
   }
@@ -197,6 +199,18 @@ export function actualizarBotonesPenalizacionMobile(solve) {
     btnPlus2.classList.remove("active-plus2");
     btnDnf.classList.remove("active-dnf");
   }
+}
+
+/* =========================================================
+   ACTUALIZAR BOTÓN DE ELIMINACIÓN DEL SOLVE ACTUAL
+   Habilita el botón solo cuando el tiempo mostrado no sea 0.00.
+========================================================= */
+export function actualizarBotonDelete(solve) {
+  const btnDelete = document.querySelector(".btn-delete-current");
+  if (!btnDelete) return;
+
+  const estaEnCero = !solve || !cronometro || cronometro.textContent === "0.00";
+  btnDelete.disabled = estaEnCero;
 }
 
 /* =========================================================
@@ -540,6 +554,7 @@ export function eventosTimer() {
     cronometro.textContent = "0.00";
     cronometro.style.color = "#f5f5f5";
     actualizarBotonesPenalizacionMobile(null);
+    actualizarBotonDelete(null);
     if (ocultar_elementos) ocultar_elementos.classList.remove("activo");
   }
 
@@ -556,6 +571,7 @@ export function eventosTimer() {
   function actualizarDisplayUltimoSolve(solve) {
     if (!cronometro) return;
     actualizarBotonesPenalizacionMobile(solve);
+    actualizarBotonDelete(solve);
     if (!solve) {
       cronometro.textContent = "0.00";
       cronometro.style.color = "#f5f5f5";
@@ -601,6 +617,40 @@ export function eventosTimer() {
     }
   }
 
+  // Solicita confirmación y elimina el solve que actualmente se muestra en el cronómetro
+  function solicitarEliminarUltimoSolve() {
+    if (corriendo || enInspeccion || presionado) return;
+    if (!cronometro || cronometro.textContent === "0.00") return;
+
+    const cache = getSessionStatsCache();
+    const lastSolve = cache.solvesNewestFirst[0];
+    if (!lastSolve) return;
+
+    mostrarModalConfirmacion({
+      titulo: "¿Eliminar tiempo?",
+      detalle: cronometro.textContent,
+      onConfirm: async () => {
+        try {
+          await getContainer().solveService.deleteSolve(lastSolve.id);
+          cache.remove(lastSolve.id);
+          removeSolveRow(lastSolve.id);
+          await promedios_front();
+
+          cronometro.textContent = "0.00";
+          cronometro.style.color = "#f5f5f5";
+          elapsedMs = 0;
+          resetPenalties();
+          actualizarBotonesPenalizacionMobile(null);
+          actualizarBotonDelete(null);
+          showToast("Tiempo eliminado", "success");
+        } catch (error) {
+          console.error("Error al eliminar tiempo:", error);
+          showToast("Error al eliminar tiempo", "error");
+        }
+      },
+    });
+  }
+
   // Enlazar botones de penalización rápidos móviles (+2 y DNF)
   const btnMobilePlus2 = document.querySelector(".btn-penalty-plus2");
   const btnMobileDnf = document.querySelector(".btn-penalty-dnf");
@@ -623,9 +673,21 @@ export function eventosTimer() {
     });
   }
 
+  // Enlazar botón de eliminar tiempo actual
+  const btnDeleteCurrent = document.querySelector(".btn-delete-current");
+  if (btnDeleteCurrent) {
+    btnDeleteCurrent.addEventListener("click", (e) => {
+      e.stopPropagation();
+      e.preventDefault();
+      if (corriendo || enInspeccion || presionado) return;
+      solicitarEliminarUltimoSolve();
+    });
+  }
+
   // Carga inicial del estado de IndexedDB al inicializar la sesión del script
   refreshManualState();
   actualizarBotonesPenalizacionMobile(null);
+  actualizarBotonDelete(null);
 
   // Intercepta de raíz el comportamiento nativo de desplazamiento en la pantalla al pulsar la barra espaciadora
   document.addEventListener(
@@ -861,6 +923,7 @@ export function eventosTimer() {
         elapsedMs = 0;
         resetPenalties();
         actualizarBotonesPenalizacionMobile(null);
+        actualizarBotonDelete(null);
       }
       return;
     }
@@ -887,6 +950,15 @@ export function eventosTimer() {
         e.preventDefault();
         togglePenaltyUltimoSolve(PENALTY.DNF);
         return;
+      }
+
+      // Delete: Eliminar tiempo actual si no está en 0.00
+      if (e.key === "Delete" || e.code === "Delete") {
+        if (cronometro && cronometro.textContent !== "0.00") {
+          e.preventDefault();
+          solicitarEliminarUltimoSolve();
+          return;
+        }
       }
     }
   });

@@ -6,6 +6,7 @@ import { getSessionStatsCache } from "../averages/session_stats_cache.js";
 import { promedios_front } from "../averages/average_render.js";
 import { getContainer } from "../core/container.js";
 import { formatTime, formatSolveDate } from "../utils/solve_format.js";
+import { mostrarModalConfirmacion } from "./confirm_modal.js";
 
 /*
   crearCard(solve, modificable)
@@ -132,12 +133,35 @@ export const crearCard = async (solve, modificable = true) => {
         btnsBottom.append(btnMas2, btnDNF, select_visualitation_card)
 
         // Evento para eliminar definitivamente el solve de la interfaz y de la base de datos
-        btnDelete.addEventListener("click", async (e) => {
-            e.target.closest(".overlay_card").remove()
-            await getContainer().solveService.deleteSolve(solve.id)
-            getSessionStatsCache().remove(solve.id)
-            removeSolveRow(solve.id)
-            await promedios_front()
+        btnDelete.addEventListener("click", (e) => {
+            e.stopPropagation();
+            mostrarModalConfirmacion({
+                titulo: "¿Eliminar tiempo?",
+                detalle: timeCard.textContent,
+                onConfirm: async () => {
+                    const cardOverlay = e.target.closest(".overlay_card");
+                    if (cardOverlay) cardOverlay.remove();
+                    const cache = getSessionStatsCache();
+                    const wasLastSolve = cache.solvesNewestFirst[0]?.id === solve.id;
+                    await getContainer().solveService.deleteSolve(solve.id);
+                    cache.remove(solve.id);
+                    removeSolveRow(solve.id);
+                    await promedios_front();
+                    if (wasLastSolve) {
+                        const crono = document.querySelector(".time");
+                        const btnDel = document.querySelector(".btn-delete-current");
+                        const btnPlus2 = document.querySelector(".btn-penalty-plus2");
+                        const btnDnf = document.querySelector(".btn-penalty-dnf");
+                        if (crono && crono.textContent !== "0.00") {
+                            crono.textContent = "0.00";
+                            crono.style.color = "#f5f5f5";
+                            if (btnDel) btnDel.disabled = true;
+                            if (btnPlus2) { btnPlus2.disabled = true; btnPlus2.classList.remove("active-plus2"); }
+                            if (btnDnf) { btnDnf.disabled = true; btnDnf.classList.remove("active-dnf"); }
+                        }
+                    }
+                }
+            });
         })
 
         // Evento para conmutar el estado de DNF (Did Not Finish) en el container

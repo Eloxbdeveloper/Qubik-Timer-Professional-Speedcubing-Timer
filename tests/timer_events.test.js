@@ -95,6 +95,7 @@ mock.module(import.meta.resolve("../src/database/DB_render.js"), {
         contenedor: touchZone,
         appendNewSolve: () => {},
         repaintSolveRow: () => {},
+        removeSolveRow: () => {},
     },
 });
 
