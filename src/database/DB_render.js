@@ -4,9 +4,7 @@ import { PENALTY, PLUS_TWO_MS } from "../domain/constants.js";
 import { formatTime, formatAverageTime } from "../utils/solve_format.js";
 import { crearCard } from "./cards_render.js";
 import { promedios_front } from "../averages/average_render.js";
-import {
-  getSessionStatsCache,
-} from "../averages/session_stats_cache.js";
+import { getSessionStatsCache } from "../averages/session_stats_cache.js";
 import { mostrarModalConfirmacion } from "./confirm_modal.js";
 
 /*
@@ -14,8 +12,8 @@ import { mostrarModalConfirmacion } from "./confirm_modal.js";
   - archivador: contenedor lateral o sección donde se listan de forma secuencial los solves.
   - contenedor: wrapper general de la aplicación donde se inyectan overlays de tipo modal (cards).
 */
-export const archivador = document.querySelector(".archivador")
-export const contenedor = document.querySelector(".contenedor")
+export const archivador = document.querySelector(".archivador");
+export const contenedor = document.querySelector(".contenedor");
 
 /** Contenedor padre de datos (.contenedor_data). */
 const contenedorData = document.querySelector(".contenedor_data");
@@ -62,13 +60,16 @@ function initToolbarAndFooter() {
     sortToggleBtn = document.createElement("button");
     sortToggleBtn.type = "button";
     sortToggleBtn.classList.add("solves_tool_btn", "btn_sort");
-    sortToggleBtn.title = "Ordenar: Más reciente primero";
-    sortToggleBtn.setAttribute("aria-label", "Ordenar tiempos");
+    sortToggleBtn.title = "Sort: Most Recent First";
+    sortToggleBtn.setAttribute(
+        "aria-label",
+        "Sort solves by Most Recent or Best to Worst",
+    );
     sortToggleBtn.innerHTML = `
         <svg class="icon_sort" viewBox="0 -960 960 960" fill="currentColor" width="16" height="16">
             <path d="M120-240v-80h240v80H120Zm0-200v-80h480v80H120Zm0-200v-80h720v80H120Z"/>
         </svg>
-        <span class="sort_label">Recientes</span>
+        <span class="sort_label">Most Recent</span>
     `;
 
     sortToggleBtn.addEventListener("click", () => {
@@ -92,8 +93,8 @@ function initToolbarAndFooter() {
     searchInput = document.createElement("input");
     searchInput.type = "text";
     searchInput.classList.add("solves_search_input");
-    searchInput.placeholder = "Buscar (ej. 8)";
-    searchInput.setAttribute("aria-label", "Buscar tiempo por número principal");
+    searchInput.placeholder = "Search (e.g., 8.23, 1:05)";
+    searchInput.setAttribute("aria-label", "Search solves by main number");
 
     searchInput.addEventListener("input", (e) => {
         searchQuery = e.target.value.trim();
@@ -115,11 +116,11 @@ function initToolbarAndFooter() {
 
     footerCountEl = document.createElement("span");
     footerCountEl.classList.add("solves_footer_count");
-    footerCountEl.textContent = "resoluciones/total: 0/0";
+    footerCountEl.textContent = "Solves / Total: 0/0";
 
     footerMeanEl = document.createElement("span");
     footerMeanEl.classList.add("solves_footer_mean");
-    footerMeanEl.textContent = "media: --";
+    footerMeanEl.textContent = "Mean: --";
 
     solvesFooter.appendChild(footerCountEl);
     solvesFooter.appendChild(footerMeanEl);
@@ -133,29 +134,29 @@ function updateSortButtonUI() {
     if (!sortToggleBtn) return;
     if (sortOrder === "best") {
         sortToggleBtn.classList.add("active");
-        sortToggleBtn.title = "Ordenar: Mejor a peor tiempo";
+        sortToggleBtn.title = "Sort: Best to Worst";
         sortToggleBtn.innerHTML = `
-            <svg class="icon_sort" viewBox="0 -960 960 960" fill="currentColor" width="16" height="16">
-                <path d="M280-400 80-600l200-200 56 57-103 103h607v80H233l103 103-56 57Zm400 400-56-57 103-103H120v-80h607L624-743l56-57 200 200-200 200Z"/>
-            </svg>
-            <span class="sort_label">Mejor a peor</span>
+<svg class="icon_sort" viewBox="0 0 512 512" fill="currentColor" width="16" height="16">
+    <path fill-rule="evenodd" d="M399 294 L370 293 L347 300 L335 308 L326 317 L317 330 L312 343 L310 352 L310 376 L312 385 L321 404 L336 420 L352 429 L370 433 L385 433 L400 430 L413 424 L419 419 L420 420 L416 436 L408 452 L403 459 L388 472 L374 477 L361 478 L351 477 L332 471 L322 502 L337 508 L354 511 L381 510 L396 506 L416 496 L430 484 L443 467 L450 454 L458 432 L462 411 L463 382 L460 360 L454 342 L445 326 L434 313 L421 303 Z M363 331 L375 326 L391 327 L404 334 L412 342 L420 355 L424 372 L423 382 L420 388 L413 395 L397 402 L380 402 L366 397 L356 388 L350 377 L348 360 L350 349 L354 341 Z M372 0 L318 52 L342 76 L360 59 L367 49 L369 49 L369 186 L321 187 L321 218 L454 218 L454 187 L407 186 L407 0 Z M119 0 L114 3 L112 8 L112 401 L56 402 L50 405 L48 413 L51 418 L141 508 L146 511 L151 511 L247 416 L248 407 L241 402 L185 401 L184 5 L182 2 L178 0 Z"/>
+</svg>
+            <span class="sort_label">Best to Worst</span>
         `;
     } else {
         sortToggleBtn.classList.remove("active");
-        sortToggleBtn.title = "Ordenar: Más reciente primero";
+        sortToggleBtn.title = "Sort: Most Recent First";
         sortToggleBtn.innerHTML = `
             <svg class="icon_sort" viewBox="0 -960 960 960" fill="currentColor" width="16" height="16">
                 <path d="M120-240v-80h240v80H120Zm0-200v-80h480v80H120Zm0-200v-80h720v80H120Z"/>
             </svg>
-            <span class="sort_label">Recientes</span>
+            <span class="sort_label">Most Recent</span>
         `;
     }
 }
 
 /**
  * Actualiza los contadores del footer:
- * resoluciones/total: válidos / total
- * media: media de la sesión
+ * Solves / Total: válidos / total
+ * Mean: media de la sesión
  */
 export function updateSolvesFooter() {
     if (!footerCountEl || !footerMeanEl) return;
@@ -164,15 +165,15 @@ export function updateSolvesFooter() {
     const times = cache.times;
     const validCount = times.filter((t) => t !== null).length;
 
-    footerCountEl.textContent = `resoluciones/total: ${validCount}/${total}`;
+    footerCountEl.textContent = `Solves / Total: ${validCount}/${total}`;
 
     const stats = cache.getStats();
     if (stats.sessionMean === null || total === 0) {
-        footerMeanEl.textContent = "media: --";
+        footerMeanEl.textContent = "Mean: --";
     } else if (stats.sessionMean === "DNF") {
-        footerMeanEl.textContent = "media: DNF";
+        footerMeanEl.textContent = "Mean: DNF";
     } else {
-        footerMeanEl.textContent = `media: ${formatAverageTime(stats.sessionMean)}`;
+        footerMeanEl.textContent = `Mean: ${formatAverageTime(stats.sessionMean)}`;
     }
 }
 
@@ -207,7 +208,10 @@ function getProcessedSolves() {
             const mainNumber = parts[0]; // "8", "1:05", "0"
             const normalizedSearch = searchQuery.replace(/^0+/, "") || "0";
             const normalizedMain = mainNumber.replace(/^0+/, "") || "0";
-            return normalizedMain === normalizedSearch || formatted.startsWith(searchQuery);
+            return (
+                normalizedMain === normalizedSearch ||
+                formatted.startsWith(searchQuery)
+            );
         });
     }
 
@@ -235,41 +239,41 @@ function getProcessedSolves() {
 function createRow(globalIdx, solve) {
     if (archivador) archivador.classList.remove("vacio");
 
-    const data = document.createElement("DIV")
-    const record = document.createElement("DIV")
-    const indice = document.createElement("SPAN")
-    const time = document.createElement("SPAN")
-    const btns = document.createElement("DIV")
-    const btn1 = document.createElement("BUTTON") // +2
-    const btn2 = document.createElement("BUTTON") // DNF
-    const btn3 = document.createElement("BUTTON") // Delete
+    const data = document.createElement("DIV");
+    const record = document.createElement("DIV");
+    const indice = document.createElement("SPAN");
+    const time = document.createElement("SPAN");
+    const btns = document.createElement("DIV");
+    const btn1 = document.createElement("BUTTON"); // +2
+    const btn2 = document.createElement("BUTTON"); // DNF
+    const btn3 = document.createElement("BUTTON"); // Delete
 
-    data.classList.add("data")
-    data.dataset.solveId = solve.id
-    record.classList.add("record")
-    indice.classList.add("indice")
-    time.classList.add("tiempo")
-    btns.classList.add("btns")
+    data.classList.add("data");
+    data.dataset.solveId = solve.id;
+    record.classList.add("record");
+    indice.classList.add("indice");
+    time.classList.add("tiempo");
+    btns.classList.add("btns");
 
-    btn1.classList.add("mini_btn", "masdos")
-    btn2.classList.add("mini_btn", "dnf")
-    btn3.classList.add("mini_btn", "delete")
+    btn1.classList.add("mini_btn", "masdos");
+    btn2.classList.add("mini_btn", "dnf");
+    btn3.classList.add("mini_btn", "delete");
 
-    btns.appendChild(btn1)
-    btns.appendChild(btn2)
-    btns.appendChild(btn3)
+    btns.appendChild(btn1);
+    btns.appendChild(btn2);
+    btns.appendChild(btn3);
 
-    record.appendChild(indice)
-    record.appendChild(time)
+    record.appendChild(indice);
+    record.appendChild(time);
 
-    data.appendChild(record)
-    data.appendChild(btns)
+    data.appendChild(record);
+    data.appendChild(btns);
 
-    btn1.textContent = "+2"
-    btn2.textContent = "DNF"
-    btn3.textContent = "X"
+    btn1.textContent = "+2";
+    btn2.textContent = "DNF";
+    btn3.textContent = "X";
 
-    indice.textContent = globalIdx + ".  "
+    indice.textContent = globalIdx + ".  ";
 
     let currentSolve = solve;
 
@@ -280,82 +284,111 @@ function createRow(globalIdx, solve) {
         }
         const penaltyActual = currentSolve.penalty.value;
         if (penaltyActual === PENALTY.DNF) {
-            time.textContent = "DNF"
-            time.style.color = "red"
-            btn2.style.color = "red"
-            btn1.style.color = ""
+            time.textContent = "DNF";
+            time.style.color = "red";
+            btn2.style.color = "red";
+            btn1.style.color = "";
         } else if (penaltyActual === PENALTY.PLUS_TWO) {
-            time.textContent = formatTime(currentSolve.timeMs + PLUS_TWO_MS)
-            time.style.color = "orange"
-            btn1.style.color = "orange"
-            btn2.style.color = ""
+            time.textContent = formatTime(currentSolve.timeMs + PLUS_TWO_MS);
+            time.style.color = "orange";
+            btn1.style.color = "orange";
+            btn2.style.color = "";
         } else {
-            time.textContent = formatTime(currentSolve.timeMs)
-            time.style.color = ""
-            btn1.style.color = ""
-            btn2.style.color = ""
+            time.textContent = formatTime(currentSolve.timeMs);
+            time.style.color = "";
+            btn1.style.color = "";
+            btn2.style.color = "";
         }
         updateSolvesFooter();
-    }
-    pintar()
+    };
+    pintar();
 
-    rowPainters.set(currentSolve.id, pintar)
+    rowPainters.set(currentSolve.id, pintar);
 
     btn3.addEventListener("click", (e) => {
         e.stopPropagation();
         mostrarModalConfirmacion({
-            titulo: "¿Eliminar tiempo?",
+            titulo: "Delete time?",
             detalle: time.textContent,
             onConfirm: async () => {
                 const cache = getSessionStatsCache();
-                const wasLastSolve = cache.solvesNewestFirst[0]?.id === currentSolve.id;
+                const wasLastSolve =
+                    cache.solvesNewestFirst[0]?.id === currentSolve.id;
                 await getContainer().solveService.deleteSolve(currentSolve.id);
                 await refreshSolveList();
                 if (wasLastSolve) {
                     const crono = document.querySelector(".time");
-                    const btnDel = document.querySelector(".btn-delete-current");
-                    const btnPlus2 = document.querySelector(".btn-penalty-plus2");
+                    const btnDel = document.querySelector(
+                        ".btn-delete-current",
+                    );
+                    const btnPlus2 =
+                        document.querySelector(".btn-penalty-plus2");
                     const btnDnf = document.querySelector(".btn-penalty-dnf");
                     if (crono && crono.textContent !== "0.00") {
                         crono.textContent = "0.00";
                         crono.style.color = "#f5f5f5";
                         if (btnDel) btnDel.disabled = true;
-                        if (btnPlus2) { btnPlus2.disabled = true; btnPlus2.classList.remove("active-plus2"); }
-                        if (btnDnf) { btnDnf.disabled = true; btnDnf.classList.remove("active-dnf"); }
+                        if (btnPlus2) {
+                            btnPlus2.disabled = true;
+                            btnPlus2.classList.remove("active-plus2");
+                        }
+                        if (btnDnf) {
+                            btnDnf.disabled = true;
+                            btnDnf.classList.remove("active-dnf");
+                        }
                     }
                 }
-            }
+            },
         });
-    })
+    });
 
     btn2.addEventListener("click", async () => {
-        const fresh = getSessionStatsCache().getById(currentSolve.id) ?? currentSolve;
-        const nextPenalty = fresh.penalty.value === PENALTY.DNF ? PENALTY.NONE : PENALTY.DNF;
-        await getContainer().solveService.updatePenalty(currentSolve.id, nextPenalty)
-        const updated = getSessionStatsCache().updatePenalty(currentSolve.id, nextPenalty)
-        if (updated) currentSolve = updated
-        pintar()
-        await promedios_front()
-        updateSolvesFooter()
-    })
+        const fresh =
+            getSessionStatsCache().getById(currentSolve.id) ?? currentSolve;
+        const nextPenalty =
+            fresh.penalty.value === PENALTY.DNF ? PENALTY.NONE : PENALTY.DNF;
+        await getContainer().solveService.updatePenalty(
+            currentSolve.id,
+            nextPenalty,
+        );
+        const updated = getSessionStatsCache().updatePenalty(
+            currentSolve.id,
+            nextPenalty,
+        );
+        if (updated) currentSolve = updated;
+        pintar();
+        await promedios_front();
+        updateSolvesFooter();
+    });
 
     btn1.addEventListener("click", async () => {
-        const fresh = getSessionStatsCache().getById(currentSolve.id) ?? currentSolve;
-        const nextPenalty = fresh.penalty.value === PENALTY.PLUS_TWO ? PENALTY.NONE : PENALTY.PLUS_TWO;
-        await getContainer().solveService.updatePenalty(currentSolve.id, nextPenalty)
-        const updated = getSessionStatsCache().updatePenalty(currentSolve.id, nextPenalty)
-        if (updated) currentSolve = updated
-        pintar()
-        await promedios_front()
-        updateSolvesFooter()
-    })
+        const fresh =
+            getSessionStatsCache().getById(currentSolve.id) ?? currentSolve;
+        const nextPenalty =
+            fresh.penalty.value === PENALTY.PLUS_TWO
+                ? PENALTY.NONE
+                : PENALTY.PLUS_TWO;
+        await getContainer().solveService.updatePenalty(
+            currentSolve.id,
+            nextPenalty,
+        );
+        const updated = getSessionStatsCache().updatePenalty(
+            currentSolve.id,
+            nextPenalty,
+        );
+        if (updated) currentSolve = updated;
+        pintar();
+        await promedios_front();
+        updateSolvesFooter();
+    });
 
     time.addEventListener("click", async () => {
-        const fresh = getSessionStatsCache().getById(currentSolve.id) ?? currentSolve;
-        await crearCard(fresh, true)
-    })
+        const fresh =
+            getSessionStatsCache().getById(currentSolve.id) ?? currentSolve;
+        await crearCard(fresh, true);
+    });
 
-    return data
+    return data;
 }
 
 /*
@@ -363,14 +396,14 @@ function createRow(globalIdx, solve) {
   Crea el botón "Ver más" que carga bloques de solves más antiguos.
 */
 function createLoadMoreButton() {
-    const button = document.createElement("button")
-    button.classList.add("archivador-load-more")
-    button.type = "button"
-    button.textContent = "Ver más"
+    const button = document.createElement("button");
+    button.classList.add("archivador-load-more");
+    button.type = "button";
+    button.textContent = "Ver más";
     button.addEventListener("click", () => {
-        renderOlderChunk()
-    })
-    return button
+        renderOlderChunk();
+    });
+    return button;
 }
 
 /*
@@ -378,23 +411,24 @@ function createLoadMoreButton() {
   Muestra u oculta el botón "Ver más" según cuántas filas queden por renderizar.
 */
 function updateLoadMoreButton(totalItems = null) {
-    const itemsCount = totalItems !== null ? totalItems : getProcessedSolves().length;
+    const itemsCount =
+        totalItems !== null ? totalItems : getProcessedSolves().length;
     const remaining = itemsCount - renderedCount;
 
     if (remaining <= 0) {
         if (loadMoreButton && loadMoreButton.parentNode) {
-            loadMoreButton.remove()
+            loadMoreButton.remove();
         }
-        loadMoreButton = null
-        return
+        loadMoreButton = null;
+        return;
     }
 
     if (!loadMoreButton) {
-        loadMoreButton = createLoadMoreButton()
-        archivador.appendChild(loadMoreButton)
+        loadMoreButton = createLoadMoreButton();
+        archivador.appendChild(loadMoreButton);
     }
 
-    loadMoreButton.textContent = `Ver más (${remaining} restantes)`
+    loadMoreButton.textContent = `Ver más (${remaining} restantes)`;
 }
 
 /*
@@ -403,13 +437,13 @@ function updateLoadMoreButton(totalItems = null) {
 */
 function renumberVisibleRows() {
     if (sortOrder !== "default" || searchQuery) return;
-    const cache = getSessionStatsCache()
-    const rows = archivador.querySelectorAll(".data")
+    const cache = getSessionStatsCache();
+    const rows = archivador.querySelectorAll(".data");
     rows.forEach((row, position) => {
-        const globalIdx = cache.count - position
-        const indice = row.querySelector(".indice")
-        if (indice) indice.textContent = globalIdx + ".  "
-    })
+        const globalIdx = cache.count - position;
+        const indice = row.querySelector(".indice");
+        if (indice) indice.textContent = globalIdx + ".  ";
+    });
 }
 
 /*
@@ -417,13 +451,13 @@ function renumberVisibleRows() {
   Renderiza un bloque de items contiguos `{ solve, globalIdx }`.
 */
 function renderRows(items) {
-    const fragment = document.createDocumentFragment()
+    const fragment = document.createDocumentFragment();
     for (let i = 0; i < items.length; i++) {
-        const row = createRow(items[i].globalIdx, items[i].solve)
-        fragment.appendChild(row)
+        const row = createRow(items[i].globalIdx, items[i].solve);
+        fragment.appendChild(row);
     }
-    archivador.appendChild(fragment)
-    renderedCount += items.length
+    archivador.appendChild(fragment);
+    renderedCount += items.length;
 }
 
 /*
@@ -431,19 +465,19 @@ function renderRows(items) {
   Renderiza las WINDOW_SIZE filas iniciales aplicando ordenamiento y filtro.
 */
 function renderInitialWindow() {
-    if (!archivador) return
-    archivador.innerHTML = ""
-    rowPainters.clear()
-    renderedCount = 0
-    loadMoreButton = null
+    if (!archivador) return;
+    archivador.innerHTML = "";
+    rowPainters.clear();
+    renderedCount = 0;
+    loadMoreButton = null;
 
     initToolbarAndFooter();
 
     const processed = getProcessedSolves();
     if (processed.length === 0) {
-        verificarEstadoVacio()
-        updateSolvesFooter()
-        return
+        verificarEstadoVacio();
+        updateSolvesFooter();
+        return;
     }
 
     const chunk = processed.slice(0, WINDOW_SIZE);
@@ -458,10 +492,10 @@ function renderInitialWindow() {
   Carga y renderiza el siguiente bloque de solves según el orden y filtro activos.
 */
 function renderOlderChunk() {
-    if (!archivador) return
+    if (!archivador) return;
     const processed = getProcessedSolves();
     const chunk = processed.slice(renderedCount, renderedCount + CHUNK_SIZE);
-    if (chunk.length === 0) return
+    if (chunk.length === 0) return;
 
     renderRows(chunk);
     updateLoadMoreButton(processed.length);
@@ -505,7 +539,7 @@ export async function refreshSolveList() {
   Asume que el solve ya está persistido y en el caché.
 */
 export function appendNewSolve(solve) {
-    if (!archivador) return
+    if (!archivador) return;
 
     // Si hay ordenamiento no por defecto o hay búsqueda, re-renderizamos la ventana inicial
     if (sortOrder !== "default" || searchQuery) {
@@ -513,16 +547,16 @@ export function appendNewSolve(solve) {
         return;
     }
 
-    const cache = getSessionStatsCache()
-    const row = createRow(cache.count, solve)
-    archivador.prepend(row)
-    renderedCount++
+    const cache = getSessionStatsCache();
+    const row = createRow(cache.count, solve);
+    archivador.prepend(row);
+    renderedCount++;
 
-    archivador.scrollTop = 0
-    renumberVisibleRows()
-    updateLoadMoreButton()
-    verificarEstadoVacio()
-    updateSolvesFooter()
+    archivador.scrollTop = 0;
+    renumberVisibleRows();
+    updateLoadMoreButton();
+    verificarEstadoVacio();
+    updateSolvesFooter();
 }
 
 /*
@@ -530,22 +564,22 @@ export function appendNewSolve(solve) {
   Elimina la fila del DOM y renumerá. Usado para borrados directos.
 */
 export function removeSolveRow(id) {
-    if (!archivador) return
+    if (!archivador) return;
 
     if (sortOrder !== "default" || searchQuery) {
         renderInitialWindow();
         return;
     }
 
-    const row = archivador.querySelector(`.data[data-solve-id="${id}"]`)
+    const row = archivador.querySelector(`.data[data-solve-id="${id}"]`);
     if (row) {
-        row.remove()
-        renderedCount--
-        rowPainters.delete(id)
-        renumberVisibleRows()
-        updateLoadMoreButton()
-        verificarEstadoVacio()
-        updateSolvesFooter()
+        row.remove();
+        renderedCount--;
+        rowPainters.delete(id);
+        renumberVisibleRows();
+        updateLoadMoreButton();
+        verificarEstadoVacio();
+        updateSolvesFooter();
     }
 }
 
@@ -554,44 +588,45 @@ export function removeSolveRow(id) {
   Fuerza el repintado de una fila existente (útil cuando se edita desde el modal).
 */
 export function repaintSolveRow(id) {
-    const painter = rowPainters.get(id)
+    const painter = rowPainters.get(id);
     if (painter) {
-        painter()
+        painter();
     } else if (archivador) {
-        const row = archivador.querySelector(`.data[data-solve-id="${id}"]`)
+        const row = archivador.querySelector(`.data[data-solve-id="${id}"]`);
         if (row) {
-            const solve = getSessionStatsCache().getById(id)
+            const solve = getSessionStatsCache().getById(id);
             if (solve) {
-                const timeEl = row.querySelector(".tiempo")
-                const btn1 = row.querySelector(".masdos")
-                const btn2 = row.querySelector(".dnf")
+                const timeEl = row.querySelector(".tiempo");
+                const btn1 = row.querySelector(".masdos");
+                const btn2 = row.querySelector(".dnf");
                 if (timeEl) {
-                    const penalty = solve.penalty.value
+                    const penalty = solve.penalty.value;
                     if (penalty === PENALTY.DNF) {
-                        timeEl.textContent = "DNF"
-                        timeEl.style.color = "red"
-                        if (btn2) btn2.style.color = "red"
-                        if (btn1) btn1.style.color = ""
+                        timeEl.textContent = "DNF";
+                        timeEl.style.color = "red";
+                        if (btn2) btn2.style.color = "red";
+                        if (btn1) btn1.style.color = "";
                     } else if (penalty === PENALTY.PLUS_TWO) {
-                        timeEl.textContent = formatTime(solve.timeMs + PLUS_TWO_MS)
-                        timeEl.style.color = "orange"
-                        if (btn1) btn1.style.color = "orange"
-                        if (btn2) btn2.style.color = ""
+                        timeEl.textContent = formatTime(
+                            solve.timeMs + PLUS_TWO_MS,
+                        );
+                        timeEl.style.color = "orange";
+                        if (btn1) btn1.style.color = "orange";
+                        if (btn2) btn2.style.color = "";
                     } else {
-                        timeEl.textContent = formatTime(solve.timeMs)
-                        timeEl.style.color = ""
-                        if (btn1) btn1.style.color = ""
-                        if (btn2) btn2.style.color = ""
+                        timeEl.textContent = formatTime(solve.timeMs);
+                        timeEl.style.color = "";
+                        if (btn1) btn1.style.color = "";
+                        if (btn2) btn2.style.color = "";
                     }
                 }
             }
         }
     }
-    updateSolvesFooter()
+    updateSolvesFooter();
 }
 
 // Inicializar la estructura
-initToolbarAndFooter()
-verificarEstadoVacio()
-updateSolvesFooter()
-
+initToolbarAndFooter();
+verificarEstadoVacio();
+updateSolvesFooter();

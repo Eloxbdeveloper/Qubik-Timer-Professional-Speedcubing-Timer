@@ -1,6 +1,10 @@
 import { getCombo } from "../sessions/sessions.js";
 import { comboLabel } from "../sessions/combo.js";
-import { getScrambleConfig, PENALTY, PLUS_TWO_MS } from "../domain/constants.js";
+import {
+    getScrambleConfig,
+    PENALTY,
+    PLUS_TWO_MS,
+} from "../domain/constants.js";
 import { contenedor, removeSolveRow, repaintSolveRow } from "./DB_render.js";
 import { getSessionStatsCache } from "../averages/session_stats_cache.js";
 import { promedios_front } from "../averages/average_render.js";
@@ -25,68 +29,70 @@ async function obtenerVisualizacion() {
 }
 
 export const crearCard = async (solve, modificable = true) => {
-
     // Contenedor principal de fondo oscuro (modal/overlay)
-    const overlayCard = document.createElement("div")
-    overlayCard.classList.add("overlay_card")
+    const overlayCard = document.createElement("div");
+    overlayCard.classList.add("overlay_card");
 
     // Contenedor físico de la tarjeta
-    const card = document.createElement("div")
-    card.classList.add("card")
-    overlayCard.appendChild(card)
+    const card = document.createElement("div");
+    card.classList.add("card");
+    overlayCard.appendChild(card);
 
     // Fila superior para botones de control rápido (Cerrar, Borrar, Copiar)
-    const btnsTop = document.createElement("div")
-    btnsTop.classList.add("btns_card_top")
+    const btnsTop = document.createElement("div");
+    btnsTop.classList.add("btns_card_top");
 
     // Botón para copiar la combinación del scramble al portapapeles
-    const btnCopy = document.createElement("button")
-    btnCopy.classList.add("btn_card_start")
-    btnCopy.textContent = "Copy Scramble"
+    const btnCopy = document.createElement("button");
+    btnCopy.classList.add("btn_card_start");
+    btnCopy.textContent = "Copy Scramble";
 
     // Botón para cerrar la modal de la tarjeta
-    const btnClose = document.createElement("button")
-    btnClose.classList.add("btn_card_start","close_card")
-    btnClose.textContent = "x"
-    btnClose.style.padding="20px 0px"
+    const btnClose = document.createElement("button");
+    btnClose.classList.add("btn_card_start", "close_card");
+    btnClose.textContent = "x";
+    btnClose.style.padding = "20px 0px";
 
-    btnsTop.append(btnCopy)
-    card.appendChild(btnsTop)
+    btnsTop.append(btnCopy);
+    card.appendChild(btnsTop);
 
     // Sección central que agrupa la información principal y el tiempo del solve
-    const optionsCard = document.createElement("div")
-    optionsCard.classList.add("options_card")
+    const optionsCard = document.createElement("div");
+    optionsCard.classList.add("options_card");
 
-    const timeCard = document.createElement("span")
-    timeCard.classList.add("time_card")
+    const timeCard = document.createElement("span");
+    timeCard.classList.add("time_card");
 
-    optionsCard.appendChild(timeCard)
+    optionsCard.appendChild(timeCard);
 
     // Fila inferior para etiquetas y botones de penalizaciones directas
-    const btnsBottom = document.createElement("div")
-    btnsBottom.classList.add("btn_card_bottom")
+    const btnsBottom = document.createElement("div");
+    btnsBottom.classList.add("btn_card_bottom");
 
     // Etiqueta indicadora del tipo de cubo (ej. "3x3")
-    const btn3x3 = document.createElement("button")
-    btn3x3.classList.add("btn_card_end", "masdos")
-    btn3x3.textContent = comboLabel(solve.event, solve.modality)
+    const btn3x3 = document.createElement("button");
+    btn3x3.classList.add("btn_card_end", "masdos");
+    btn3x3.textContent = comboLabel(solve.event, solve.modality);
 
-    btnsBottom.append(btn3x3)
+    btnsBottom.append(btn3x3);
 
     // Declaramos el select fuera del bloque `if` para que esté disponible al configurar el twisty-player
-    const select_visualitation_card = document.createElement("select")
-    select_visualitation_card.classList.add("btn_card_start", "select_visualitation_card")
+    const select_visualitation_card = document.createElement("select");
+    select_visualitation_card.classList.add(
+        "btn_card_start",
+        "select_visualitation_card",
+    );
 
-    const select_option_2D = document.createElement("option")
-    const select_option_3D = document.createElement("option")
-    select_option_2D.classList.add("option_select")
-    select_option_3D.classList.add("option_select")
-    select_option_2D.value = "2D"
-    select_option_2D.textContent = "2D"
-    select_option_3D.value = "3D"
-    select_option_3D.textContent = "3D"
+    const select_option_2D = document.createElement("option");
+    const select_option_3D = document.createElement("option");
+    select_option_2D.classList.add("option_select");
+    select_option_3D.classList.add("option_select");
+    select_option_2D.value = "2D";
+    select_option_2D.textContent = "2D";
+    select_option_3D.value = "3D";
+    select_option_3D.textContent = "3D";
 
-    select_visualitation_card.append(select_option_2D, select_option_3D)
+    select_visualitation_card.append(select_option_2D, select_option_3D);
 
     // Recupera la preferencia de visualización de la configuración global (default "2D")
     const preferenciaGlobal = await obtenerVisualizacion();
@@ -95,125 +101,152 @@ export const crearCard = async (solve, modificable = true) => {
     // Penalización vigente de la tarjeta (se conmuta en memoria antes de persistir)
     let penaltyActual = solve.penalty.value;
 
-    const btnMas2 = document.createElement("button")
-    btnMas2.classList.add("btn_card_end", "masdos")
-    btnMas2.textContent = "+2"
+    const btnMas2 = document.createElement("button");
+    btnMas2.classList.add("btn_card_end", "masdos");
+    btnMas2.textContent = "+2";
 
-    const btnDNF = document.createElement("button")
-    btnDNF.classList.add("btn_card_end", "dnf")
-    btnDNF.textContent = "DNF"
+    const btnDNF = document.createElement("button");
+    btnDNF.classList.add("btn_card_end", "dnf");
+    btnDNF.textContent = "DNF";
 
-    const btnDelete = document.createElement("button")
-    btnDelete.classList.add("btn_card_start", "delete")
-    btnDelete.textContent = "Delete"
+    const btnDelete = document.createElement("button");
+    btnDelete.classList.add("btn_card_start", "delete");
+    btnDelete.textContent = "Delete";
 
     // Pintado reactivo del tiempo y de los botones de penalización según el estado vigente
     const pintarCard = () => {
         if (penaltyActual === PENALTY.DNF) {
-            timeCard.textContent = "DNF"
-            btnDNF.style.backgroundColor = "red"
-            btnMas2.style.backgroundColor = "rgba(255, 255, 255, 0.05)"
+            timeCard.textContent = "DNF";
+            btnDNF.style.backgroundColor = "red";
+            btnMas2.style.backgroundColor = "rgba(255, 255, 255, 0.05)";
         } else if (penaltyActual === PENALTY.PLUS_TWO) {
-            timeCard.textContent = formatTime(solve.timeMs + PLUS_TWO_MS) + "+"
-            btnMas2.style.backgroundColor = "orange"
-            btnDNF.style.backgroundColor = "rgba(255, 255, 255, 0.05)"
+            timeCard.textContent = formatTime(solve.timeMs + PLUS_TWO_MS) + "+";
+            btnMas2.style.backgroundColor = "orange";
+            btnDNF.style.backgroundColor = "rgba(255, 255, 255, 0.05)";
         } else {
-            timeCard.textContent = formatTime(solve.timeMs)
-            btnMas2.style.backgroundColor = "rgba(255, 255, 255, 0.05)"
-            btnDNF.style.backgroundColor = "rgba(255, 255, 255, 0.05)"
+            timeCard.textContent = formatTime(solve.timeMs);
+            btnMas2.style.backgroundColor = "rgba(255, 255, 255, 0.05)";
+            btnDNF.style.backgroundColor = "rgba(255, 255, 255, 0.05)";
         }
-    }
-    pintarCard()
+    };
+    pintarCard();
 
     // Si la tarjeta permite modificaciones (por defecto sí), se inyectan opciones de edición y borrado
-    if(modificable!=false){
-        btnClose.style.padding="20px"
-        
-        btnsTop.append(btnDelete)
-        btnsBottom.append(btnMas2, btnDNF, select_visualitation_card)
+    if (modificable != false) {
+        btnClose.style.padding = "20px";
+
+        btnsTop.append(btnDelete);
+        btnsBottom.append(btnMas2, btnDNF, select_visualitation_card);
 
         // Evento para eliminar definitivamente el solve de la interfaz y de la base de datos
         btnDelete.addEventListener("click", (e) => {
             e.stopPropagation();
             mostrarModalConfirmacion({
-                titulo: "¿Eliminar tiempo?",
+                titulo: "Delete time?",
                 detalle: timeCard.textContent,
                 onConfirm: async () => {
                     const cardOverlay = e.target.closest(".overlay_card");
                     if (cardOverlay) cardOverlay.remove();
                     const cache = getSessionStatsCache();
-                    const wasLastSolve = cache.solvesNewestFirst[0]?.id === solve.id;
+                    const wasLastSolve =
+                        cache.solvesNewestFirst[0]?.id === solve.id;
                     await getContainer().solveService.deleteSolve(solve.id);
                     cache.remove(solve.id);
                     removeSolveRow(solve.id);
                     await promedios_front();
                     if (wasLastSolve) {
                         const crono = document.querySelector(".time");
-                        const btnDel = document.querySelector(".btn-delete-current");
-                        const btnPlus2 = document.querySelector(".btn-penalty-plus2");
-                        const btnDnf = document.querySelector(".btn-penalty-dnf");
+                        const btnDel = document.querySelector(
+                            ".btn-delete-current",
+                        );
+                        const btnPlus2 =
+                            document.querySelector(".btn-penalty-plus2");
+                        const btnDnf =
+                            document.querySelector(".btn-penalty-dnf");
                         if (crono && crono.textContent !== "0.00") {
                             crono.textContent = "0.00";
                             crono.style.color = "#f5f5f5";
                             if (btnDel) btnDel.disabled = true;
-                            if (btnPlus2) { btnPlus2.disabled = true; btnPlus2.classList.remove("active-plus2"); }
-                            if (btnDnf) { btnDnf.disabled = true; btnDnf.classList.remove("active-dnf"); }
+                            if (btnPlus2) {
+                                btnPlus2.disabled = true;
+                                btnPlus2.classList.remove("active-plus2");
+                            }
+                            if (btnDnf) {
+                                btnDnf.disabled = true;
+                                btnDnf.classList.remove("active-dnf");
+                            }
                         }
                     }
-                }
+                },
             });
-        })
+        });
 
         // Evento para conmutar el estado de DNF (Did Not Finish) en el container
         btnDNF.addEventListener("click", async () => {
-            penaltyActual = penaltyActual === PENALTY.DNF ? PENALTY.NONE : PENALTY.DNF
-            await getContainer().solveService.updatePenalty(solve.id, penaltyActual)
-            const updated = getSessionStatsCache().updatePenalty(solve.id, penaltyActual)
-            if (updated) solve = updated
-            pintarCard()
-            repaintSolveRow(solve.id)
-            await promedios_front()
-        })
+            penaltyActual =
+                penaltyActual === PENALTY.DNF ? PENALTY.NONE : PENALTY.DNF;
+            await getContainer().solveService.updatePenalty(
+                solve.id,
+                penaltyActual,
+            );
+            const updated = getSessionStatsCache().updatePenalty(
+                solve.id,
+                penaltyActual,
+            );
+            if (updated) solve = updated;
+            pintarCard();
+            repaintSolveRow(solve.id);
+            await promedios_front();
+        });
 
         // Evento para conmutar la penalización de +2 segundos en el container
         btnMas2.addEventListener("click", async () => {
-            penaltyActual = penaltyActual === PENALTY.PLUS_TWO ? PENALTY.NONE : PENALTY.PLUS_TWO
-            await getContainer().solveService.updatePenalty(solve.id, penaltyActual)
-            const updated = getSessionStatsCache().updatePenalty(solve.id, penaltyActual)
-            if (updated) solve = updated
-            pintarCard()
-            repaintSolveRow(solve.id)
-            await promedios_front()
-        })
+            penaltyActual =
+                penaltyActual === PENALTY.PLUS_TWO
+                    ? PENALTY.NONE
+                    : PENALTY.PLUS_TWO;
+            await getContainer().solveService.updatePenalty(
+                solve.id,
+                penaltyActual,
+            );
+            const updated = getSessionStatsCache().updatePenalty(
+                solve.id,
+                penaltyActual,
+            );
+            if (updated) solve = updated;
+            pintarCard();
+            repaintSolveRow(solve.id);
+            await promedios_front();
+        });
     } else {
         // Si no es modificable, agregamos el select directamente a btnsBottom para que se vea igual
-        btnsBottom.append(select_visualitation_card)
+        btnsBottom.append(select_visualitation_card);
     }
-    
-    btnsTop.append(btnClose)
-    optionsCard.appendChild(btnsBottom)
+
+    btnsTop.append(btnClose);
+    optionsCard.appendChild(btnsBottom);
 
     // Agrega la fecha de realización del solve a la tarjeta
-    const dateCard = document.createElement("span")
-    dateCard.classList.add("date_card")
-    dateCard.textContent = formatSolveDate(solve.createdAt)
-    optionsCard.appendChild(dateCard)
+    const dateCard = document.createElement("span");
+    dateCard.classList.add("date_card");
+    dateCard.textContent = formatSolveDate(solve.createdAt);
+    optionsCard.appendChild(dateCard);
 
-    card.appendChild(optionsCard)
+    card.appendChild(optionsCard);
 
     // Sección para la representación visual y textual del estado del cubo
-    const scrambleCard = document.createElement("div")
-    scrambleCard.classList.add("scramble_card")
+    const scrambleCard = document.createElement("div");
+    scrambleCard.classList.add("scramble_card");
 
-    const cuboCard = document.createElement("div")
-    cuboCard.classList.add("cubo_card")
+    const cuboCard = document.createElement("div");
+    cuboCard.classList.add("cubo_card");
 
-    const mini_cubo = document.createElement("div")
-    mini_cubo.classList.add("mini_cubo")
+    const mini_cubo = document.createElement("div");
+    mini_cubo.classList.add("mini_cubo");
 
-    const twistyplayer = document.createElement("twisty-player")
-    twistyplayer.classList.add("cube_image")
-   
+    const twistyplayer = document.createElement("twisty-player");
+    twistyplayer.classList.add("cube_image");
+
     // Configuración del puzzle a partir del combo activo [evento, modalidad]
     const { event, modality } = getCombo();
     const config = getScrambleConfig(event, modality);
@@ -228,13 +261,13 @@ export const crearCard = async (solve, modificable = true) => {
         card.classList.add("big-cube");
     }
 
-    twistyplayer.setAttribute("puzzle", puzzleId)
+    twistyplayer.setAttribute("puzzle", puzzleId);
     // Aplica la preferencia global recuperada directamente al reproductor de esta carta
     twistyplayer.setAttribute("visualization", preferenciaGlobal);
-    twistyplayer.setAttribute("alg", solve.scramble)
-    twistyplayer.setAttribute("background", "none")
-    twistyplayer.setAttribute("control-panel", "none")
-    twistyplayer.setAttribute("hint-facelets", "none")
+    twistyplayer.setAttribute("alg", solve.scramble);
+    twistyplayer.setAttribute("background", "none");
+    twistyplayer.setAttribute("control-panel", "none");
+    twistyplayer.setAttribute("hint-facelets", "none");
 
     // Evento para actualizar la preferencia global en la configuración y sincronizar
     // el selector principal (cubo) junto con las cartas abiertas
@@ -242,55 +275,62 @@ export const crearCard = async (solve, modificable = true) => {
         const nuevoValor = e.target.value; // "2D" o "3D"
         // Persiste la preferencia en la configuración global
         const config = await getContainer().settingsService.getConfig();
-        await getContainer().settingsService.setConfig({ ...config, visualization: nuevoValor });
+        await getContainer().settingsService.setConfig({
+            ...config,
+            visualization: nuevoValor,
+        });
 
         // Sincroniza el cubo principal y los visualizadores de las cartas abiertas actualmente
         const cubePrincipal = document.querySelector(".cubo .cube_image");
         if (cubePrincipal) cubePrincipal.visualization = nuevoValor;
 
         // Sincroniza los selectores y visualizadores de las cartas abiertas actualmente
-        document.querySelectorAll(".select_visualitation_card").forEach(sel => {
-            sel.value = nuevoValor;
-        });
-        document.querySelectorAll(".overlay_card twisty-player").forEach(tp => {
-            tp.visualization = nuevoValor;
-        });
+        document
+            .querySelectorAll(".select_visualitation_card")
+            .forEach((sel) => {
+                sel.value = nuevoValor;
+            });
+        document
+            .querySelectorAll(".overlay_card twisty-player")
+            .forEach((tp) => {
+                tp.visualization = nuevoValor;
+            });
     });
 
-    mini_cubo.appendChild(twistyplayer)
-    cuboCard.appendChild(mini_cubo)
+    mini_cubo.appendChild(twistyplayer);
+    cuboCard.appendChild(mini_cubo);
 
     // Texto plano que muestra la secuencia de movimientos (scramble)
-    const pCombination = document.createElement("p")
-    pCombination.classList.add("combination_card")
-    pCombination.textContent = solve.scramble
+    const pCombination = document.createElement("p");
+    pCombination.classList.add("combination_card");
+    pCombination.textContent = solve.scramble;
 
-    cuboCard.appendChild(pCombination)
-    scrambleCard.appendChild(cuboCard)
-    card.appendChild(scrambleCard)
+    cuboCard.appendChild(pCombination);
+    scrambleCard.appendChild(cuboCard);
+    card.appendChild(scrambleCard);
 
     // Inserta la modal completamente estructurada en el contenedor principal del DOM
-    contenedor.appendChild(overlayCard)
+    contenedor.appendChild(overlayCard);
 
     // Evento de cierre manual al pulsar el botón 'x'
     btnClose.addEventListener("click", (e) => {
-        e.target.closest(".overlay_card").remove()
-    })
+        e.target.closest(".overlay_card").remove();
+    });
 
     // Cierre al hacer click fuera de la tarjeta (sobre el fondo del overlay)
     // stopPropagation evita que el clic cierre capas inferiores (.fila_front.open, .promedios.expanded)
     overlayCard.addEventListener("click", (e) => {
         if (e.target === overlayCard) overlayCard.remove();
         e.stopPropagation();
-    })
+    });
 
     // Evento para copiar el texto del scramble y disparar una animación de confirmación temporal
-    btnCopy.addEventListener("click",()=>{
+    btnCopy.addEventListener("click", () => {
         navigator.clipboard.writeText(solve.scramble);
         btnCopy.classList.add("animacion-copiado");
 
         setTimeout(() => {
             btnCopy.classList.remove("animacion-copiado");
         }, 800);
-    })
-}
+    });
+};
