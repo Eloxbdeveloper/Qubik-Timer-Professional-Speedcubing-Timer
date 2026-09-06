@@ -116,10 +116,14 @@ export class DexieSessionRepository extends SessionRepository {
         const keeper = group[0].id;
         const orphans = group.slice(1).map((d) => d.id);
 
-        await this.#db.solves
-          .where("sessionId")
-          .anyOf(orphans)
-          .modify({ sessionId: keeper });
+        // Con PK compuesta [id+sessionId] no se puede mutar sessionId con modify;
+        // se migra copiando los solves a la nueva clave.
+        const orphanSolves = await this.#db.solves.where("sessionId").anyOf(orphans).toArray();
+        if (orphanSolves.length > 0) {
+          await this.#db.solves.bulkDelete(orphanSolves.map((d) => [d.id, d.sessionId]));
+          const migrated = orphanSolves.map((d) => ({ ...d, sessionId: keeper }));
+          await this.#db.solves.bulkAdd(migrated);
+        }
 
         await this.#db.sessions.bulkDelete(orphans);
         merged++;

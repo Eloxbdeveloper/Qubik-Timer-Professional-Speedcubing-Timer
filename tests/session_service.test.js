@@ -217,11 +217,19 @@ test("mergeDuplicateSessions maneja duplicados en combos diferentes", async () =
   const sessions = await sessionService.listAll();
   assert.equal(sessions.length, 2);
 
-  const aSolves = await solveService.listForSession(a1.id);
+  // Verificación robusta por combo: no asumir qué id sobrevivió (el keeper
+  // se elige por createdAt monotónico, pero el test no debe depender de ello).
+  const survivorsA = await sessionService.listByCombo("3x3x3", "standard");
+  assert.equal(survivorsA.length, 1);
+  const aSolves = await solveService.listForSession(survivorsA[0].id);
   assert.equal(aSolves.length, 1);
+  assert.equal(aSolves[0].scramble, "A");
 
-  const bSolves = await solveService.listForSession(b1.id);
+  const survivorsB = await sessionService.listByCombo("4x4x4", "standard");
+  assert.equal(survivorsB.length, 1);
+  const bSolves = await solveService.listForSession(survivorsB[0].id);
   assert.equal(bSolves.length, 1);
+  assert.equal(bSolves[0].scramble, "B");
 });
 
 test("mergeDuplicateSessions borra huérfanas sin solves", async () => {

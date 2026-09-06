@@ -15,6 +15,8 @@ import {
 import { validateSessionName } from "../../domain/validators.js";
 import { isValidUuid } from "../../utils/uuid.js";
 
+let lastCreatedAt = 0;
+
 /**
  * Casos de uso de sesiones. Orquesta el repositorio inyectado; no conoce Dexie.
  * Reglas de negocio:
@@ -90,7 +92,9 @@ export class SessionService {
       finalName = `Session ${n}`;
     }
 
-    const now = Date.now();
+    let now = Date.now();
+    if (now <= lastCreatedAt) now = lastCreatedAt + 1;
+    lastCreatedAt = now;
     const session = new Session({
       event,
       modality,
