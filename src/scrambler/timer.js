@@ -232,6 +232,11 @@ export function toggleManualUI(show) {
     mobilePenalties.style.display = show ? "none" : "";
   }
 
+  const btnDeleteCurrent = document.querySelector(".btn-delete-current");
+  if (btnDeleteCurrent) {
+    btnDeleteCurrent.style.display = show ? "none" : "";
+  }
+
   if (!show && wasVisible && alDesactivarManual) {
     alDesactivarManual();
   }

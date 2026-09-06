@@ -18,6 +18,10 @@
     display: none;
 }
 
+.btn-delete-current {
+    display: none;
+}
+
 /* ==========================================================================
    SECCION: ADAPTACION RESPONSIVE — TABLETS (1024px)
    Compacta el layout desktop sin reestructurar. Mantiene sidebar visible.
@@ -650,6 +654,10 @@
         /* Pegados al scramble (arriba) y al contador (abajo), sin moverlos */
         margin: 0;
         flex-shrink: 0;
+    }
+
+    .botones .btn-delete-current {
+        display: inline-block;
     }
 
     .botones .icon {
