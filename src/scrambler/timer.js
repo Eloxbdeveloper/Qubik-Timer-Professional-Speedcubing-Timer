@@ -4,7 +4,7 @@ import {
   hasOpenBottomSheet,
   isTimerKeyboardBlocked,
 } from "./ui_state.js";
-import { contenedor, appendNewSolve } from "../database/DB_render.js";
+import { contenedor, appendNewSolve, repaintSolveRow } from "../database/DB_render.js";
 import { getSessionStatsCache } from "../averages/session_stats_cache.js";
 import { promedios_front } from "../averages/average_render.js";
 import { notacion, scramblePendiente } from "./scrambler_engine.js";
@@ -23,7 +23,12 @@ import {
   parseToMs,
   replaceManualSelection,
 } from "../utils/time_format.js";
-import { PENALTY, MIN_HOLD_MS, MAX_MANUAL_TIME_MS } from "../domain/constants.js";
+import {
+  PENALTY,
+  MIN_HOLD_MS,
+  MAX_MANUAL_TIME_MS,
+  PLUS_TWO_MS,
+} from "../domain/constants.js";
 
 // Captura de nodos clave de la UI interactiva del timer
 export const cronometro = document.querySelector(".time");
@@ -507,6 +512,51 @@ export function eventosTimer() {
 
   alDesactivarManual = () => resetManualHistory();
 
+  // Sincroniza el display principal del cronómetro con la penalización del solve
+  function actualizarDisplayUltimoSolve(solve) {
+    if (!cronometro) return;
+    if (!solve) {
+      cronometro.textContent = "0.00";
+      cronometro.style.color = "#f5f5f5";
+      return;
+    }
+    const penalty = solve.penalty.value;
+    if (penalty === PENALTY.DNF) {
+      cronometro.textContent = "DNF";
+      cronometro.style.color = "red";
+    } else if (penalty === PENALTY.PLUS_TWO) {
+      cronometro.textContent = formatMsToTime(solve.timeMs + PLUS_TWO_MS) + "+";
+      cronometro.style.color = "orange";
+    } else {
+      cronometro.textContent = formatMsToTime(solve.timeMs);
+      cronometro.style.color = "#f5f5f5";
+    }
+  }
+
+  // Conmuta penalización (+2 / DNF) en el solve más reciente de la sesión activa
+  async function togglePenaltyUltimoSolve(targetPenalty) {
+    const cache = getSessionStatsCache();
+    const lastSolve = cache.solvesNewestFirst[0];
+    if (!lastSolve) return;
+
+    const currentPenalty = lastSolve.penalty.value;
+    const newPenalty =
+      currentPenalty === targetPenalty ? PENALTY.NONE : targetPenalty;
+
+    try {
+      await getContainer().solveService.updatePenalty(lastSolve.id, newPenalty);
+      const updated = cache.updatePenalty(lastSolve.id, newPenalty);
+      repaintSolveRow(lastSolve.id);
+      await promedios_front();
+
+      if (updated) {
+        actualizarDisplayUltimoSolve(updated);
+      }
+    } catch (error) {
+      console.error("Error al actualizar penalización:", error);
+    }
+  }
+
   // Carga inicial del estado de IndexedDB al inicializar la sesión del script
   refreshManualState();
 
@@ -725,36 +775,50 @@ export function eventosTimer() {
       return;
     }
 
-    // Botón de escape de emergencia (Escape): Interrumpe y aborta de cuajo penalizaciones de inspección o solves accidentales
-    if (e.code === "Escape") {
+    // Botón de escape (Escape): Aborta solves en curso o limpia el display en reposo
+    if (e.code === "Escape" || e.key === "Escape") {
       // Si el Escape se usa para salir de la pantalla completa del visor,
       // el navegador consume la tecla y no debe abortar también el solve.
       if (document.fullscreenElement || document.webkitFullscreenElement)
         return;
       // BUG-16 / TIM-10: un hold de Space en curso (armándose en rojo o ya
-      // válido en verde) se cancela reutilizando resetPressState, que limpia
-      // la pulsación y restaura color/difuminado para que soltar Space después
-      // no dispare el arranque. La señal correcta es `presionado`, no `isArmed`:
-      // isArmed vuelve a false al cruzar MIN_HOLD_MS con la tecla aún apoyada.
+      // válido en verde) se cancela reutilizando resetPressState
       if (presionado && !corriendo && !enInspeccion) {
         resetPressState();
       } else if (corriendo || enInspeccion) {
-        clearInterval(intervalo);
-        clearInterval(intervaloInspeccion);
-
-        corriendo = false;
-        enInspeccion = false;
-        timerActivo = false;
-        preparandoDesdeInspeccion = false;
-        presionado = false;
-        presionInicio = null;
-        ignoreNextRelease = false;
-
-        resetPenalties();
+        abortarSolve();
+      } else {
+        // Limpiar timer (cuando el timer no está avanzando)
         cronometro.textContent = "0.00";
         cronometro.style.color = "#f5f5f5";
+        elapsedMs = 0;
+        resetPenalties();
+      }
+      return;
+    }
 
-        if (ocultar_elementos) ocultar_elementos.classList.remove("activo");
+    // Atajos de teclado para evitar clicks: solo activos cuando el timer no está avanzando
+    if (
+      !corriendo &&
+      !enInspeccion &&
+      !presionado &&
+      !e.repeat &&
+      !e.ctrlKey &&
+      !e.altKey &&
+      !e.metaKey
+    ) {
+      // 2: Alternar penalización +2 en el último solve
+      if (e.key === "2" || e.code === "Digit2" || e.code === "Numpad2") {
+        e.preventDefault();
+        togglePenaltyUltimoSolve(PENALTY.PLUS_TWO);
+        return;
+      }
+
+      // d / D: Alternar penalización DNF en el último solve
+      if (e.key === "d" || e.key === "D" || e.code === "KeyD") {
+        e.preventDefault();
+        togglePenaltyUltimoSolve(PENALTY.DNF);
+        return;
       }
     }
   });

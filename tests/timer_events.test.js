@@ -78,46 +78,47 @@ const containerStub = {
 
 // Los binds deben capturarse DESPUÉS de crear el DOM y ANTES de mock.module
 mock.module(import.meta.resolve("../src/core/container.js"), {
-    exports: {
+    namedExports: {
         getContainer: () => containerStub,
     },
 });
 
 mock.module(import.meta.resolve("../src/sessions/active.js"), {
-    exports: {
+    namedExports: {
         getActiveCombo: () => ({ event: "3x3x3", modality: "normal" }),
         getActiveSessionId: () => "session-test",
     },
 });
 
 mock.module(import.meta.resolve("../src/database/DB_render.js"), {
-    exports: {
+    namedExports: {
         contenedor: touchZone,
         appendNewSolve: () => {},
+        repaintSolveRow: () => {},
     },
 });
 
 mock.module(import.meta.resolve("../src/averages/session_stats_cache.js"), {
-    exports: {
+    namedExports: {
         getSessionStatsCache: () => ({ append: () => {} }),
     },
 });
 
 mock.module(import.meta.resolve("../src/averages/average_render.js"), {
-    exports: {
+    namedExports: {
         promedios_front: async () => {},
     },
 });
 
 mock.module(import.meta.resolve("../src/scrambler/render.js"), {
-    exports: {
+    namedExports: {
         menuScramble: doc.querySelectorAll(".btn2"),
         isEditable: false,
     },
 });
 
 mock.module(import.meta.resolve("../src/scrambler/scrambler_engine.js"), {
-    exports: {
+    namedExports: {
         notacion: notacionEl,
         scramblePendiente: () => false,
     },
