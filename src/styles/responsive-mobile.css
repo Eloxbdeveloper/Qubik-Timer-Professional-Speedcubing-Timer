@@ -905,13 +905,37 @@
         border-radius: 0;
         border-top-left-radius: 20px;
         border-top-right-radius: 20px;
-        padding: 10px 16px;
+        padding: 8px 14px 4px;
         min-height: auto;
         pointer-events: none;
     }
 
     .fila_front.open .contenedor_data {
         pointer-events: auto;
+    }
+
+    .solves_toolbar {
+        padding-bottom: 6px;
+        gap: 6px;
+    }
+
+    .solves_tool_btn {
+        padding: 4px 8px;
+        font-size: 10px;
+    }
+
+    .solves_search_wrapper {
+        max-width: 120px;
+        padding: 2px 6px;
+    }
+
+    .solves_search_input {
+        font-size: 11px;
+    }
+
+    .solves_footer {
+        padding-top: 6px;
+        font-size: 11px;
     }
 
     .archivador {

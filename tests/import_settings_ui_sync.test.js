@@ -219,4 +219,26 @@ describe("BUG-11: refreshAveragePrefsUI sincroniza selects y pestañas", () => {
     assert.equal(btnCurrent.classList.contains("active"), true);
     assert.equal(btnBest.classList.contains("active"), false);
   });
+
+  test("renderiza barra de herramientas y resumen inferior con resoluciones y media en contenedor_data", async () => {
+    const { refreshSolveList } = await import("../src/database/DB_render.js");
+    await refreshSolveList();
+
+    const toolbar = document.querySelector(".solves_toolbar");
+    const footer = document.querySelector(".solves_footer");
+    const countEl = document.querySelector(".solves_footer_count");
+    const meanEl = document.querySelector(".solves_footer_mean");
+    const searchInput = document.querySelector(".solves_search_input");
+    const sortBtn = document.querySelector(".btn_sort");
+
+    assert.ok(toolbar, "Toolbar debe existir");
+    assert.ok(footer, "Footer debe existir");
+    assert.ok(countEl, "Contador de resoluciones debe existir");
+    assert.ok(meanEl, "Indicador de media debe existir");
+    assert.ok(searchInput, "Input de búsqueda debe existir");
+    assert.ok(sortBtn, "Botón de ordenar debe existir");
+
+    assert.ok(countEl.textContent.includes("resoluciones/total:"));
+    assert.ok(meanEl.textContent.includes("media:"));
+  });
 });

@@ -1,7 +1,7 @@
 import { getContainer } from "../core/container.js";
 import { getActiveSessionId } from "../sessions/active.js";
 import { PENALTY, PLUS_TWO_MS } from "../domain/constants.js";
-import { formatTime } from "../utils/solve_format.js";
+import { formatTime, formatAverageTime } from "../utils/solve_format.js";
 import { crearCard } from "./cards_render.js";
 import { promedios_front } from "../averages/average_render.js";
 import {
@@ -16,6 +16,9 @@ import {
 export const archivador = document.querySelector(".archivador")
 export const contenedor = document.querySelector(".contenedor")
 
+/** Contenedor padre de datos (.contenedor_data). */
+const contenedorData = document.querySelector(".contenedor_data");
+
 /** Filas visibles inicialmente y tamaño de cada bloque de "Ver más". */
 const WINDOW_SIZE = 200;
 const CHUNK_SIZE = 200;
@@ -28,6 +31,200 @@ let loadMoreButton = null;
 
 /** @type {Map<string, () => void>} pintores por solve.id para actualizar filas sin re-renderizar. */
 const rowPainters = new Map();
+
+/** Estado de ordenamiento: "default" (newest-first) | "best" (mejor a peor). */
+let sortOrder = "default";
+
+/** Término de búsqueda activo (número principal). */
+let searchQuery = "";
+
+// Elementos UI de la barra de herramientas y pie de resumen
+let solvesToolbar = null;
+let solvesFooter = null;
+let footerCountEl = null;
+let footerMeanEl = null;
+let searchInput = null;
+let sortToggleBtn = null;
+
+/**
+ * Inicializa la barra superior de herramientas (ordenamiento y búsqueda)
+ * y el pie de resumen estadístico dentro de .contenedor_data.
+ */
+function initToolbarAndFooter() {
+    if (!contenedorData || solvesToolbar) return;
+
+    // --- Toolbar ---
+    solvesToolbar = document.createElement("div");
+    solvesToolbar.classList.add("solves_toolbar");
+
+    // Botón para alternar ordenamiento (Normal / Mejor a Peor)
+    sortToggleBtn = document.createElement("button");
+    sortToggleBtn.type = "button";
+    sortToggleBtn.classList.add("solves_tool_btn", "btn_sort");
+    sortToggleBtn.title = "Ordenar: Más reciente primero";
+    sortToggleBtn.setAttribute("aria-label", "Ordenar tiempos");
+    sortToggleBtn.innerHTML = `
+        <svg class="icon_sort" viewBox="0 -960 960 960" fill="currentColor" width="16" height="16">
+            <path d="M120-240v-80h240v80H120Zm0-200v-80h480v80H120Zm0-200v-80h720v80H120Z"/>
+        </svg>
+        <span class="sort_label">Recientes</span>
+    `;
+
+    sortToggleBtn.addEventListener("click", () => {
+        sortOrder = sortOrder === "default" ? "best" : "default";
+        updateSortButtonUI();
+        renderInitialWindow();
+    });
+
+    // Contenedor de búsqueda con icono de lupa
+    const searchWrapper = document.createElement("div");
+    searchWrapper.classList.add("solves_search_wrapper");
+
+    const searchIcon = document.createElement("span");
+    searchIcon.classList.add("search_icon");
+    searchIcon.innerHTML = `
+        <svg viewBox="0 -960 960 960" fill="currentColor" width="14" height="14">
+            <path d="M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z"/>
+        </svg>
+    `;
+
+    searchInput = document.createElement("input");
+    searchInput.type = "text";
+    searchInput.classList.add("solves_search_input");
+    searchInput.placeholder = "Buscar (ej. 8)";
+    searchInput.setAttribute("aria-label", "Buscar tiempo por número principal");
+
+    searchInput.addEventListener("input", (e) => {
+        searchQuery = e.target.value.trim();
+        renderInitialWindow();
+    });
+
+    searchWrapper.appendChild(searchIcon);
+    searchWrapper.appendChild(searchInput);
+
+    solvesToolbar.appendChild(sortToggleBtn);
+    solvesToolbar.appendChild(searchWrapper);
+
+    // Insertar toolbar antes del archivador
+    contenedorData.insertBefore(solvesToolbar, archivador);
+
+    // --- Footer ---
+    solvesFooter = document.createElement("div");
+    solvesFooter.classList.add("solves_footer");
+
+    footerCountEl = document.createElement("span");
+    footerCountEl.classList.add("solves_footer_count");
+    footerCountEl.textContent = "resoluciones/total: 0/0";
+
+    footerMeanEl = document.createElement("span");
+    footerMeanEl.classList.add("solves_footer_mean");
+    footerMeanEl.textContent = "media: --";
+
+    solvesFooter.appendChild(footerCountEl);
+    solvesFooter.appendChild(footerMeanEl);
+
+    // Insertar footer después del archivador
+    contenedorData.appendChild(solvesFooter);
+}
+
+/** Actualiza visualmente el botón de ordenamiento */
+function updateSortButtonUI() {
+    if (!sortToggleBtn) return;
+    if (sortOrder === "best") {
+        sortToggleBtn.classList.add("active");
+        sortToggleBtn.title = "Ordenar: Mejor a peor tiempo";
+        sortToggleBtn.innerHTML = `
+            <svg class="icon_sort" viewBox="0 -960 960 960" fill="currentColor" width="16" height="16">
+                <path d="M280-400 80-600l200-200 56 57-103 103h607v80H233l103 103-56 57Zm400 400-56-57 103-103H120v-80h607L624-743l56-57 200 200-200 200Z"/>
+            </svg>
+            <span class="sort_label">Mejor a peor</span>
+        `;
+    } else {
+        sortToggleBtn.classList.remove("active");
+        sortToggleBtn.title = "Ordenar: Más reciente primero";
+        sortToggleBtn.innerHTML = `
+            <svg class="icon_sort" viewBox="0 -960 960 960" fill="currentColor" width="16" height="16">
+                <path d="M120-240v-80h240v80H120Zm0-200v-80h480v80H120Zm0-200v-80h720v80H120Z"/>
+            </svg>
+            <span class="sort_label">Recientes</span>
+        `;
+    }
+}
+
+/**
+ * Actualiza los contadores del footer:
+ * resoluciones/total: válidos / total
+ * media: media de la sesión
+ */
+export function updateSolvesFooter() {
+    if (!footerCountEl || !footerMeanEl) return;
+    const cache = getSessionStatsCache();
+    const total = cache.count;
+    const times = cache.times;
+    const validCount = times.filter((t) => t !== null).length;
+
+    footerCountEl.textContent = `resoluciones/total: ${validCount}/${total}`;
+
+    const stats = cache.getStats();
+    if (stats.sessionMean === null || total === 0) {
+        footerMeanEl.textContent = "media: --";
+    } else if (stats.sessionMean === "DNF") {
+        footerMeanEl.textContent = "media: DNF";
+    } else {
+        footerMeanEl.textContent = `media: ${formatAverageTime(stats.sessionMean)}`;
+    }
+}
+
+/**
+ * Obtiene y procesa los solves de la sesión aplicando el ordenamiento y el filtro de búsqueda activos.
+ * Cada solve devuelto incluye su propiedad `_globalIdx` correspondiente a su número original en la sesión (1-based).
+ * @returns {Array<{ solve: import("../domain/entities/solve.js").Solve, globalIdx: number }>}
+ */
+function getProcessedSolves() {
+    const cache = getSessionStatsCache();
+    const rawSolves = cache.solvesNewestFirst; // newest-first
+    const totalCount = cache.count;
+
+    // Asignar el índice global (1-based, oldest=1) a cada solve
+    let list = rawSolves.map((solve, idx) => ({
+        solve,
+        globalIdx: totalCount - idx,
+    }));
+
+    // Filtrar por número principal si hay búsqueda
+    if (searchQuery) {
+        list = list.filter(({ solve }) => {
+            const timeMs = solve.effectiveTimeMs;
+            if (timeMs === null) {
+                // DNF coincide si se busca "dnf"
+                return searchQuery.toLowerCase() === "dnf";
+            }
+            const formatted = formatTime(timeMs); // ej: "8.23", "1:05.67", "0.89"
+            // Coincidencia: el tiempo principal (segundos) o comienzo del número coincide
+            // Ej: "8" coincide con "8.23", "8.12", "8.57", "08.23"
+            const parts = formatted.split(".");
+            const mainNumber = parts[0]; // "8", "1:05", "0"
+            const normalizedSearch = searchQuery.replace(/^0+/, "") || "0";
+            const normalizedMain = mainNumber.replace(/^0+/, "") || "0";
+            return normalizedMain === normalizedSearch || formatted.startsWith(searchQuery);
+        });
+    }
+
+    // Ordenar si se seleccionó "best"
+    if (sortOrder === "best") {
+        list.sort((a, b) => {
+            const timeA = a.solve.effectiveTimeMs;
+            const timeB = b.solve.effectiveTimeMs;
+            // DNFs al final
+            if (timeA === null && timeB === null) return 0;
+            if (timeA === null) return 1;
+            if (timeB === null) return -1;
+            return timeA - timeB;
+        });
+    }
+
+    return list;
+}
 
 /*
   createRow(idx, solve)
@@ -97,6 +294,7 @@ function createRow(globalIdx, solve) {
             btn1.style.color = ""
             btn2.style.color = ""
         }
+        updateSolvesFooter();
     }
     pintar()
 
@@ -115,6 +313,7 @@ function createRow(globalIdx, solve) {
         if (updated) currentSolve = updated
         pintar()
         await promedios_front()
+        updateSolvesFooter()
     })
 
     btn1.addEventListener("click", async () => {
@@ -125,6 +324,7 @@ function createRow(globalIdx, solve) {
         if (updated) currentSolve = updated
         pintar()
         await promedios_front()
+        updateSolvesFooter()
     })
 
     time.addEventListener("click", async () => {
@@ -154,9 +354,9 @@ function createLoadMoreButton() {
   updateLoadMoreButton()
   Muestra u oculta el botón "Ver más" según cuántas filas queden por renderizar.
 */
-function updateLoadMoreButton() {
-    const cache = getSessionStatsCache()
-    const remaining = cache.count - renderedCount
+function updateLoadMoreButton(totalItems = null) {
+    const itemsCount = totalItems !== null ? totalItems : getProcessedSolves().length;
+    const remaining = itemsCount - renderedCount;
 
     if (remaining <= 0) {
         if (loadMoreButton && loadMoreButton.parentNode) {
@@ -171,14 +371,15 @@ function updateLoadMoreButton() {
         archivador.appendChild(loadMoreButton)
     }
 
-    loadMoreButton.textContent = `Ver más (${remaining} más antiguos)`
+    loadMoreButton.textContent = `Ver más (${remaining} restantes)`
 }
 
 /*
   renumberVisibleRows()
-  Actualiza el índice numérico de todas las filas visibles tras añadir/borrar.
+  Actualiza el índice numérico de todas las filas visibles tras añadir/borrar (solo en modo default y sin búsqueda).
 */
 function renumberVisibleRows() {
+    if (sortOrder !== "default" || searchQuery) return;
     const cache = getSessionStatsCache()
     const rows = archivador.querySelectorAll(".data")
     rows.forEach((row, position) => {
@@ -189,23 +390,22 @@ function renumberVisibleRows() {
 }
 
 /*
-  renderRows(solves, startGlobalIdx)
-  Renderiza un bloque de solves contiguos en orden newest-first.
-  startGlobalIdx es el índice global de la primera fila del bloque.
+  renderRows(items)
+  Renderiza un bloque de items contiguos `{ solve, globalIdx }`.
 */
-function renderRows(solves, startGlobalIdx) {
+function renderRows(items) {
     const fragment = document.createDocumentFragment()
-    for (let i = 0; i < solves.length; i++) {
-        const row = createRow(startGlobalIdx - i, solves[i])
+    for (let i = 0; i < items.length; i++) {
+        const row = createRow(items[i].globalIdx, items[i].solve)
         fragment.appendChild(row)
     }
     archivador.appendChild(fragment)
-    renderedCount += solves.length
+    renderedCount += items.length
 }
 
 /*
   renderInitialWindow()
-  Renderiza las WINDOW_SIZE filas más recientes. Usado en arranque/cambio de sesión.
+  Renderiza las WINDOW_SIZE filas iniciales aplicando ordenamiento y filtro.
 */
 function renderInitialWindow() {
     if (!archivador) return
@@ -214,31 +414,34 @@ function renderInitialWindow() {
     renderedCount = 0
     loadMoreButton = null
 
-    const cache = getSessionStatsCache()
-    if (cache.isEmpty()) {
+    initToolbarAndFooter();
+
+    const processed = getProcessedSolves();
+    if (processed.length === 0) {
         verificarEstadoVacio()
+        updateSolvesFooter()
         return
     }
 
-    const solves = cache.sliceNewest(0, WINDOW_SIZE)
-    renderRows(solves, cache.count)
-    updateLoadMoreButton()
-    verificarEstadoVacio()
+    const chunk = processed.slice(0, WINDOW_SIZE);
+    renderRows(chunk);
+    updateLoadMoreButton(processed.length);
+    verificarEstadoVacio();
+    updateSolvesFooter();
 }
 
 /*
   renderOlderChunk()
-  Carga y renderiza el siguiente bloque de solves antiguos.
+  Carga y renderiza el siguiente bloque de solves según el orden y filtro activos.
 */
 function renderOlderChunk() {
     if (!archivador) return
-    const cache = getSessionStatsCache()
-    const solves = cache.sliceNewest(renderedCount, CHUNK_SIZE)
-    if (solves.length === 0) return
+    const processed = getProcessedSolves();
+    const chunk = processed.slice(renderedCount, renderedCount + CHUNK_SIZE);
+    if (chunk.length === 0) return
 
-    const startGlobalIdx = cache.count - renderedCount
-    renderRows(solves, startGlobalIdx)
-    updateLoadMoreButton()
+    renderRows(chunk);
+    updateLoadMoreButton(processed.length);
 }
 
 /*
@@ -280,8 +483,14 @@ export async function refreshSolveList() {
 */
 export function appendNewSolve(solve) {
     if (!archivador) return
-    const cache = getSessionStatsCache()
 
+    // Si hay ordenamiento no por defecto o hay búsqueda, re-renderizamos la ventana inicial
+    if (sortOrder !== "default" || searchQuery) {
+        renderInitialWindow();
+        return;
+    }
+
+    const cache = getSessionStatsCache()
     const row = createRow(cache.count, solve)
     archivador.prepend(row)
     renderedCount++
@@ -290,6 +499,7 @@ export function appendNewSolve(solve) {
     renumberVisibleRows()
     updateLoadMoreButton()
     verificarEstadoVacio()
+    updateSolvesFooter()
 }
 
 /*
@@ -298,6 +508,12 @@ export function appendNewSolve(solve) {
 */
 export function removeSolveRow(id) {
     if (!archivador) return
+
+    if (sortOrder !== "default" || searchQuery) {
+        renderInitialWindow();
+        return;
+    }
+
     const row = archivador.querySelector(`.data[data-solve-id="${id}"]`)
     if (row) {
         row.remove()
@@ -306,6 +522,7 @@ export function removeSolveRow(id) {
         renumberVisibleRows()
         updateLoadMoreButton()
         verificarEstadoVacio()
+        updateSolvesFooter()
     }
 }
 
@@ -347,7 +564,11 @@ export function repaintSolveRow(id) {
             }
         }
     }
+    updateSolvesFooter()
 }
 
-// Ejecución analítica de seguridad inicial para determinar si hay que renderizar el placeholder vacío en el arranque
+// Inicializar la estructura
+initToolbarAndFooter()
 verificarEstadoVacio()
+updateSolvesFooter()
+
