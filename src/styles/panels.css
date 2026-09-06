@@ -305,12 +305,18 @@
     background: rgba(255, 255, 255, .035);
     border: 1px solid rgba(255, 255, 255, .05);
 
+    cursor: pointer;
     transition: .2s ease;
 }
 
 .promedios_ao5:hover {
     transform: translateY(-2px);
-    background: rgba(255, 255, 255, .05);
+    background: rgba(255, 255, 255, .06);
+    border-color: rgba(255, 255, 255, .1);
+}
+
+.promedios_ao5:active {
+    transform: translateY(0);
 }
 
 /**

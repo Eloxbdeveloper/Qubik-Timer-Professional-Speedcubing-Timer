@@ -215,7 +215,7 @@ export const crearPromedios = async () => {
             }
         }
 
-        p1.addEventListener("click", card); // Ejecuta el modal al hacer clic sobre el número del promedio
+        prom1.addEventListener("click", card); // Ejecuta el modal al hacer clic en cualquier parte de la tarjeta
     }
 
     // Listener para la Media de Sesión: Levanta el modal con el reporte completo de la sesión al hacer clic
