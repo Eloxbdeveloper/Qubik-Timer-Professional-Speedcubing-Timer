@@ -160,8 +160,42 @@ async function guardarSolve(timeMs, penalty, scramble) {
     cache.append(solve);
     appendNewSolve(solve);
     await promedios_front();
+    actualizarBotonesPenalizacionMobile(solve);
   } catch (error) {
     console.error("Error al guardar el solve:", error);
+  }
+}
+
+/* =========================================================
+   ACTUALIZAR BOTONES DE PENALIZACIÓN MÓVILES (+2 / DNF)
+   Sincroniza el estado visual activo de los botones rápidos móviles.
+========================================================= */
+export function actualizarBotonesPenalizacionMobile(solve) {
+  const btnPlus2 = document.querySelector(".btn-penalty-plus2");
+  const btnDnf = document.querySelector(".btn-penalty-dnf");
+  if (!btnPlus2 || !btnDnf) return;
+
+  // Si no hay solve asociado o el cronómetro está en 0.00, los botones se inhabilitan
+  const estaEnCero = !solve || !cronometro || cronometro.textContent === "0.00";
+  btnPlus2.disabled = estaEnCero;
+  btnDnf.disabled = estaEnCero;
+
+  if (estaEnCero) {
+    btnPlus2.classList.remove("active-plus2");
+    btnDnf.classList.remove("active-dnf");
+    return;
+  }
+
+  const penalty = solve?.penalty?.value ?? PENALTY.NONE;
+  if (penalty === PENALTY.PLUS_TWO) {
+    btnPlus2.classList.add("active-plus2");
+    btnDnf.classList.remove("active-dnf");
+  } else if (penalty === PENALTY.DNF) {
+    btnDnf.classList.add("active-dnf");
+    btnPlus2.classList.remove("active-plus2");
+  } else {
+    btnPlus2.classList.remove("active-plus2");
+    btnDnf.classList.remove("active-dnf");
   }
 }
 
@@ -178,6 +212,11 @@ export function toggleManualUI(show) {
   cronometro.style.display = show ? "none" : "flex";
   manually_times.style.display = show ? "flex" : "none";
   if (manually_group) manually_group.style.display = show ? "flex" : "none";
+
+  const mobilePenalties = document.querySelector(".mobile-penalties");
+  if (mobilePenalties) {
+    mobilePenalties.style.display = show ? "none" : "";
+  }
 
   if (!show && wasVisible && alDesactivarManual) {
     alDesactivarManual();
@@ -500,6 +539,7 @@ export function eventosTimer() {
     resetPenalties();
     cronometro.textContent = "0.00";
     cronometro.style.color = "#f5f5f5";
+    actualizarBotonesPenalizacionMobile(null);
     if (ocultar_elementos) ocultar_elementos.classList.remove("activo");
   }
 
@@ -515,6 +555,7 @@ export function eventosTimer() {
   // Sincroniza el display principal del cronómetro con la penalización del solve
   function actualizarDisplayUltimoSolve(solve) {
     if (!cronometro) return;
+    actualizarBotonesPenalizacionMobile(solve);
     if (!solve) {
       cronometro.textContent = "0.00";
       cronometro.style.color = "#f5f5f5";
@@ -535,6 +576,9 @@ export function eventosTimer() {
 
   // Conmuta penalización (+2 / DNF) en el solve más reciente de la sesión activa
   async function togglePenaltyUltimoSolve(targetPenalty) {
+    // Si el cronómetro está en 0.00, no hay solve activo en el display para penalizar
+    if (!cronometro || cronometro.textContent === "0.00") return;
+
     const cache = getSessionStatsCache();
     const lastSolve = cache.solvesNewestFirst[0];
     if (!lastSolve) return;
@@ -557,8 +601,31 @@ export function eventosTimer() {
     }
   }
 
+  // Enlazar botones de penalización rápidos móviles (+2 y DNF)
+  const btnMobilePlus2 = document.querySelector(".btn-penalty-plus2");
+  const btnMobileDnf = document.querySelector(".btn-penalty-dnf");
+
+  if (btnMobilePlus2) {
+    btnMobilePlus2.addEventListener("click", (e) => {
+      e.stopPropagation();
+      e.preventDefault();
+      if (corriendo || enInspeccion || presionado) return;
+      togglePenaltyUltimoSolve(PENALTY.PLUS_TWO);
+    });
+  }
+
+  if (btnMobileDnf) {
+    btnMobileDnf.addEventListener("click", (e) => {
+      e.stopPropagation();
+      e.preventDefault();
+      if (corriendo || enInspeccion || presionado) return;
+      togglePenaltyUltimoSolve(PENALTY.DNF);
+    });
+  }
+
   // Carga inicial del estado de IndexedDB al inicializar la sesión del script
   refreshManualState();
+  actualizarBotonesPenalizacionMobile(null);
 
   // Intercepta de raíz el comportamiento nativo de desplazamiento en la pantalla al pulsar la barra espaciadora
   document.addEventListener(
@@ -793,6 +860,7 @@ export function eventosTimer() {
         cronometro.style.color = "#f5f5f5";
         elapsedMs = 0;
         resetPenalties();
+        actualizarBotonesPenalizacionMobile(null);
       }
       return;
     }

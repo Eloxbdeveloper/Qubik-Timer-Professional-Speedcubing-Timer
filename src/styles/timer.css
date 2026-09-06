@@ -274,7 +274,7 @@
     
 }
  
-.btn2:hover {
+.btn2:hover:not(:disabled) {
     cursor: pointer;
     color: white;
 
@@ -282,6 +282,21 @@
     background: rgba(255, 255, 255, .06);
 
     transform: translateY(-2px);
+}
+
+.btn2:disabled {
+    opacity: 0.25;
+    cursor: not-allowed;
+    pointer-events: none;
+    transform: none !important;
+}
+
+/* ==========================================================================
+   BOTONES DE PENALIZACIÓN MÓVILES (+2 / DNF)
+   Excluidos por defecto en Desktop (display: none).
+   ========================================================================== */
+.mobile-penalties {
+    display: none;
 }
 
 /* ==========================================================================

@@ -645,6 +645,65 @@
     }
 
     /* ----------------------------------------------------------------------
+       BOTONES DE PENALIZACION (+2 / DNF) BAJO EL TIMER — EXCLUSIVO MOVIL
+       ---------------------------------------------------------------------- */
+    .mobile-penalties {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+        gap: clamp(8px, 2.5vw, 16px);
+        margin: clamp(4px, 1vh, 12px) auto;
+        z-index: 5;
+    }
+
+    .mobile-penalties .btn2 {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-family: inherit;
+        font-size: clamp(13px, min(2.4vh, 3.8vw), 18px);
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        min-width: clamp(46px, min(6.8vh, 12vw), 68px);
+        width: auto;
+        height: clamp(34px, min(5vh, 8.5vw), 54px);
+        padding: 0 clamp(12px, 2.5vw, 18px);
+        margin: 0;
+        box-sizing: border-box;
+    }
+
+    .mobile-penalties .btn2.active-plus2 {
+        color: #ffa500;
+        border-color: rgba(255, 165, 0, 0.5);
+        background: rgba(255, 165, 0, 0.16);
+        box-shadow: 0 0 10px rgba(255, 165, 0, 0.25);
+    }
+
+    .mobile-penalties .btn2.active-dnf {
+        color: #ff4d4d;
+        border-color: rgba(255, 77, 77, 0.5);
+        background: rgba(255, 77, 77, 0.16);
+        box-shadow: 0 0 10px rgba(255, 77, 77, 0.25);
+    }
+
+    .mobile-penalties .btn2:disabled {
+        opacity: 0.25;
+        cursor: not-allowed;
+        pointer-events: none;
+        border-color: rgba(255, 255, 255, 0.04);
+        background: rgba(255, 255, 255, 0.01);
+        color: #555;
+        box-shadow: none;
+    }
+
+    .ocultar.activo ~ .scramble-menu .mobile-penalties {
+        opacity: 0;
+        pointer-events: none;
+        visibility: hidden;
+    }
+
+    /* ----------------------------------------------------------------------
        3. SUB-CONTENEDOR 3 — CUBE + STATS INLINE
        ---------------------------------------------------------------------- */
 

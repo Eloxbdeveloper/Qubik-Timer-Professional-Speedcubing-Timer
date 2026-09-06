@@ -136,6 +136,10 @@ describe("Atajos de teclado UX (Esc, 2, d)", () => {
     ];
     cronometro.textContent = "12.34";
     cronometro.style.color = "#f5f5f5";
+    const btnPlus2 = doc.querySelector(".btn-penalty-plus2");
+    const btnDnf = doc.querySelector(".btn-penalty-dnf");
+    if (btnPlus2) btnPlus2.disabled = false;
+    if (btnDnf) btnDnf.disabled = false;
     doc.activeElement?.blur?.();
   });
 
@@ -199,5 +203,89 @@ describe("Atajos de teclado UX (Esc, 2, d)", () => {
 
     assert.equal(lastUpdatedPenalty, null);
     assert.equal(cronometro.textContent, "12.34");
+  });
+
+  it("5. Botón móvil +2: conmuta penalización +2 al hacer click", async () => {
+    const btnPlus2 = doc.querySelector(".btn-penalty-plus2");
+    assert.ok(btnPlus2, "El botón móvil de +2 debe existir en el DOM");
+
+    btnPlus2.click();
+    await new Promise((resolve) => setTimeout(resolve, 10));
+
+    assert.equal(lastUpdatedSolveId, "solve-1");
+    assert.equal(lastUpdatedPenalty, PENALTY.PLUS_TWO);
+    assert.ok(btnPlus2.classList.contains("active-plus2"));
+    assert.equal(cronometro.textContent, "14.34+");
+
+    // Click de nuevo para conmutar a NONE
+    btnPlus2.click();
+    await new Promise((resolve) => setTimeout(resolve, 10));
+
+    assert.equal(lastUpdatedPenalty, PENALTY.NONE);
+    assert.ok(!btnPlus2.classList.contains("active-plus2"));
+    assert.equal(cronometro.textContent, "12.34");
+  });
+
+  it("6. Botón móvil DNF: conmuta penalización DNF al hacer click", async () => {
+    const btnDnf = doc.querySelector(".btn-penalty-dnf");
+    assert.ok(btnDnf, "El botón móvil de DNF debe existir en el DOM");
+
+    btnDnf.click();
+    await new Promise((resolve) => setTimeout(resolve, 10));
+
+    assert.equal(lastUpdatedSolveId, "solve-1");
+    assert.equal(lastUpdatedPenalty, PENALTY.DNF);
+    assert.ok(btnDnf.classList.contains("active-dnf"));
+    assert.equal(cronometro.textContent, "DNF");
+
+    // Click de nuevo para conmutar a NONE
+    btnDnf.click();
+    await new Promise((resolve) => setTimeout(resolve, 10));
+
+    assert.equal(lastUpdatedPenalty, PENALTY.NONE);
+    assert.ok(!btnDnf.classList.contains("active-dnf"));
+    assert.equal(cronometro.textContent, "12.34");
+  });
+
+  it("7. Cuando el contador está en 0.00, los botones están inhabilitados y no alteran tiempos", async () => {
+    const btnPlus2 = doc.querySelector(".btn-penalty-plus2");
+    const btnDnf = doc.querySelector(".btn-penalty-dnf");
+
+    cronometro.textContent = "0.00";
+    btnPlus2.disabled = true;
+    btnDnf.disabled = true;
+
+    // Intentar atajos de teclado '2' y 'd'
+    sendKeyDown({ key: "2", code: "Digit2" });
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    assert.equal(lastUpdatedPenalty, null, "No debe registrar penalización con tecla 2 en 0.00");
+
+    sendKeyDown({ key: "d", code: "KeyD" });
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    assert.equal(lastUpdatedPenalty, null, "No debe registrar penalización con tecla d en 0.00");
+
+    // Intentar click en botones
+    btnPlus2.click();
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    assert.equal(lastUpdatedPenalty, null, "Click en +2 no debe alterar solve en 0.00");
+
+    btnDnf.click();
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    assert.equal(lastUpdatedPenalty, null, "Click en DNF no debe alterar solve en 0.00");
+  });
+
+  it("8. Al presionar Esc, el timer vuelve a 0.00 y los botones de penalización se inhabilitan", () => {
+    const btnPlus2 = doc.querySelector(".btn-penalty-plus2");
+    const btnDnf = doc.querySelector(".btn-penalty-dnf");
+
+    cronometro.textContent = "12.34";
+    btnPlus2.disabled = false;
+    btnDnf.disabled = false;
+
+    sendKeyDown({ key: "Escape", code: "Escape" });
+
+    assert.equal(cronometro.textContent, "0.00");
+    assert.equal(btnPlus2.disabled, true);
+    assert.equal(btnDnf.disabled, true);
   });
 });
