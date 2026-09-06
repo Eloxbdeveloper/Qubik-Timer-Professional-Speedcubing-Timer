@@ -74,21 +74,25 @@ function createRow(globalIdx, solve) {
     indice.textContent = globalIdx + ".  "
 
     let currentSolve = solve;
-    let penaltyActual = currentSolve.penalty.value;
 
     const pintar = () => {
+        const fresh = getSessionStatsCache().getById(currentSolve.id);
+        if (fresh) {
+            currentSolve = fresh;
+        }
+        const penaltyActual = currentSolve.penalty.value;
         if (penaltyActual === PENALTY.DNF) {
             time.textContent = "DNF"
             time.style.color = "red"
             btn2.style.color = "red"
             btn1.style.color = ""
         } else if (penaltyActual === PENALTY.PLUS_TWO) {
-            time.textContent = formatTime(solve.timeMs + PLUS_TWO_MS)
+            time.textContent = formatTime(currentSolve.timeMs + PLUS_TWO_MS)
             time.style.color = "orange"
             btn1.style.color = "orange"
             btn2.style.color = ""
         } else {
-            time.textContent = formatTime(solve.timeMs)
+            time.textContent = formatTime(currentSolve.timeMs)
             time.style.color = ""
             btn1.style.color = ""
             btn2.style.color = ""
@@ -104,18 +108,20 @@ function createRow(globalIdx, solve) {
     })
 
     btn2.addEventListener("click", async () => {
-        penaltyActual = penaltyActual === PENALTY.DNF ? PENALTY.NONE : PENALTY.DNF
-        await getContainer().solveService.updatePenalty(currentSolve.id, penaltyActual)
-        const updated = getSessionStatsCache().updatePenalty(currentSolve.id, penaltyActual)
+        const fresh = getSessionStatsCache().getById(currentSolve.id) ?? currentSolve;
+        const nextPenalty = fresh.penalty.value === PENALTY.DNF ? PENALTY.NONE : PENALTY.DNF;
+        await getContainer().solveService.updatePenalty(currentSolve.id, nextPenalty)
+        const updated = getSessionStatsCache().updatePenalty(currentSolve.id, nextPenalty)
         if (updated) currentSolve = updated
         pintar()
         await promedios_front()
     })
 
     btn1.addEventListener("click", async () => {
-        penaltyActual = penaltyActual === PENALTY.PLUS_TWO ? PENALTY.NONE : PENALTY.PLUS_TWO
-        await getContainer().solveService.updatePenalty(currentSolve.id, penaltyActual)
-        const updated = getSessionStatsCache().updatePenalty(currentSolve.id, penaltyActual)
+        const fresh = getSessionStatsCache().getById(currentSolve.id) ?? currentSolve;
+        const nextPenalty = fresh.penalty.value === PENALTY.PLUS_TWO ? PENALTY.NONE : PENALTY.PLUS_TWO;
+        await getContainer().solveService.updatePenalty(currentSolve.id, nextPenalty)
+        const updated = getSessionStatsCache().updatePenalty(currentSolve.id, nextPenalty)
         if (updated) currentSolve = updated
         pintar()
         await promedios_front()
@@ -309,7 +315,38 @@ export function removeSolveRow(id) {
 */
 export function repaintSolveRow(id) {
     const painter = rowPainters.get(id)
-    if (painter) painter()
+    if (painter) {
+        painter()
+    } else if (archivador) {
+        const row = archivador.querySelector(`.data[data-solve-id="${id}"]`)
+        if (row) {
+            const solve = getSessionStatsCache().getById(id)
+            if (solve) {
+                const timeEl = row.querySelector(".tiempo")
+                const btn1 = row.querySelector(".masdos")
+                const btn2 = row.querySelector(".dnf")
+                if (timeEl) {
+                    const penalty = solve.penalty.value
+                    if (penalty === PENALTY.DNF) {
+                        timeEl.textContent = "DNF"
+                        timeEl.style.color = "red"
+                        if (btn2) btn2.style.color = "red"
+                        if (btn1) btn1.style.color = ""
+                    } else if (penalty === PENALTY.PLUS_TWO) {
+                        timeEl.textContent = formatTime(solve.timeMs + PLUS_TWO_MS)
+                        timeEl.style.color = "orange"
+                        if (btn1) btn1.style.color = "orange"
+                        if (btn2) btn2.style.color = ""
+                    } else {
+                        timeEl.textContent = formatTime(solve.timeMs)
+                        timeEl.style.color = ""
+                        if (btn1) btn1.style.color = ""
+                        if (btn2) btn2.style.color = ""
+                    }
+                }
+            }
+        }
+    }
 }
 
 // Ejecución analítica de seguridad inicial para determinar si hay que renderizar el placeholder vacío en el arranque
