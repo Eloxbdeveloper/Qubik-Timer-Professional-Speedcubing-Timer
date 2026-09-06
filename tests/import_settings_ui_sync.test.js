@@ -158,8 +158,8 @@ describe("BUG-11: UI timer refleja manualInput sin recarga", () => {
   });
 });
 
-// Test separado para refreshAveragePrefsUI
-describe("BUG-11: refreshAveragePrefsUI sincroniza selects", () => {
+// Test separado para refreshAveragePrefsUI y pestañas globales
+describe("BUG-11: refreshAveragePrefsUI sincroniza selects y pestañas", () => {
   test("actualiza selects Current/Best segun settings", async () => {
     const promEl = document.querySelector(".promedios");
     if (promEl) promEl.innerHTML = "";
@@ -179,5 +179,44 @@ describe("BUG-11: refreshAveragePrefsUI sincroniza selects", () => {
     await refreshAveragePrefsUI();
     assert.equal(selects["Ao5"].value, "Best", "Ao5 debe pasar a Best tras refresco");
     assert.equal(selects["Ao12"].value, "Current");
+  });
+
+  test("renderiza pestañas Current y Best e intercambia la pestaña activa al hacer clic", async () => {
+    const promEl = document.querySelector(".promedios");
+    if (promEl) promEl.innerHTML = "";
+    const { selects, currentAverageTab, promediosTabBtns } = await import("../src/averages/average_state.js");
+    for (const k of Object.keys(selects)) delete selects[k];
+
+    const { getContainer } = await import("../src/core/container.js");
+    const container = getContainer();
+    await container.settingsService.setAveragePrefs({ Ao5: "current", Ao12: "current", Mo3: "current", Ao25: "current", Ao50: "current", Ao100: "current" });
+
+    const { crearPromedios } = await import("../src/averages/average_render.js");
+    await crearPromedios();
+
+    const tabsNav = promEl.querySelector(".promedios_tabs");
+    assert.ok(tabsNav, "El contenedor de pestañas .promedios_tabs debe existir");
+
+    const btnCurrent = promediosTabBtns.current;
+    const btnBest = promediosTabBtns.best;
+    assert.ok(btnCurrent, "El botón tab Current debe existir");
+    assert.ok(btnBest, "El botón tab Best debe existir");
+
+    assert.equal(btnCurrent.classList.contains("active"), true);
+    assert.equal(btnBest.classList.contains("active"), false);
+
+    // Simular clic en Best
+    btnBest.click();
+    const { currentAverageTab: tabAfterBest } = await import("../src/averages/average_state.js");
+    assert.equal(tabAfterBest, "best");
+    assert.equal(btnBest.classList.contains("active"), true);
+    assert.equal(btnCurrent.classList.contains("active"), false);
+
+    // Simular clic en Current
+    btnCurrent.click();
+    const { currentAverageTab: tabAfterCurrent } = await import("../src/averages/average_state.js");
+    assert.equal(tabAfterCurrent, "current");
+    assert.equal(btnCurrent.classList.contains("active"), true);
+    assert.equal(btnBest.classList.contains("active"), false);
   });
 });

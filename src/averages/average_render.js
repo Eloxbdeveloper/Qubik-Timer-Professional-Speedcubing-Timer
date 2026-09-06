@@ -1,6 +1,13 @@
 import { crearCardStats } from "../database/stats_render.js";
 import { crearCard } from "../database/cards_render.js";
-import { promedios_p, mediaSingle_p, selects } from "./average_state.js";
+import {
+    promedios_p,
+    mediaSingle_p,
+    selects,
+    currentAverageTab,
+    setCurrentAverageTab,
+    promediosTabBtns,
+} from "./average_state.js";
 import { getContainer } from "../core/container.js";
 import { getSessionStatsCache } from "./session_stats_cache.js";
 import {
@@ -57,13 +64,17 @@ function valorMejor(key, bestWindows, totalCount) {
 }
 
 /**
- * Genera de forma dinámica la interfaz gráfica de promedios (Single, Media y selectores Mo3/AoN).
+ * Genera de forma dinámica la interfaz gráfica de promedios (Single, Media, pestañas Current/Best y tarjetas Mo3/AoN).
  * Lee las preferencias de visualización (Current/Best) desde settingsService.
  */
 export const crearPromedios = async () => {
     const prefs = await getContainer().settingsService.getAveragePrefs();
     const { solves, times } = leerDatos();
     const stats = getSessionStatsCache().getStats();
+
+    // Determinar la pestaña inicial ("best" si alguna métrica guardada era "best", o "current" por defecto)
+    const initialMode = Object.values(prefs).includes("best") ? "best" : "current";
+    setCurrentAverageTab(initialMode);
 
     // Bloque estructural para los encabezados globales (Single y Media general)
     const dates = document.createElement("div");
@@ -86,6 +97,68 @@ export const crearPromedios = async () => {
 
     mediaSingle_p[1] = h2Media; // Respaldo del nodo Media en el objeto de estados
 
+    // Contenedor de pestañas globales (Current vs Best)
+    const tabsContainer = document.createElement("nav");
+    tabsContainer.classList.add("promedios_tabs");
+    tabsContainer.setAttribute("role", "tablist");
+
+    const btnTabCurrent = document.createElement("button");
+    btnTabCurrent.classList.add("promedios_tab");
+    btnTabCurrent.setAttribute("role", "tab");
+    btnTabCurrent.setAttribute("data-tab", "current");
+    btnTabCurrent.textContent = "Current";
+
+    const btnTabBest = document.createElement("button");
+    btnTabBest.classList.add("promedios_tab");
+    btnTabBest.setAttribute("role", "tab");
+    btnTabBest.setAttribute("data-tab", "best");
+    btnTabBest.textContent = "Best";
+
+    if (initialMode === "best") {
+        btnTabBest.classList.add("active");
+        btnTabBest.setAttribute("aria-selected", "true");
+        btnTabCurrent.setAttribute("aria-selected", "false");
+    } else {
+        btnTabCurrent.classList.add("active");
+        btnTabCurrent.setAttribute("aria-selected", "true");
+        btnTabBest.setAttribute("aria-selected", "false");
+    }
+
+    promediosTabBtns.current = btnTabCurrent;
+    promediosTabBtns.best = btnTabBest;
+
+    async function switchTab(tab) {
+        if (currentAverageTab === tab) return;
+        setCurrentAverageTab(tab);
+
+        btnTabCurrent.classList.toggle("active", tab === "current");
+        btnTabCurrent.setAttribute("aria-selected", tab === "current" ? "true" : "false");
+        btnTabBest.classList.toggle("active", tab === "best");
+        btnTabBest.setAttribute("aria-selected", tab === "best" ? "true" : "false");
+
+        // Sincronizar todos los select stubs para mantener compatibilidad con tests o consumidores legacy
+        for (const key of Object.keys(MEDIA_N)) {
+            if (selects[key]) {
+                selects[key].value = tab === "best" ? "Best" : "Current";
+            }
+        }
+
+        // Persistir la preferencia global en todas las métricas
+        const updatedPrefs = {};
+        for (const key of Object.keys(MEDIA_N)) {
+            updatedPrefs[key] = tab;
+        }
+        await getContainer().settingsService.setAveragePrefs(updatedPrefs);
+
+        await promedios_front();
+    }
+
+    btnTabCurrent.addEventListener("click", () => switchTab("current"));
+    btnTabBest.addEventListener("click", () => switchTab("best"));
+
+    tabsContainer.appendChild(btnTabCurrent);
+    tabsContainer.appendChild(btnTabBest);
+
     // Contenedor principal de la rejilla de promedios específicos (Mo3 hasta Ao100)
     const boxPromedios = document.createElement("div");
     boxPromedios.classList.add("box_promedios");
@@ -98,60 +171,46 @@ export const crearPromedios = async () => {
         let prom1 = document.createElement("div");
         prom1.classList.add("promedios_ao5");
 
-        // Lista desplegable para alternar la vista entre el promedio actual (Current) o histórico (Best)
-        let sel1 = document.createElement("select");
-        sel1.classList.add("select_promedio");
+        // Etiqueta tipográfica limpia del promedio
+        let label1 = document.createElement("span");
+        label1.classList.add("label_promedio");
+        label1.textContent = i;
 
+        // Stub de select en memoria para preservar compatibilidad con lecturas externas y tests existentes
+        let stubSelect = document.createElement("select");
+        stubSelect.classList.add("select_promedio", "hidden_select");
+        stubSelect.style.display = "none";
         let opt1a = document.createElement("option");
         opt1a.value = "Current";
-        opt1a.textContent = `${i} Current`;
-
         let opt1b = document.createElement("option");
         opt1b.value = "Best";
-        opt1b.textContent = `${i} Best`;
-
-        sel1.appendChild(opt1a);
-        sel1.appendChild(opt1b);
-
-        selects[i] = sel1; // Registro global del nodo select para lecturas dinámicas externas
+        stubSelect.appendChild(opt1a);
+        stubSelect.appendChild(opt1b);
+        stubSelect.value = initialMode === "best" ? "Best" : "Current";
+        selects[i] = stubSelect;
 
         // Elemento textual donde se pintará el resultado del tiempo calculado
         let p1 = document.createElement("p");
         p1.classList.add("time_promedio", "valido");
 
-        prom1.appendChild(sel1);
+        prom1.appendChild(label1);
+        prom1.appendChild(stubSelect);
         prom1.appendChild(p1);
 
         promedios_p[i] = p1; // Registro del nodo del párrafo para mutaciones rápidas desde promedios_front()
 
-        // Preferencia persistida del usuario para esta métrica ("current" | "best")
-        const modo = prefs[i] ?? "current";
-
-        // Cálculo inicial según la preferencia de vista
+        // Cálculo inicial según la pestaña activa
         let num =
-            modo === "best" ? valorMejor(i, stats.bestWindows, stats.count) : valorActual(i, times);
+            initialMode === "best" ? valorMejor(i, stats.bestWindows, stats.count) : valorActual(i, times);
         p1.textContent = formatStat(num);
 
         boxPromedios.appendChild(prom1);
-
-        // PERSISTENCIA EN INTERFAZ Y EVENTOS:
-        // Sincroniza visualmente la opción seleccionada del 'select' con el estado guardado
-        sel1.value = modo === "best" ? "Best" : "Current";
-
-        // Manejador de cambio: Actualiza el estado en settings, refresca la vista
-        sel1.addEventListener("change", async () => {
-            const nuevo = sel1.value === "Best" ? "best" : "current";
-            await getContainer().settingsService.setAveragePrefs({
-                [i]: nuevo,
-            });
-            await promedios_front(); // Refresco reactivo e inmediato de todos los textos del front
-        });
 
         // Subfunción interactiva: Dispara una tarjeta emergente (Modal/Card) con el desglose de estadísticas
         async function card() {
             // Solo abre si el promedio posee datos procesables (se descartan solo los vacíos)
             if (p1.textContent != "--") {
-                const modoActual = sel1.value === "Best" ? false : true;
+                const modoActual = currentAverageTab === "current";
                 crearCardStats(i, modoActual); // Renderiza la ventana de detalle estadístico
             }
         }
@@ -179,31 +238,44 @@ export const crearPromedios = async () => {
 
     // Inyección final de los componentes ensamblados en el contenedor padre del DOM
     promedios.appendChild(dates);
+    promedios.appendChild(tabsContainer);
     promedios.appendChild(boxPromedios);
 };
 
 /**
- * Sincroniza los selectores de promedio con la configuración persistida y
+ * Sincroniza las pestañas de promedio con la configuración persistida y
  * refresca la visualización. Centraliza la lógica de resincronización
  * tras un import de settings para evitar desincronización UI ↔ estado.
  */
 export async function refreshAveragePrefsUI() {
     const prefs = await getContainer().settingsService.getAveragePrefs();
+    // Determina el modo general de la pestaña: si la mayoría o alguna es best
+    const mode = Object.values(prefs).includes("best") ? "best" : "current";
+    setCurrentAverageTab(mode);
+
+    if (promediosTabBtns.current && promediosTabBtns.best) {
+        promediosTabBtns.current.classList.toggle("active", mode === "current");
+        promediosTabBtns.current.setAttribute("aria-selected", mode === "current" ? "true" : "false");
+        promediosTabBtns.best.classList.toggle("active", mode === "best");
+        promediosTabBtns.best.setAttribute("aria-selected", mode === "best" ? "true" : "false");
+    }
+
     for (const key of Object.keys(MEDIA_N)) {
         if (selects[key]) {
-            const modo = prefs[key] ?? "current";
-            selects[key].value = modo === "best" ? "Best" : "Current";
+            const m = prefs[key] ?? mode;
+            selects[key].value = m === "best" ? "Best" : "Current";
         }
     }
-    await promedios_front();
+    await promedios_front(prefs);
 }
 
 /**
  * Función de actualización rápida (Hot-Update).
  * Vuelve a calcular y renderizar los textos de los promedios en la pantalla sin tener que reconstruir los nodos HTML.
- * Es invocada tras finalizar un solve o al alternar los selectores de tipo de vista.
+ * Es invocada tras finalizar un solve o al alternar las pestañas Current/Best.
+ * @param {object} [explicitPrefs] Preferencias explícitas opcionales por clave.
  */
-export const promedios_front = async () => {
+export const promedios_front = async (explicitPrefs = null) => {
     const { times } = leerDatos();
     const stats = getSessionStatsCache().getStats();
 
@@ -216,15 +288,26 @@ export const promedios_front = async () => {
         mediaSingle_p[1].textContent =
             "Mean: " + formatStat(stats.sessionMean);
 
+    const isBestTab = currentAverageTab === "best";
+
     // Bucle de actualización reactiva por cada promedio configurado en la pantalla
     for (const key in MEDIA_N) {
         let valor;
 
-        // Evaluación dinámica del estado actual del combobox (select) de cada métrica
-        if (selects[key] && selects[key].value === "Best") {
+        // Si se pasaron explicitPrefs con modos mixtos, respetamos la preferencia específica
+        const isKeyBest = explicitPrefs && explicitPrefs[key] !== undefined
+            ? explicitPrefs[key] === "best"
+            : isBestTab;
+
+        if (isKeyBest) {
             valor = valorMejor(key, stats.bestWindows, stats.count);
         } else {
             valor = valorActual(key, times);
+        }
+
+        // Sincronizar select stubs si existen (solo sobreescribe si no hubo explicitPrefs)
+        if (selects[key] && !explicitPrefs) {
+            selects[key].value = isBestTab ? "Best" : "Current";
         }
 
         // Actualización directa del texto del nodo correspondiente guardado en promedios_p
@@ -233,3 +316,4 @@ export const promedios_front = async () => {
         }
     }
 };
+

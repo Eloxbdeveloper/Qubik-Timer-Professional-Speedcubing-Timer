@@ -238,6 +238,56 @@
     padding: var(--panel-padding, 8px);
 }
 
+/* --------------------------------------------------------------------------
+   PESTAÑAS GLOBALES DE PROMEDIOS (CURRENT VS BEST TABS)
+   -------------------------------------------------------------------------- */
+
+.promedios_tabs {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+
+    margin: 2px auto 8px;
+    padding: 3px 4px;
+
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 12px;
+    width: fit-content;
+}
+
+.promedios_tab {
+    background: transparent;
+    border: none;
+    outline: none;
+
+    color: #888;
+    font-family: "Inter", sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+
+    padding: 5px 16px;
+    border-radius: 9px;
+    cursor: pointer;
+
+    transition: all 0.2s ease;
+    user-select: none;
+}
+
+.promedios_tab:hover:not(.active) {
+    color: #ccc;
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.promedios_tab.active {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.12);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    font-weight: 600;
+}
+
 /**
  * Tarjetas individuales de cálculo de promedios (Ej: Ao5, Ao12, Ao50, etc.).
  * Implementa efectos de micro-flotación vertical en hover para enriquecer el feedback.
@@ -273,8 +323,31 @@
 }
 
 /**
- * Elemento Select integrado para alternar el rango del promedio dentro de la tarjeta.
+ * Etiqueta fija de la métrica (Mo3, Ao5, Ao12, etc.) en cada tarjeta.
  */
+.label_promedio {
+    margin: 10px 14px 2px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: "Inter", sans-serif;
+    color: #a0a0a0;
+    letter-spacing: 0.03em;
+    user-select: none;
+}
+
+.promedios_ao5:nth-child(2) .label_promedio {
+    font-size: 15px;
+    margin: 14px 18px 4px;
+    color: #bbb;
+}
+
+/**
+ * Elemento Select integrado (conservado por compatibilidad oculta).
+ */
+.hidden_select {
+    display: none !important;
+}
+
 .promedios_ao5 select {
     margin: 8px 13px;
     padding: 8px;

@@ -396,6 +396,27 @@
         margin-bottom: 40px;
     }
 
+    .promedios_tabs {
+        margin: 2px auto 6px;
+        gap: 4px;
+        padding: 2px 3px;
+    }
+
+    .promedios_tab {
+        font-size: 11px;
+        padding: 4px 12px;
+    }
+
+    .label_promedio {
+        margin: 6px 10px 2px;
+        font-size: 11px;
+    }
+
+    .promedios_ao5:nth-child(2) .label_promedio {
+        font-size: 13px;
+        margin: 8px 12px 2px;
+    }
+
     .promedios_ao5 select {
         margin: 5px 10px;
         padding: 5px;
@@ -984,6 +1005,25 @@
     .promedios.expanded .promedios_ao5:nth-child(2) .time_promedio {
         font-size: clamp(26px, 4.8vmin, 48px) !important;
         margin-bottom: 10px;
+    }
+
+    .promedios.expanded .promedios_tabs {
+        margin: 2px auto 8px;
+    }
+
+    .promedios.expanded .promedios_tab {
+        font-size: clamp(10px, 1.8vmin, 14px);
+        padding: 4px 14px;
+    }
+
+    .promedios.expanded .label_promedio {
+        font-size: clamp(10px, 1.8vmin, 15px);
+        margin: 4px 8px;
+    }
+
+    .promedios.expanded .promedios_ao5:nth-child(2) .label_promedio {
+        font-size: clamp(12px, 2.2vmin, 18px);
+        margin: 6px 12px;
     }
 
     .promedios.expanded .promedios_ao5 select {

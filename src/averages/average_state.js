@@ -24,7 +24,20 @@ export let mediaSingle_p = {};
 /*
  * selects
  * Diccionario de referencias para almacenar y transferir punteros del DOM
- * (tales como filtros activos, configuraciones de ordenamiento o variables de entorno del usuario).
- * Asegura la comunicación sin acoplamiento rígido entre la interfaz de usuario y las consultas de la base de datos.
+ * (conservado por compatibilidad).
  */
 export let selects = {};
+
+/*
+ * Pestaña global activa para los promedios ("current" | "best").
+ */
+export let currentAverageTab = "current";
+
+export function setCurrentAverageTab(tab) {
+    currentAverageTab = tab;
+}
+
+/*
+ * Referencias a los botones de pestañas en el DOM.
+ */
+export let promediosTabBtns = {};
