@@ -1,0 +1,123 @@
+/* ==========================================================================
+   SECCIÓN: COMPONENTE GENERADOR DE MEZCLAS (SCRAMBLE COMPONENT)
+   ========================================================================== */
+
+/**
+ * Contenedor maestro del menú del Scramble.
+ * - Ubica de manera flotante el bloque del algoritmo de mezcla en el layout principal.
+ * - Utiliza propiedades de posicionamiento relativo con offsets rígidos (`right`/`bottom`) 
+ * para alinearse simétricamente respecto a la interfaz del cronómetro.
+ */
+.scramble-menu {
+    display: flex;
+    margin: auto;
+    flex-direction: column;
+
+    position: relative;
+    right: 170px;
+    bottom: 105px;
+    
+    width: 70%;
+    height: 41%;
+}
+
+/**
+ * Visualizador de la notación oficial del algoritmo de mezcla (WCA Scramble).
+ * - Hereda propiedades de un `textarea` pero resetea el comportamiento nativo del navegador (sin bordes ni redimensión).
+ * - Tipografía monoespaciada (`monospace`) para asegurar que todos los caracteres tengan el mismo ancho, 
+ * optimizando la lectura de giros y modificadores (ej: R2, U', F2).
+ * - `white-space: pre-wrap` y `overflow-wrap: break-word`: Previenen que algoritmos largos de categorías 
+ * complejas (como 4x4 o megaminx) rompan el layout, forzando un salto de línea limpio al llegar al límite del contenedor.
+ */
+.notacion {
+    display: block;
+    user-select: none;
+
+    width: 65%;
+    min-width: 0;
+    min-height: 0;
+    height: auto;
+    /* Conserva la altura calculada por JavaScript dentro del contenedor flex. */
+    flex: 0 0 auto;
+    box-sizing: border-box;
+    padding: 0;
+
+    border: none;
+    outline: none;
+    
+    /* Deshabilita el redimensionado manual por el usuario en la esquina inferior */
+    resize: none; 
+
+    background-color: transparent;
+
+    padding: 5px;
+    font-family: monospace;
+    font-weight: 600;
+    line-height: 1.5;
+
+    color: #cfcfcf;
+
+    /* Gestión y control estricto de textos largos */
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+    overflow-y: hidden; /* Oculta barras de scroll internas innecesarias */
+    text-align: center;
+    margin: 0 auto;
+    opacity: .9;
+}
+
+/* Estado mientras se genera el scramble para el evento actual (BUG-01). */
+.notacion--pendiente {
+    opacity: 0.65;
+    font-style: italic;
+    cursor: wait;
+}
+
+/**
+ * Marco de contención periférico para el área de texto.
+ * Actúa como un contenedor visual estético de bordes suavizados para aislar la mezcla del fondo.
+ */
+.borde_textarea {
+    border: 1px solid #cfcfcf;
+    border-radius: 10px;
+}
+
+/**
+ * Notación inválida durante la edición manual (BUG-20 / MIS-04).
+ * Requiere `.borde_textarea`, de modo que fuera del modo edición la
+ * apariencia del textarea permanece intacta; con entrada válida no se aplica.
+ */
+.notacion.borde_textarea.notacion--error {
+    border-color: #ff6b6b;
+}
+
+/* En escritorio la caja se centra verticalmente y el contenido fluye en columna,
+   adaptándose a la altura del viewport (ni muy arriba ni muy abajo).
+   bottom: 8vh sube ligeramente la caja centrada para que el cronómetro (el
+   último elemento de la pila) quede protagonista en el centro del viewport. */
+@media screen and (min-width: 1001px) {
+    .scramble-menu {
+        bottom: max(8vh, 70px) !important;
+        justify-content: center;
+    }
+
+    .scramble-header {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .scramble-header .botones {
+        flex-shrink: 0;
+        margin: 0;
+    }
+
+    .scramble-menu > .time {
+        margin: 12px auto 0;
+    }
+
+    /* El modo manual ocupa exactamente el espacio del cronómetro */
+    .scramble-menu > .manually-group {
+        margin: 12px auto 0;
+    }
+}

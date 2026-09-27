@@ -1,0 +1,474 @@
+
+
+/* ==========================================================================
+   SECCIÓN: MEDIA QUERY - RESOLUCIÓN CRÍTICA & REESCALADO (LAPTOPS / PC)
+   Soporta entornos compactos (Entorno objetivo de hasta 1128px x 634px)
+   ========================================================================== */
+
+@media screen and (max-width: 1250px), screen and (max-height: 550px) {
+
+    /* ----------------------------------------------------------------------
+        1. AJUSTES DEL LAYOUT PRINCIPAL (HOME / DASHBOARD)
+        ---------------------------------------------------------------------- */
+
+    /**
+     * Compactación del margen superior del sidebar.
+     * Previene el desbordamiento de los botones inferiores (Donate/Settings).
+     */
+    .navbar__item:nth-last-child(2) {
+        margin-top: 6vh;
+    }
+
+    .promedios_ao5 {
+        border-radius: 16px;
+    }
+
+    .time_promedio {
+        font-size: 18px;
+    }
+
+    /* Modificación de la tipografía del promedio destacado (Ao5) */
+    .promedios_ao5:nth-child(2) .time_promedio {
+        font-size: 28px;
+        margin-bottom: 14px;
+    }
+
+    /* ----------------------------------------------------------------------
+        2. ELEMENTOS DEL CRONÓMETRO Y ESCRAMBLE (TIMER & VIEWPORT)
+        ---------------------------------------------------------------------- */
+
+
+    /* Reducción tipográfica del contador principal del Timer */
+    .time {
+        font-size: 120px; 
+    }
+
+    /* ----------------------------------------------------------------------
+        3. RESPONSIVIDAD DE COMPONENTES FLOTANTES (MODALES CORREGIDOS)
+        ---------------------------------------------------------------------- */
+    
+    /* --- TARJETA DE SOLVE INDIVIDUAL (.card) --- */
+    
+
+    .time_card {
+        font-size: 48px !important; 
+        margin-top: 5px !important;
+    }
+
+    /**
+     * Escala del cubo 2D dentro del modal.
+     * Reduce sus dimensiones un 20% centrado para evitar recortes en la combinación.
+     */
+    .cubo_card {
+        margin: 5px 0 !important;
+        transform: scale(0.8); 
+        transform-origin: center;
+    }
+
+    /* Ajuste tipográfico y de interlineado para la cadena del algoritmo WCA */
+    .combination_card {
+        font-size: 16px !important;
+        width: 90% !important;
+        margin: 5px auto !important;
+        line-height: 1.3 !important;
+    }
+
+    .btns_card_top {
+        height: 45px !important; 
+        padding: 5px 14px !important;
+    }
+
+    .btn_card_bottom {
+        margin: 5px auto !important;
+    }
+
+    /* --- TARJETA DE ESTADÍSTICAS / STATS (.card_stats) --- */
+    .card_stats {
+        width: 35% !important;
+        height: 88% !important;
+        padding: 0 20px !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: space-between !important;
+        padding-bottom: 15px !important;
+    }
+
+    .card_stats .text_card {
+        margin-top: 40px !important;
+        padding-bottom: 5px !important;
+    }
+
+    .card_stats .avgtext_card,
+    .card_stats .avg_stats,
+    .card_stats .actual_stats {
+        font-size: 22px !important;
+    }
+
+    .card_stats .list_stats {
+        margin-top: 15px !important;
+        height: 50% !important;
+    }
+
+    .card_stats .index_stats,
+    .card_stats .time_stats,
+    .card_stats .view_solve {
+        font-size: 16px !important;
+    }
+
+    .card_stats .close_stats {
+        height: 35px !important;
+        padding: 15px !important;
+        font-size: 22px !important;
+    }
+
+    /* --- TARJETA DE CONFIGURACIÓN (.config-card) --- */
+    .config-card {
+        width: 45% !important;
+        height: 48% !important;
+    }
+
+    /* --- TARJETA DE DONACIONES (.donate-card) --- */
+    .donate-card {
+        width: 620px !important; 
+        height: 88% !important;  
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: space-between !important;
+        padding-bottom: 15px !important;
+    }
+
+    .banner {
+        height: 70px !important; 
+    }
+
+    .donate-title {
+        font-size: 24px !important;
+        margin: 10px auto 30px !important;
+    }
+
+    .text_donate {
+        font-size: 13px !important;
+        line-height: 1.4 !important;
+        width: 85% !important;
+    }
+
+    .donate_counter {
+        margin-top: 5px !important;
+    }
+    
+    .qr_container {
+        gap: 20px !important;
+        padding: 5px 20px !important;
+    }
+
+    .donate_method span {
+        font-size: 12px !important;
+    }
+
+    /* Compactación geométrica de los contenedores QR */
+    .qr_national,
+    .qr_international {
+        width: 130px !important; 
+        height: 130px !important;
+        border-radius: 16px !important;
+    }
+}
+
+@media  screen and (min-width: 1250px), screen and (max-height: 550px) {
+        .scramble-menu {
+        top: -9%;
+    }
+}
+
+/* ==========================================================================
+   SECCIÓN: MEDIA QUERY - ESCALA ULTRA-WIDESCREEN (TV / MONITORES GRANDES)
+   Optimiza el espacio para resoluciones a partir de 1400px x 800px.
+   ========================================================================== */
+@media screen and (min-width: 1600px) and (min-height: 800px) {
+
+    /* --- INTERFAZ DEL TIMER CRONÓMETRO --- */
+    .time {
+        font-size: 180px;
+    }
+
+    /* --- FILA CONTENEDORA DERECHA --- */
+    .fila_front {
+        width: 32%;
+        gap: 14px;
+    }
+
+    /* --- COMPONENTE ALGORITMO (SCRAMBLE MENU) --- */
+    .scramble-menu {
+        width: 52%;
+        right: 220px;
+        bottom: 120px;
+    }
+
+    .notacion {
+
+        font-size: 20px;
+
+    }
+
+    /* --- ESCALADO INTEGRAL DE CUBOS TRIDIMENSIONALES / 2D --- */
+    .cubo {
+        left: 90px;
+        width: 200px;
+        transform: scale(1.08);
+    }
+
+    .mini_cubo {
+        transform: scale(1.08);
+    }
+
+    .cara {
+        transform: scale(1.05);
+    }
+
+    /* --- ARCHIVADOR DE TIEMPOS (SOLVES) --- */
+    .contenedor_data {
+        height: 75%;
+    }
+
+    /* --- MÓDULO DE PROMEDIOS --- */
+    .promedios {
+        height: 85%;
+    }
+
+    .promedios_ao5:nth-child(2) .time_promedio {
+        font-size: 42px;
+        margin-bottom: 24px;
+    }
+
+    .time_promedio {
+        font-size: 26px;
+    }
+
+    /* --- MODAL DETALLE DE SOLVE (.card) --- */
+    .card {
+        width: 38%;
+        height: auto;
+    }
+
+    .time_card {
+        font-size: 56px;
+    }
+
+    .cubo_card {
+        transform: scale(0.9);
+    }
+
+    .combination_card {
+        font-size: 18px;
+        width: 90%;
+    }
+
+    /* --- MODAL DE ESTADÍSTICAS / STATS (.card_stats) --- */
+    .card_stats {
+        width: 38%;
+        height: 90%;
+        padding: 0 28px;
+    }
+
+    .card_stats .text_card {
+        margin-top: 60px;
+        padding-bottom: 7px;
+    }
+
+    .card_stats .avgtext_card,
+    .card_stats .avg_stats,
+    .card_stats .actual_stats {
+        font-size: 32px;
+    }
+
+    .card_stats .list_stats {
+        margin-top: 35px;
+        height: 55%;
+    }
+
+    .card_stats .index_stats,
+    .card_stats .time_stats,
+    .card_stats .view_solve {
+        font-size: 20px;
+    }
+
+    /* --- MODAL DE DONACIONES (.donate-card) --- */
+    .donate-card {
+        width: 720px;
+        height: 90%;
+        padding: 24px 28px;
+        
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+    .banner {
+        height: 120px;
+        background-size: contain;
+    }
+
+    .donate-title {
+        font-size: 32px;
+        margin-top: 10px;
+    }
+
+    .text_donate {
+        font-size: 16px;
+        line-height: 1.4;
+        max-width: 90%;
+    }
+
+    .qr_container {
+        display: flex;
+        justify-content: space-evenly;
+        align-items: center;
+        gap: 30px;
+        margin-top: 20px;
+    }
+
+    .qr_national,
+    .qr_international {
+        width: 180px;
+        height: 180px;
+    }
+
+    .donate_method span {
+        font-size: 14px;
+    }
+}
+
+/* ==========================================================================
+   SECCIÓN: MEDIA QUERY - PANTALLAS COMPACTAS DE ESCRITORIO
+   Solo aplica si se cumplen TODAS las condiciones (AND): ancho entre 1000px
+   y 1366px Y altura máxima de 800px. Esto excluye cualquier pantalla Full HD
+   (1920x1080), incluso con DevTools abiertas (altura ~700px), porque el ancho
+   de 1920px nunca coincide. Corrige 1280x720, 1366x768 y 1024x768.
+   ========================================================================== */
+@media screen and (min-width: 1000px) and (max-width: 1366px) and (max-height: 800px) {
+
+    /* --- BLOQUE SCRAMBLE: menos desplazado, más estrecho y más alto --- */
+    .scramble-menu {
+        width: 58%;
+        height: 52%;
+    }
+
+    /* --- NOTACIÓN: texto compacto con tope y scroll interno --- */
+    .notacion {
+        width: 75%;
+        font-size: 15px !important;
+        overflow-y: auto;
+    }
+
+    /* --- CRONÓMETRO Y BOTONES COMPACTOS --- */
+    .time {
+        font-size: 88px;
+    }
+
+    .btn2 {
+        height: 36px;
+        width: 36px;
+        margin: 8px;
+        margin-bottom: 4px;
+    }
+
+    /* --- MODO MANUAL ACORDE --- */
+    .manually_times {
+        font-size: 48px;
+        width: 60%;
+    }
+}
+
+/* ==========================================================================
+   SECCIÓN: MEDIA QUERY - ALTURA LIMITADA ESCRITORIO (≤700px)
+   Corrige desbordamiento del cubo principal (.cubo) en laptops con altura
+   reducida (ej: 1280x660). Solo afecta al visor del dashboard; no toca
+   .mini_cubo de modales. El contenedor usa max-height con vh y el twisty
+   usa height explicita con clamp (como en mobile) para evitar colapso.
+   ========================================================================== */
+@media screen and (max-height: 700px) and (min-width: 1000px) {
+
+    .cubo {
+        height: 200px !important;
+        min-height: 200px !important;
+        max-height: 200px !important;
+        width: 230px !important;
+        min-width: 0 !important;
+        box-sizing: border-box !important;
+        overflow: visible !important;
+        display: flex !important;
+        justify-content: center !important;
+        align-items: center !important;
+    }
+
+    /* Altura explicita en el host evita colapso y vence vendor 288px.
+       Se usa altura fija para asegurar que el canvas Three.js mida >0. */
+    .cubo twisty-player {
+        width: 100% !important;
+        height: 180px !important;
+        min-height: 180px !important;
+        max-height: 180px !important;
+        max-width: 100% !important;
+    }
+
+    .cubo twisty-player[puzzle="square1"],
+    .cubo twisty-player[puzzle="clock"] {
+        height: 180px !important;
+        min-height: 180px !important;
+        max-height: 180px !important;
+    }
+}
+
+/* ==========================================================================
+   SECCIÓN: MEDIA QUERY - SIDEBAR COMPACTO POR ALTURA LIMITADA (≤660px)
+   Evita que el último botón del sidebar salga del viewport en pantallas
+   de poca altura (ej: 1280x600). Solo aplica en escritorio (≥1001px) para
+   no interferir con las reglas off-canvas de tablet/móvil. Compactación
+   progresiva de márgenes y altura mínima de items; ancho del sidebar
+   permanece intacto.
+   ========================================================================== */
+@media screen and (max-height: 660px) and (min-width: 1001px) {
+
+    .navbar__logo {
+        margin-top: 3vh;
+        margin-bottom: 8vh;
+    }
+
+    .navbar__item:nth-last-child(2) {
+        margin-top: 15vh;
+    }
+
+    .navbar__item {
+        min-height: 46px;
+    }
+}
+
+/* ==========================================================================
+   SECCIÓN: MEDIA QUERY - SIDEBAR ULTRA-COMPACTO (≤520px)
+   Segunda etapa de compactación para alturas extremas. Reduce adicional-
+   mente logo, separación inferior y tamaño de iconos sin ocultar elementos
+   ni introducir scroll.
+   ========================================================================== */
+@media screen and (max-height: 520px) and (min-width: 1001px) {
+
+    .navbar__logo {
+        height: 8%;
+        margin-top: 2vh;
+        margin-bottom: 5vh;
+    }
+
+    .navbar__item:nth-last-child(2) {
+        margin-top: 10vh;
+    }
+
+    .navbar__item {
+        min-height: 42px;
+    }
+
+    .navbar__item .icon {
+        width: 22px;
+        height: 22px;
+    }
+}
+
+
