@@ -25,8 +25,9 @@ export function createDonateOverlay() {
 
     // Botón de cierre superior derecho (Manejo de accesibilidad básica)
     const btnClose = document.createElement("button");
-    btnClose.classList.add("config-close");
+    btnClose.classList.add("btn", "btn--ghost", "btn--icon", "btn-close");
     btnClose.textContent = "×";
+    btnClose.setAttribute("aria-label", "Close");
 
     // Espacio visual superior destinado al banner estético de la marca
     const banner = document.createElement("div");

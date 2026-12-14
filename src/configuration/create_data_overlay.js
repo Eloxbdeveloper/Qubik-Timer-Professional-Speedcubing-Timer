@@ -24,7 +24,7 @@ export function createDataOverlay() {
   card.classList.add("config-card", "data-card");
 
   const btnClose = document.createElement("button");
-  btnClose.classList.add("config-close");
+  btnClose.classList.add("btn", "btn--ghost", "btn--icon", "btn-close");
   btnClose.textContent = "×";
   btnClose.setAttribute("aria-label", "Close");
 
@@ -70,7 +70,7 @@ function buildExportSection(resultBox) {
   description.textContent = "Download a JSON backup with all your sessions, solves and settings.";
 
   const btnExport = document.createElement("button");
-  btnExport.classList.add("data-button");
+  btnExport.classList.add("btn");
   btnExport.textContent = "Download JSON";
 
   btnExport.addEventListener("click", async () => {
@@ -113,7 +113,7 @@ function buildImportSection(resultBox) {
 
   const fileLabel = document.createElement("label");
   fileLabel.htmlFor = "data-import-file";
-  fileLabel.classList.add("data-file-label");
+  fileLabel.classList.add("btn");
   fileLabel.textContent = "Choose JSON file";
 
   const fileName = document.createElement("span");
@@ -139,7 +139,7 @@ function buildImportSection(resultBox) {
   settingsRow.appendChild(settingsText);
 
   const btnImport = document.createElement("button");
-  btnImport.classList.add("data-button");
+  btnImport.classList.add("btn", "btn--primary");
   btnImport.textContent = "Import JSON";
 
   btnImport.addEventListener("click", async () => {

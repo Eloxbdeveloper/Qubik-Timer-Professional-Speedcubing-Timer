@@ -1,4 +1,4 @@
-const CACHE_NAME = "qubik-timer-v1";
+const CACHE_NAME = "qubik-timer-v2";
 const ASSETS = [
 	"/",
 	"/index.html",
@@ -36,7 +36,6 @@ const ASSETS = [
 	"/src/domain/stats/wca_stats.js",
 	"/src/domain/validators.js",
 	"/src/domain/values/penalty.js",
-	"/src/fonts/Inter-400.woff2",
 	"/src/fonts/Oxanium-200.woff2",
 	"/src/fonts/Oxanium-300.woff2",
 	"/src/fonts/Oxanium-400.woff2",
@@ -85,6 +84,7 @@ const ASSETS = [
 	"/src/sessions/combo.js",
 	"/src/sessions/sessions.js",
 	"/src/styles/base.css",
+	"/src/styles/buttons.css",
 	"/src/styles/cube.css",
 	"/src/styles/main.css",
 	"/src/styles/modals.css",
@@ -94,6 +94,7 @@ const ASSETS = [
 	"/src/styles/responsive.css",
 	"/src/styles/scramble.css",
 	"/src/styles/timer.css",
+	"/src/styles/tokens.css",
 	"/src/utils/session_sort.js",
 	"/src/utils/solve_format.js",
 	"/src/utils/splash.js",

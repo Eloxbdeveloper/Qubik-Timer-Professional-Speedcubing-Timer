@@ -31,10 +31,11 @@
     overflow-y: auto;
     overscroll-behavior: contain;
     scrollbar-width: thin;
-    scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
+    scrollbar-color: rgb(var(--ink-rgb) / 0.15) transparent;
 
-    background: rgba(0, 0, 0, 0.75);
-    backdrop-filter: blur(6px);
+    background: var(--scrim);
+    -webkit-backdrop-filter: blur(var(--scrim-blur));
+    backdrop-filter: blur(var(--scrim-blur));
 
     z-index: 3;
 }
@@ -49,12 +50,41 @@
 }
 
 .overlay_card::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.15);
+    background: rgb(var(--ink-rgb) / 0.15);
     border-radius: 999px;
 }
 
 .overlay_card::-webkit-scrollbar-thumb:hover {
-    background: rgba(255, 255, 255, 0.25);
+    background: rgb(var(--ink-rgb) / 0.25);
+}
+
+/**
+ * VIDRIO ÚNICO DE DIÁLOGO.
+ * Todos los modales comparten superficie, borde, radio, desenfoque y sombra.
+ * Cambiar el aspecto del vidrio = cambiar los tokens --glass-* en tokens.css.
+ */
+.card,
+.card_stats,
+.config-card,
+.confirm-card,
+.donate-card {
+    background: var(--glass-2-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-dialog);
+    -webkit-backdrop-filter: blur(var(--glass-blur));
+    backdrop-filter: blur(var(--glass-blur));
+    box-shadow: var(--glass-shadow);
+}
+
+/* Sin soporte de backdrop-filter el diálogo se vuelve casi opaco para no perder legibilidad */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .card,
+    .card_stats,
+    .config-card,
+    .confirm-card,
+    .donate-card {
+        background: var(--glass-solid);
+    }
 }
 
 .card {
@@ -69,18 +99,7 @@
     /* Centrado seguro: centra cuando cabe y colapsa al inicio cuando el
        contenido desborda para que el scroll del overlay lo alcance */
     margin: auto;
-
-    margin: auto;
-    border-radius: 30px;
     padding-bottom: 20px; /* Margen interno inferior para respirar */
-
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.06);
-    backdrop-filter: blur(14px);
-
-    box-shadow:
-        0 0 30px rgba(0, 0, 0, 0.5),
-        inset 0 0 20px rgba(255, 255, 255, 0.02);
 }
 /* --------------------------------------------------------------------------
    BOTONES E INTERACCIONES SUPERIORES (CONTROLES DEL MODAL)
@@ -94,6 +113,7 @@
     display: flex;
     justify-content: flex-end;
     align-items: center;
+    gap: 6px;
 
     width: 100%;
     height: auto;
@@ -104,70 +124,10 @@
     padding: 10px 14px;
 }
 
-/**
- * Botones de acción rápida superiores (Ej: Descartar, +2, DNF o guardar).
- */
-.btn_card_start {
-    background: rgba(255, 255, 255, 0.05);
-    color: #cfcfcf;
-
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 10px;
-    font-size: 16px;
-
-    padding: 6px 10px;
-    transition: 0.15s ease;
-}
-
 .select_visualitation_card {
     cursor: pointer;
     outline: none;
     text-align: center;
-}
-
-.btn_card_start:hover {
-    cursor: pointer;
-    background: rgba(255, 255, 255, 0.08);
-    color: white;
-}
-
-/* Ajuste posicional estricto para el primer botón (esquina izquierda) */
-.btn_card_start:first-child {
-    position: absolute;
-    left: 14px;
-}
-
-/* Espaciado del botón central */
-.btn_card_start:nth-child(2) {
-    margin-right: 20px;
-}
-
-/* Variante sin fondo para hover específico en botones terciarios */
-.btn_card_start:nth-child(3):hover {
-    background-color: transparent;
-}
-
-/**
- * Botón de cierre nativo en forma de cruz ('X').
- */
-.close_card {
-    background: transparent;
-    border: none;
-
-    color: #bdbdbd;
-    font-size: 22px;
-
-    cursor: pointer;
-    position: relative;
-    right: 15px;
-    bottom: 10px;
-
-    transition: 0.15s ease;
-}
-
-.close_card:hover {
-    color: white;
-    background-color: transparent;
 }
 
 /* --------------------------------------------------------------------------
@@ -187,33 +147,11 @@
  */
 .btn_card_bottom {
     display: flex;
+    flex-wrap: wrap;
+    align-items: center;
     justify-content: center;
-    gap: 10px;
+    gap: 8px;
     margin: auto;
-}
-
-.btn_card_end {
-    font-size: 16px;
-    padding: 6px 10px;
-
-    background: rgba(255, 255, 255, 0.05);
-    color: #d0d0d0;
-
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 10px;
-    transition: 0.15s ease;
-    user-select: none;
-}
-
-.btn_card_end:hover {
-    background: rgba(255, 255, 255, 0.08);
-    color: white;
-    cursor: pointer;
-}
-
-/* Deshabilitación de cursor interactivo para textos informativos simulados como botones */
-.btn_card_end:first-child {
-    cursor: default;
 }
 
 /* --------------------------------------------------------------------------
@@ -225,11 +163,13 @@
  */
 .time_card {
     font-size: 72px;
-    font-family: "Inter", sans-serif;
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
 
-    color: #f5f5f5;
+    color: var(--text-1);
     text-align: center;
-    letter-spacing: -2px;
+    letter-spacing: -1px;
     padding-bottom: 10px;
 }
 
@@ -238,9 +178,9 @@
  */
 .date_card {
     font-size: 14px;
-    font-family: monospace;
+    font-family: var(--font-body);
 
-    color: #bdbdbd;
+    color: var(--text-3);
     text-align: center;
     margin: 10px;
 }
@@ -278,9 +218,9 @@
     margin: 20px auto 0 auto;
 
     text-align: center;
-    font-family: monospace;
+    font-family: var(--font-mono);
     font-size: 18px;
-    color: #dcdcdc;
+    color: var(--text-2);
 }
 
 /* Scrambles largos (cubos 5x5/6x6/7x7): tipografia reducida para que la
@@ -307,13 +247,9 @@
     padding: 0 25px;
 
     position: relative;
-    border-radius: 30px;
 
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.06);
-    backdrop-filter: blur(14px);
 
-    box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
+
 }
 
 .text_card {
@@ -324,22 +260,23 @@
 .avgtext_card,
 .avg_stats,
 .actual_stats {
-    font-family: sans-serif;
+    font-family: var(--font-display);
+    font-variant-numeric: tabular-nums;
     font-size: 28px;
-    color: #f1f1f1;
+    color: var(--text-1);
 }
 
 /**
  * Resaltado verde neon de éxito/mejora para los mejores promedios (Average of 5/12).
  */
 .avg_stats {
-    color: #9effa1;
+    color: var(--success);
 }
 
 .date_stats {
-    font-family: monospace;
-    font-size: 16px;
-    color: #bdbdbd;
+    font-family: var(--font-body);
+    font-size: 14px;
+    color: var(--text-3);
 }
 
 /* --------------------------------------------------------------------------
@@ -365,12 +302,12 @@
 }
 
 .list_stats::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.15);
+    background: rgb(var(--ink-rgb) / 0.15);
     border-radius: 999px;
 }
 
 .list_stats::-webkit-scrollbar-thumb:hover {
-    background: rgba(255, 255, 255, 0.25);
+    background: rgb(var(--ink-rgb) / 0.25);
 }
 
 /**
@@ -384,13 +321,13 @@
 
 .index_stats,
 .time_stats {
-    font-family: sans-serif;
+    font-family: var(--font-body);
     font-size: 18px;
 }
 
 /* Número de la resolución (ej: #01) con preservación de espacios en blanco */
 .index_stats {
-    color: #a0a0a0;
+    color: var(--text-3);
     white-space: pre;
 }
 
@@ -404,43 +341,17 @@
  */
 .view_solve {
     width: 110px;
-    font-family: sans-serif;
+    font-family: var(--font-body);
     font-size: 18px;
-    color: #dcdcdc;
+    color: var(--text-2);
     text-decoration: underline;
-}
-
-/**
- * Botón de salida absoluto para el panel de estadísticas.
- */
-.close_stats {
-    position: absolute;
-    right: 5px;
-    height: 40px;
-    padding: 20px;
-
-    background-color: transparent;
-    border: none;
-    border-radius: 10px;
-
-    color: #bdbdbd;
-    font-size: 25px;
-    text-align: center;
-    cursor: pointer;
-}
-
-.close_stats:hover {
-    color: #eaeaea;
 }
 
 /**
  * Badge o etiqueta indicadora de la categoría de cubo actual (Ej: 3x3x3, 2x2x2, OH).
  */
 .typecube_stats {
-    display: flex;
-    justify-content: center;
-    padding: 5px;
-    width: 60px;
+    align-self: flex-start;
     margin-top: 10px;
 }
 
@@ -462,8 +373,9 @@
     padding: var(--modal-gutter);
     box-sizing: border-box;
 
-    background: rgba(0, 0, 0, 0.75);
-    backdrop-filter: blur(6px);
+    background: var(--scrim);
+    -webkit-backdrop-filter: blur(var(--scrim-blur));
+    backdrop-filter: blur(var(--scrim-blur));
     z-index: 3;
 }
 
@@ -477,21 +389,15 @@
     flex-direction: column;
 
     width: 40%;
-    height: 40%;
+    height: auto;
+    max-height: 100%;
 
     margin: auto;
     padding: 30px 25px;
 
     position: relative;
-    border-radius: 30px;
 
-    background: rgba(10, 10, 10, 0.85);
-    border: 1px solid rgba(255, 255, 255, 0.06);
-    backdrop-filter: blur(14px);
 
-    box-shadow:
-        0 0 30px rgba(0, 0, 0, 0.6),
-        inset 0 0 20px rgba(255, 255, 255, 0.02);
 
     overflow: hidden;
     user-select: none;
@@ -499,35 +405,14 @@
 }
 
 .config-title {
-    font-family: sans-serif;
+    font-family: var(--font-display);
     font-size: 22px;
     font-weight: 600;
-    color: #f1f1f1;
+    color: var(--text-1);
     margin-bottom: 15px;
 
     /* Evita que el título se encoja si el contenido interno crece */
     flex-shrink: 0;
-}
-
-.config-close {
-    position: absolute;
-    top: 10px;
-    right: 10px;
-
-    width: 40px;
-    height: 40px;
-
-    background: transparent;
-    border: none;
-    color: #bdbdbd;
-    font-size: 26px;
-
-    cursor: pointer;
-    transition: 0.15s ease;
-}
-
-.config-close:hover {
-    color: #ffffff;
 }
 
 /* --------------------------------------------------------------------------
@@ -558,12 +443,12 @@
 }
 
 .config-card .config-scroll::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.15);
+    background: rgb(var(--ink-rgb) / 0.15);
     border-radius: 999px;
 }
 
 .config-card .config-scroll::-webkit-scrollbar-thumb:hover {
-    background: rgba(255, 255, 255, 0.25);
+    background: rgb(var(--ink-rgb) / 0.25);
 }
 
 /* Fila estándar de ítem de configuración */
@@ -573,13 +458,13 @@
     align-items: center;
 
     padding: 12px 8px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    border-bottom: 1px solid rgb(var(--ink-rgb) / 0.04);
 }
 
 .config-text {
-    font-family: sans-serif;
+    font-family: var(--font-body);
     font-size: 15px;
-    color: #cfcfcf;
+    color: var(--text-2);
 }
 
 /* --------------------------------------------------------------------------
@@ -613,8 +498,8 @@
     inset: 0;
     cursor: pointer;
 
-    background-color: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    background-color: rgb(var(--ink-rgb) / 0.08);
+    border: 1px solid rgb(var(--ink-rgb) / 0.1);
     border-radius: 999px;
     transition: 0.2s ease;
 }
@@ -633,7 +518,7 @@
     top: 50%;
     transform: translateY(-50%);
 
-    background-color: #bdbdbd;
+    background-color: var(--text-3);
     border-radius: 50%;
     transition: 0.2s ease;
 }
@@ -643,43 +528,18 @@
  * Cambia el fondo del slider a un tono esmeralda translúcido y desplaza la perilla.
  */
 .config-switch input:checked + .config-slider {
-    background-color: rgba(0, 184, 92, 0.25);
-    border-color: rgba(0, 184, 92, 0.5);
+    background-color: color-mix(in srgb, var(--accent) 25%, transparent);
+    border-color: color-mix(in srgb, var(--accent) 50%, transparent);
 }
 
 .config-switch input:checked + .config-slider::before {
     transform: translate(20px, -50%);
-    background-color: #00b85c;
+    background-color: var(--accent);
 }
 
 /* --------------------------------------------------------------------------
    BOTÓN ESPECIAL DE REPORTES O ALERTAS CRÍTICAS
    -------------------------------------------------------------------------- */
-
-.config-report-btn {
-    background: #fd3127;
-    color: #fff;
-
-    border: none;
-    border-radius: 10px;
-    padding: 8px 13px;
-
-    font-size: 0.9rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: 0.25s ease;
-}
-
-.config-report-btn:hover {
-    background: #e02d24;
-    transform: translateY(-2px); /* Efecto leve de flotación */
-}
-
-.config-report-btn:active {
-    transform: translateY(
-        0
-    ); /* Simulación física de pulsación al hacer click */
-}
 
 /* ==========================================================================
    SECCIÓN: MODAL DE IMPORTACIÓN/EXPORTACIÓN DE DATOS
@@ -707,7 +567,7 @@
     flex-direction: column;
     gap: 10px;
     padding: 16px 0;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    border-bottom: 1px solid rgb(var(--ink-rgb) / 0.06);
 }
 
 .data-section:last-of-type {
@@ -715,60 +575,28 @@
 }
 
 .data-heading {
-    font-family: sans-serif;
+    font-family: var(--font-body);
     font-size: 16px;
     font-weight: 600;
-    color: #f1f1f1;
+    color: var(--text-1);
     margin: 0;
 }
 
 .data-description {
-    font-family: sans-serif;
+    font-family: var(--font-body);
     font-size: 13px;
-    color: #a0a0a0;
+    color: var(--text-3);
     margin: 0;
     line-height: 1.4;
-}
-
-.data-button {
-    align-self: flex-start;
-    padding: 10px 18px;
-    border-radius: 10px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    background: rgba(255, 255, 255, 0.08);
-    color: #f1f1f1;
-    font-size: 14px;
-    cursor: pointer;
-    transition: 0.15s ease;
-}
-
-.data-button:hover {
-    background: rgba(255, 255, 255, 0.14);
 }
 
 .data-file-input {
     display: none;
 }
 
-.data-file-label {
-    align-self: flex-start;
-    padding: 10px 18px;
-    border-radius: 10px;
-    border: 1px dashed rgba(255, 255, 255, 0.2);
-    background: rgba(255, 255, 255, 0.04);
-    color: #cfcfcf;
-    font-size: 14px;
-    cursor: pointer;
-    transition: 0.15s ease;
-}
-
-.data-file-label:hover {
-    background: rgba(255, 255, 255, 0.1);
-}
-
 .data-file-name {
     font-size: 12px;
-    color: #888888;
+    color: var(--text-3);
     min-height: 16px;
 }
 
@@ -777,14 +605,14 @@
     align-items: center;
     gap: 8px;
     font-size: 13px;
-    color: #cfcfcf;
+    color: var(--text-2);
     cursor: pointer;
 }
 
 .data-checkbox {
     width: 16px;
     height: 16px;
-    accent-color: #cfcfcf;
+    accent-color: var(--text-2);
     cursor: pointer;
 }
 
@@ -799,15 +627,15 @@
 }
 
 .data-result--success {
-    background: rgba(46, 204, 113, 0.12);
-    color: #2ecc71;
-    border: 1px solid rgba(46, 204, 113, 0.2);
+    background: color-mix(in srgb, var(--success) 12%, transparent);
+    color: var(--success);
+    border: 1px solid color-mix(in srgb, var(--success) 20%, transparent);
 }
 
 .data-result--error {
-    background: rgba(231, 76, 60, 0.12);
-    color: #e74c3c;
-    border: 1px solid rgba(231, 76, 60, 0.2);
+    background: color-mix(in srgb, var(--danger) 12%, transparent);
+    color: var(--danger);
+    border: 1px solid color-mix(in srgb, var(--danger) 20%, transparent);
 }
 
 /* ==========================================================================
@@ -819,27 +647,16 @@
  * Utiliza un degradado lineal oscuro opaco continuo de arriba hacia abajo para dar sobriedad.
  */
 .donate-card {
-    width: 750px;
-    height: 90%;
+    width: min(750px, 100%);
+    height: auto;
+    max-height: 100%;
 
     display: flex;
     flex-direction: column;
     padding: 0;
 
-    border-radius: 32px;
-    background: linear-gradient(
-        180deg,
-        rgba(20, 20, 20, 0.96),
-        rgba(10, 10, 10, 0.96)
-    );
-
-    border: 1px solid rgba(255, 255, 255, 0.06);
-
-    box-shadow:
-        0 0 40px rgba(0, 0, 0, 0.6),
-        inset 0 0 20px rgba(255, 255, 255, 0.02);
-
-    overflow: hidden;
+    overflow-x: hidden;
+    overflow-y: auto;
     user-select: none;
     outline: none;
 }
@@ -859,7 +676,7 @@
 
     background: url("../images/banner.png") center center no-repeat;
     background-size: contain;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    border-bottom: 1px solid rgb(var(--ink-rgb) / 0.06);
 }
 
 /**
@@ -869,7 +686,7 @@
     margin: 25px auto 15px;
     color: white;
 
-    font-family: "Oxanium", sans-serif;
+    font-family: var(--font-display);
     font-size: 32px;
     font-weight: 600;
     letter-spacing: 1px;
@@ -882,9 +699,9 @@
     text-align: center;
     line-height: 1.8; /* Generoso interlineado para lectura fluida */
 
-    color: #c8c8c8;
+    color: var(--text-2);
     font-size: 15px;
-    font-family: sans-serif;
+    font-family: var(--font-body);
 }
 
 /**
@@ -894,12 +711,9 @@
     text-align: center;
     margin-top: 15px;
 
-    color: #8f8f8f;
+    color: var(--text-3);
     font-size: 13px;
-
-    font-family: "Oxanium", sans-serif;
-    letter-spacing: 1px;
-    text-transform: uppercase;
+    font-family: var(--font-display);
 }
 
 /* --------------------------------------------------------------------------
@@ -910,13 +724,13 @@
  * Caja contenedora flexible de métodos de pago. Distribuye los métodos equitativamente.
  */
 .qr_container {
-    flex: 1; /* Absorbe todo el espacio vertical restante del modal */
+    flex: none;
     display: flex;
     justify-content: center;
     align-items: center;
 
     gap: 50px;
-    padding: 20px 30px 40px;
+    padding: 32px 30px 40px;
 }
 
 /**
@@ -930,9 +744,9 @@
 }
 
 .donate_method span {
-    color: #d0d0d0;
+    color: var(--text-2);
     font-size: 14px;
-    font-family: "Oxanium", sans-serif;
+    font-family: var(--font-display);
     letter-spacing: 0.5px;
 }
 
@@ -945,17 +759,12 @@
     width: 180px;
     height: 180px;
 
-    border-radius: 24px;
+    border-radius: var(--radius-btn);
     background-size: cover;
     background-position: center 1%;
 
-    border: 1px solid rgba(255, 255, 255, 0.08);
-
-    box-shadow:
-        0 0 20px rgba(0, 0, 0, 0.5),
-        inset 0 0 15px rgba(255, 255, 255, 0.03);
-
-    transition: 0.25s ease;
+    border: 1px solid var(--line-1);
+    transition: border-color var(--dur-med) var(--ease);
 }
 
 /* Carga del QR Local/Nacional */
@@ -975,19 +784,15 @@
  */
 .qr_national:hover,
 .qr_international:hover {
-    transform: translateY(-5px);
-    border-color: rgba(255, 255, 255, 0.18);
-
-    box-shadow:
-        0 0 35px rgba(255, 255, 255, 0.08),
-        0 0 25px rgba(0, 0, 0, 0.6);
+    border-color: var(--line-2);
 }
 
 /* ==========================================================================
    MODAL DE CONFIRMACIÓN DE ELIMINACIÓN
    ========================================================================== */
 .confirm-overlay {
-    z-index: 100 !important;
+    /* Por encima de .overlay_card (110 en móvil): el confirm se abre desde la tarjeta */
+    z-index: 120 !important;
     justify-content: center;
     align-items: center;
 }
@@ -995,136 +800,81 @@
 .confirm-card {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    text-align: center;
-    width: min(90vw, 360px);
+    align-items: flex-start;
+    text-align: left;
+    width: min(90vw, 380px);
     margin: auto;
-    padding: 26px 22px 22px;
-    border-radius: 24px;
-    background: rgba(22, 22, 28, 0.92);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    box-shadow:
-        0 24px 48px rgba(0, 0, 0, 0.7),
-        0 0 0 1px rgba(255, 255, 255, 0.05),
-        inset 0 1px 0 rgba(255, 255, 255, 0.15);
-    animation: popInConfirm 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    padding: 24px;
+    animation: popInConfirm var(--dur-med) var(--ease);
 }
 
 @keyframes popInConfirm {
     from {
         opacity: 0;
-        transform: scale(0.92) translateY(8px);
+        transform: translateY(6px);
     }
     to {
         opacity: 1;
-        transform: scale(1) translateY(0);
+        transform: translateY(0);
     }
 }
 
-.confirm-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 50px;
-    height: 50px;
-    border-radius: 50%;
-    background: rgba(239, 68, 68, 0.15);
-    border: 1px solid rgba(239, 68, 68, 0.3);
-    color: #ef4444;
-    margin-bottom: 14px;
-}
-
-.confirm-icon .icon {
-    width: 26px;
-    height: 26px;
+@media (prefers-reduced-motion: reduce) {
+    .confirm-card {
+        animation: none;
+    }
 }
 
 .confirm-title {
-    font-size: 1.15rem;
+    font-family: var(--font-body);
+    font-size: 1.05rem;
     font-weight: 600;
-    color: #fff;
-    margin: 0 0 6px;
-    letter-spacing: -0.01em;
+    color: var(--text-1);
+    margin: 0 0 4px;
 }
 
 .confirm-detail {
-    font-size: 1.35rem;
-    font-weight: 700;
-    color: #f87171;
-    margin: 4px 0 6px;
+    font-family: var(--font-display);
+    font-size: 2rem;
+    font-weight: 600;
+    color: var(--text-1);
+    margin: 4px 0 8px;
     font-variant-numeric: tabular-nums;
-    font-family: inherit;
 }
 
 .confirm-msg {
-    font-size: 0.85rem;
-    color: rgba(255, 255, 255, 0.6);
-    margin: 0 0 20px;
-    line-height: 1.4;
+    font-size: 0.875rem;
+    color: var(--text-3);
+    margin: 0 0 24px;
+    line-height: 1.45;
 }
 
 .confirm-actions {
     display: flex;
-    gap: 10px;
+    justify-content: flex-end;
+    gap: 8px;
     width: 100%;
 }
 
-.btn_confirm {
-    flex: 1;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    padding: 10px 14px;
-    border-radius: 12px;
-    font-size: 0.9rem;
-    font-weight: 500;
-    cursor: pointer;
-    border: none;
-    outline: none;
-    transition: all 0.15s ease;
-    font-family: inherit;
+/* ==========================================================================
+   POSICIÓN DEL BOTÓN DE CERRAR (el aspecto lo da .btn en buttons.css)
+   ========================================================================== */
+.card_stats > .btn-close,
+.config-card > .btn-close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
 }
 
-.btn_confirm_cancel {
-    background: rgba(255, 255, 255, 0.07);
-    color: #ddd;
-    border: 1px solid rgba(255, 255, 255, 0.12);
+/* En la tarjeta de solve el botón de copiar queda a la izquierda de la fila */
+.btns_card_top .card-copy {
+    margin-right: auto;
 }
 
-.btn_confirm_cancel:hover {
-    background: rgba(255, 255, 255, 0.13);
-    color: #fff;
-    border-color: rgba(255, 255, 255, 0.22);
+.data-file-name {
+    color: var(--text-3);
 }
 
-.btn_confirm_delete {
-    background: #dc2626;
-    color: #fff;
-    border: 1px solid rgba(239, 68, 68, 0.5);
-    box-shadow: 0 4px 14px rgba(220, 38, 38, 0.35);
+.data-section > .btn {
+    align-self: flex-start;
 }
-
-.btn_confirm_delete:hover {
-    background: #b91c1c;
-    box-shadow: 0 6px 18px rgba(220, 38, 38, 0.5);
-    transform: translateY(-1px);
-}
-
-.btn_confirm:focus-visible {
-    box-shadow: 0 0 0 2px #fff, 0 0 0 4px rgba(239, 68, 68, 0.6);
-}
-
-.confirm-key-hint {
-    display: inline-block;
-    padding: 1px 5px;
-    border-radius: 5px;
-    font-size: 0.7rem;
-    font-weight: 600;
-    opacity: 0.75;
-    background: rgba(0, 0, 0, 0.25);
-    border: 1px solid rgba(255, 255, 255, 0.15);
-}
-

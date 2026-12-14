@@ -136,12 +136,12 @@ eventosTimer();
    HELPERS DE EVENTOS
 ========================================================= */
 
-// jsdom normaliza los colores hex al leerlos: "#f5f5f5" -> "rgb(245, 245, 245)"
-const COLOR_IDLE = "rgb(245, 245, 245)";
-const COLOR_ARMED = "red";
-const COLOR_READY = "green";
-const COLOR_INSPECTION = "rgb(255, 165, 0)"; // #ffa500
-const COLOR_PLUS_TWO = "rgb(255, 99, 71)"; // #ff6347
+// El timer pinta con tokens CSS (var(--...)); jsdom los devuelve tal cual
+const COLOR_IDLE = "var(--text-1)";
+const COLOR_ARMED = "var(--danger)";
+const COLOR_READY = "var(--state-ready)";
+const COLOR_INSPECTION = "var(--state-hold)";
+const COLOR_PLUS_TWO = "var(--state-penalty)";
 
 // El reloj mockeado arranca en la época (0). Un timestamp 0 es falsy en el
 // guard `presionInicio ? ... : 0` del código de producción, así que se adelanta
@@ -510,12 +510,12 @@ describe("timer events (BUG-07 / TIM-06)", () => {
 
             mock.timers.tick(1000); // 17s -> DNF
             assert.equal(corriendoTexto(), "DNF");
-            assert.equal(cronometro.style.color, "red");
+            assert.equal(cronometro.style.color, "var(--danger)");
 
             // Tras DNF el intervalo debe estar detenido: ticks posteriores no alteran UI
             mock.timers.tick(5000);
             assert.equal(corriendoTexto(), "DNF");
-            assert.equal(cronometro.style.color, "red");
+            assert.equal(cronometro.style.color, "var(--danger)");
 
             // Escape sigue limpiando correctamente tras DNF
             keyDown("Escape");

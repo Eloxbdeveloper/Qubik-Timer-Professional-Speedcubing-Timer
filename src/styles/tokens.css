@@ -1,0 +1,93 @@
+/* ==========================================================================
+   TOKENS DE DISEÑO
+   Única fuente de valores visuales de la interfaz. Los temas futuros solo
+   deben redefinir estas variables (p. ej. bajo [data-theme="..."]), nunca
+   tocar los demás archivos. Los colores de las pegatinas del cubo (cube.css)
+   son colores de dominio y no forman parte de los temas.
+   ========================================================================== */
+
+:root {
+    /* --- Base neutra -------------------------------------------------------
+       Los neutrales se escriben como rgb(var(--ink-rgb) / alfa): un tema
+       claro solo invierte --ink-rgb y --shade-rgb. */
+    --ink-rgb: 255 255 255;
+    --shade-rgb: 0 0 0;
+
+    /* Fondo de la aplicación (degradado radial desde arriba) */
+    --bg-top: #2a2a2a;
+    --bg-mid: #1a1a1a;
+    --bg-bottom: #101010;
+    --bg-app: radial-gradient(
+        circle at top,
+        var(--bg-top) 0%,
+        var(--bg-mid) 35%,
+        var(--bg-bottom) 100%
+    );
+
+    --nav-bg: linear-gradient(180deg, #1e1e1e 0%, #151515 50%, #101010 100%);
+    --surface-control: #212121; /* fondo de selects y botones de sesión */
+
+    /* --- Texto ------------------------------------------------------------ */
+    --text-1: #f1f1f1; /* principal */
+    --text-2: #cfcfcf; /* secundario */
+    --text-3: #a0a0a0; /* atenuado (cumple 4.5:1 sobre --bg-mid) */
+
+    /* --- Acento e intención ----------------------------------------------- */
+    --accent: #4d9bff; /* azul de cubo, 6:1 sobre --bg-mid */
+    --accent-ink: #07111f; /* texto sobre relleno de acento */
+    --accent-soft: rgb(77 155 255 / 0.14);
+    --accent-line: rgb(77 155 255 / 0.4);
+
+    --danger: #e5534b;
+    --danger-strong: #c93c35; /* relleno del botón destructivo, blanco encima */
+    --danger-ink: #ffffff; /* texto sobre --danger-strong */
+    --danger-soft: rgb(229 83 75 / 0.12);
+    --danger-line: rgb(229 83 75 / 0.35);
+
+    --success: #2ecc71;
+    --success-soft: rgb(46 204 113 / 0.12);
+    --success-line: rgb(46 204 113 / 0.3);
+
+    /* Señales del cronómetro (convención del speedcubing, no decoración) */
+    --state-hold: #ffa500; /* manteniendo / inspección */
+    --state-ready: var(--success); /* listo para soltar */
+    --state-error: var(--danger);
+    --state-penalty: #ff6347; /* +2 por exceder la inspección */
+
+    /* --- Vidrio ------------------------------------------------------------
+       Dos niveles: panel (superficie de la pantalla) y diálogo (modales). */
+    --glass-blur: 14px;
+    --glass-1-bg: rgb(var(--ink-rgb) / 0.03);
+    --glass-2-bg: rgb(24 24 28 / 0.88);
+    --glass-solid: rgb(24 24 28 / 0.98); /* diálogo sin soporte de backdrop-filter */
+    --glass-border: rgb(var(--ink-rgb) / 0.08);
+    --glass-shadow: 0 24px 48px rgb(var(--shade-rgb) / 0.55);
+    --scrim: rgb(var(--shade-rgb) / 0.75);
+    --scrim-blur: 6px;
+
+    /* --- Controles -------------------------------------------------------- */
+    --fill-1: rgb(var(--ink-rgb) / 0.05); /* reposo */
+    --fill-2: rgb(var(--ink-rgb) / 0.09); /* hover */
+    --fill-3: rgb(var(--ink-rgb) / 0.14); /* pulsado */
+    --line-1: rgb(var(--ink-rgb) / 0.08); /* borde de reposo */
+    --line-2: rgb(var(--ink-rgb) / 0.18); /* borde de hover */
+
+    /* --- Forma ------------------------------------------------------------ */
+    --radius-btn: 8px;
+    --radius-dialog: 24px;
+    --radius-pill: 999px;
+    --hit-min: 40px; /* área táctil mínima de los controles de icono */
+
+    /* --- Tipografía ------------------------------------------------------- */
+    --font-display: "Oxanium", system-ui, sans-serif;
+    --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+
+    /* --- Movimiento ------------------------------------------------------- */
+    --dur-fast: 0.15s;
+    --dur-med: 0.25s;
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+    /* --- Foco ------------------------------------------------------------- */
+    --focus-ring: 0 0 0 2px var(--bg-mid), 0 0 0 4px var(--accent);
+}

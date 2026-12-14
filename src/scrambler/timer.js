@@ -107,7 +107,7 @@ export async function refreshManualState() {
     if (prevManual === true && manualState === false) {
         if (cronometro) {
             cronometro.textContent = "0.00";
-            cronometro.style.color = "#f5f5f5";
+            cronometro.style.color = "var(--text-1)";
         }
         inicio = null;
     }
@@ -118,7 +118,7 @@ export async function refreshManualState() {
                 cronometro.textContent = "0.00";
                 inicio = null;
             }
-            cronometro.style.color = "#f5f5f5";
+            cronometro.style.color = "var(--text-1)";
         }
     }
 
@@ -596,7 +596,7 @@ export function eventosTimer() {
         ignoreNextRelease = false;
         resetPenalties();
         cronometro.textContent = "0.00";
-        cronometro.style.color = "#f5f5f5";
+        cronometro.style.color = "var(--text-1)";
         actualizarBotonesPenalizacionMobile(null);
         actualizarBotonDelete(null);
         if (ocultar_elementos) ocultar_elementos.classList.remove("activo");
@@ -618,20 +618,20 @@ export function eventosTimer() {
         actualizarBotonDelete(solve);
         if (!solve) {
             cronometro.textContent = "0.00";
-            cronometro.style.color = "#f5f5f5";
+            cronometro.style.color = "var(--text-1)";
             return;
         }
         const penalty = solve.penalty.value;
         if (penalty === PENALTY.DNF) {
             cronometro.textContent = "DNF";
-            cronometro.style.color = "red";
+            cronometro.style.color = "var(--danger)";
         } else if (penalty === PENALTY.PLUS_TWO) {
             cronometro.textContent =
                 formatMsToTime(solve.timeMs + PLUS_TWO_MS) + "+";
-            cronometro.style.color = "orange";
+            cronometro.style.color = "var(--state-hold)";
         } else {
             cronometro.textContent = formatMsToTime(solve.timeMs);
-            cronometro.style.color = "#f5f5f5";
+            cronometro.style.color = "var(--text-1)";
         }
     }
 
@@ -684,7 +684,7 @@ export function eventosTimer() {
                     await promedios_front();
 
                     cronometro.textContent = "0.00";
-                    cronometro.style.color = "#f5f5f5";
+                    cronometro.style.color = "var(--text-1)";
                     elapsedMs = 0;
                     resetPenalties();
                     actualizarBotonesPenalizacionMobile(null);
@@ -802,7 +802,7 @@ export function eventosTimer() {
         if (enInspeccion && !preparandoDesdeInspeccion) {
             preparandoDesdeInspeccion = true;
             // Transiciona instantáneamente a color verde: Informa que el timer está listo para dispararse sin demoras
-            cronometro.style.color = "green";
+            cronometro.style.color = "var(--state-ready)";
             return;
         }
 
@@ -812,7 +812,7 @@ export function eventosTimer() {
             presionInicio = Date.now();
             isArmed = true;
 
-            cronometro.style.color = "red";
+            cronometro.style.color = "var(--danger)";
             if (ocultar_elementos) ocultar_elementos.classList.add("activo"); // Aplica difuminado cinematográfico en el fondo
 
             // Bucle asíncrono de microtemporización encargado de verificar el delay técnico de seguridad (MIN_HOLD_MS)
@@ -828,7 +828,7 @@ export function eventosTimer() {
 
                 // Si supera el umbral oficial (MIN_HOLD_MS), el timer se considera "armado de forma válida" y cambia a Verde
                 if (duracion >= MIN_HOLD_MS) {
-                    cronometro.style.color = "green";
+                    cronometro.style.color = "var(--state-ready)";
                     clearInterval(verificar);
                     isArmed = false;
                 }
@@ -978,7 +978,7 @@ export function eventosTimer() {
             } else {
                 // Limpiar timer (cuando el timer no está avanzando)
                 cronometro.textContent = "0.00";
-                cronometro.style.color = "#f5f5f5";
+                cronometro.style.color = "var(--text-1)";
                 elapsedMs = 0;
                 resetPenalties();
                 actualizarBotonesPenalizacionMobile(null);
@@ -1035,7 +1035,7 @@ export function eventosTimer() {
             presionado = false;
             presionInicio = null;
             isArmed = false;
-            cronometro.style.color = "#f5f5f5";
+            cronometro.style.color = "var(--text-1)";
             return;
         }
 
@@ -1060,7 +1060,7 @@ export function eventosTimer() {
             inicio = Date.now();
             cronometro.textContent = hideTimeState ? "--" : "0.00";
             intervalo = setInterval(actualizar, 10);
-            cronometro.style.color = "#f5f5f5";
+            cronometro.style.color = "var(--text-1)";
             return;
         }
 
@@ -1077,7 +1077,7 @@ export function eventosTimer() {
                 resetPenalties();
                 let transcurrido = 0;
                 cronometro.textContent = "15";
-                cronometro.style.color = "#ffa500"; // Naranja corporativo de inspección activa
+                cronometro.style.color = "var(--state-hold)"; // Naranja corporativo de inspección activa
 
                 intervaloInspeccion = setInterval(() => {
                     transcurrido++;
@@ -1089,7 +1089,7 @@ export function eventosTimer() {
                         // Ventana crítica: Excedió los 15 segundos -> Aplica penalización reglamentaria +2 segundos
                         penalizacion = PENALTY.PLUS_TWO;
                         cronometro.textContent = "+2";
-                        cronometro.style.color = "#ff6347";
+                        cronometro.style.color = "var(--state-penalty)";
                     } else if (restante === -1) {
                         cronometro.textContent = "+2";
                     } else {
@@ -1097,7 +1097,7 @@ export function eventosTimer() {
                         clearInterval(intervaloInspeccion);
                         penalizacion = PENALTY.DNF;
                         cronometro.textContent = "DNF";
-                        cronometro.style.color = "red";
+                        cronometro.style.color = "var(--danger)";
                     }
                 }, 1000);
 
@@ -1108,14 +1108,14 @@ export function eventosTimer() {
                 inicio = Date.now();
                 cronometro.textContent = hideTimeState ? "--" : "0.00";
                 intervalo = setInterval(actualizar, 10);
-                cronometro.style.color = "#f5f5f5";
+                cronometro.style.color = "var(--text-1)";
             }
             isArmed = false;
         }
 
         // Caso Borde: El usuario soltó la barra de espacio antes de cumplir el requisito mínimo (MIN_HOLD_MS) -> Falso arranque
         if (isArmed && !corriendo) {
-            cronometro.style.color = "#f5f5f5";
+            cronometro.style.color = "var(--text-1)";
             isArmed = false;
             if (ocultar_elementos) ocultar_elementos.classList.remove("activo");
         }
@@ -1137,7 +1137,7 @@ export function eventosTimer() {
         if (enInspeccion) preparandoDesdeInspeccion = false;
 
         if (!corriendo && !enInspeccion) {
-            cronometro.style.color = "#f5f5f5";
+            cronometro.style.color = "var(--text-1)";
             if (ocultar_elementos) ocultar_elementos.classList.remove("activo");
         }
     }

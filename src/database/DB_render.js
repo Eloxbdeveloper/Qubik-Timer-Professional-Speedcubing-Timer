@@ -59,7 +59,7 @@ function initToolbarAndFooter() {
     // Botón para alternar ordenamiento (Normal / Mejor a Peor)
     sortToggleBtn = document.createElement("button");
     sortToggleBtn.type = "button";
-    sortToggleBtn.classList.add("solves_tool_btn", "btn_sort");
+    sortToggleBtn.classList.add("btn", "btn--sm", "solves_tool_btn", "btn_sort");
     sortToggleBtn.title = "Sort: Most Recent First";
     sortToggleBtn.setAttribute(
         "aria-label",
@@ -285,13 +285,13 @@ function createRow(globalIdx, solve) {
         const penaltyActual = currentSolve.penalty.value;
         if (penaltyActual === PENALTY.DNF) {
             time.textContent = "DNF";
-            time.style.color = "red";
-            btn2.style.color = "red";
+            time.style.color = "var(--danger)";
+            btn2.style.color = "var(--danger)";
             btn1.style.color = "";
         } else if (penaltyActual === PENALTY.PLUS_TWO) {
             time.textContent = formatTime(currentSolve.timeMs + PLUS_TWO_MS);
-            time.style.color = "orange";
-            btn1.style.color = "orange";
+            time.style.color = "var(--state-hold)";
+            btn1.style.color = "var(--state-hold)";
             btn2.style.color = "";
         } else {
             time.textContent = formatTime(currentSolve.timeMs);
@@ -325,7 +325,7 @@ function createRow(globalIdx, solve) {
                     const btnDnf = document.querySelector(".btn-penalty-dnf");
                     if (crono && crono.textContent !== "0.00") {
                         crono.textContent = "0.00";
-                        crono.style.color = "#f5f5f5";
+                        crono.style.color = "var(--text-1)";
                         if (btnDel) btnDel.disabled = true;
                         if (btnPlus2) {
                             btnPlus2.disabled = true;
@@ -602,15 +602,15 @@ export function repaintSolveRow(id) {
                     const penalty = solve.penalty.value;
                     if (penalty === PENALTY.DNF) {
                         timeEl.textContent = "DNF";
-                        timeEl.style.color = "red";
-                        if (btn2) btn2.style.color = "red";
+                        timeEl.style.color = "var(--danger)";
+                        if (btn2) btn2.style.color = "var(--danger)";
                         if (btn1) btn1.style.color = "";
                     } else if (penalty === PENALTY.PLUS_TWO) {
                         timeEl.textContent = formatTime(
                             solve.timeMs + PLUS_TWO_MS,
                         );
-                        timeEl.style.color = "orange";
-                        if (btn1) btn1.style.color = "orange";
+                        timeEl.style.color = "var(--state-hold)";
+                        if (btn1) btn1.style.color = "var(--state-hold)";
                         if (btn2) btn2.style.color = "";
                     } else {
                         timeEl.textContent = formatTime(solve.timeMs);

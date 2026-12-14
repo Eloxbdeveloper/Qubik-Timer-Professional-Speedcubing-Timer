@@ -40,8 +40,9 @@ export function createConfigOverlay() {
 
     // Botón de cierre superior derecho del modal
     const btnClose = document.createElement("button");
-    btnClose.classList.add("config-close");
+    btnClose.classList.add("btn", "btn--ghost", "btn--icon", "btn-close");
     btnClose.textContent = "×";
+    btnClose.setAttribute("aria-label", "Close");
 
     const title = document.createElement("div");
     title.classList.add("config-title");
@@ -93,8 +94,8 @@ export function createConfigOverlay() {
         // CASO ESPECIAL: Manejo diferenciado para el botón de reporte externo
         if (itemData.configuration === "reportarErrores") {
             const reportBtn = document.createElement("button");
-            reportBtn.textContent = "REPORT";
-            reportBtn.classList.add("config-report-btn");
+            reportBtn.textContent = "Report";
+            reportBtn.classList.add("btn", "btn--sm");
 
             // Redirección directa al canal de soporte oficial
             reportBtn.addEventListener("click", () => {

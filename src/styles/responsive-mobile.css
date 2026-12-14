@@ -54,8 +54,8 @@
         flex-direction: column;
         justify-content: center;
         align-items: center;
-        background: rgba(255, 255, 255, 0.05);
-        border: 1px solid rgba(255, 255, 255, 0.1);
+        background: rgb(var(--ink-rgb) / 0.05);
+        border: 1px solid rgb(var(--ink-rgb) / 0.1);
         border-radius: 12px;
         cursor: pointer;
         padding: 0;
@@ -153,7 +153,7 @@
     .nav-overlay {
         position: fixed;
         inset: 0;
-        background: rgba(0, 0, 0, 0.6);
+        background: rgb(var(--shade-rgb) / 0.6);
         z-index: 50;
     }
 
@@ -315,16 +315,16 @@
         font-size: clamp(10px, 1.6vw, 12px);
         text-transform: uppercase;
         letter-spacing: 0.5px;
-        color: #8f8f8f;
-        font-family: "Oxanium", sans-serif;
+        color: var(--text-3);
+        font-family: var(--font-display);
         flex-shrink: 0;
     }
 
     .quick-stat-value {
-        font-family: "Oxanium", sans-serif;
+        font-family: var(--font-display);
         font-size: clamp(15px, 2.6vw, 22px);
         font-weight: 600;
-        color: #f5f5f5;
+        color: var(--text-1);
         text-align: right;
     }
 
@@ -615,7 +615,7 @@
         padding: clamp(4px, 0.7vmin, 8px);
         overflow-y: auto;
         scrollbar-width: thin;
-        scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
+        scrollbar-color: rgb(var(--ink-rgb) / 0.3) transparent;
     }
 
     .time {
@@ -703,26 +703,24 @@
     }
 
     .mobile-penalties .btn2.active-plus2 {
-        color: #ffa500;
-        border-color: rgba(255, 165, 0, 0.5);
-        background: rgba(255, 165, 0, 0.16);
-        box-shadow: 0 0 10px rgba(255, 165, 0, 0.25);
+        color: var(--state-hold);
+        border-color: color-mix(in srgb, var(--state-hold) 50%, transparent);
+        background: color-mix(in srgb, var(--state-hold) 16%, transparent);
     }
 
     .mobile-penalties .btn2.active-dnf {
-        color: #ff4d4d;
-        border-color: rgba(255, 77, 77, 0.5);
-        background: rgba(255, 77, 77, 0.16);
-        box-shadow: 0 0 10px rgba(255, 77, 77, 0.25);
+        color: var(--danger);
+        border-color: color-mix(in srgb, var(--danger) 50%, transparent);
+        background: color-mix(in srgb, var(--danger) 16%, transparent);
     }
 
     .mobile-penalties .btn2:disabled {
         opacity: 0.25;
         cursor: not-allowed;
         pointer-events: none;
-        border-color: rgba(255, 255, 255, 0.04);
-        background: rgba(255, 255, 255, 0.01);
-        color: #555;
+        border-color: rgb(var(--ink-rgb) / 0.04);
+        background: rgb(var(--ink-rgb) / 0.01);
+        color: var(--text-3);
         box-shadow: none;
     }
 
@@ -805,16 +803,16 @@
         font-size: clamp(10px, 1.9vmin, 15px);
         text-transform: uppercase;
         letter-spacing: 0.5px;
-        color: #8f8f8f;
-        font-family: "Oxanium", sans-serif;
+        color: var(--text-3);
+        font-family: var(--font-display);
         flex-shrink: 0;
     }
 
     .quick-stat-value {
-        font-family: "Oxanium", sans-serif;
+        font-family: var(--font-display);
         font-size: clamp(16px, 3.6vmin, 28px);
         font-weight: 600;
-        color: #f5f5f5;
+        color: var(--text-1);
         text-align: right;
     }
 
@@ -880,16 +878,16 @@
     .sheet-handle__bar {
         width: 8em;
         height: 4px;
-        background: rgba(255, 255, 255, 0.3);
+        background: rgb(var(--ink-rgb) / 0.3);
         border-radius: 2px;
         flex-shrink: 0;
     }
 
     .sheet-handle__label {
-        font-family: "Oxanium", sans-serif;
+        font-family: var(--font-display);
         font-size: clamp(11px, 1.8vmin, 13px);
         font-weight: 600;
-        color: rgba(255, 255, 255, 0.65);
+        color: rgb(var(--ink-rgb) / 0.65);
         text-transform: uppercase;
         text-align: center;
         letter-spacing: 0.6px;
@@ -901,11 +899,11 @@
     }
 
     .fila_front.open .sheet-handle__label {
-        color: rgba(255, 255, 255, 0.92);
+        color: rgb(var(--ink-rgb) / 0.92);
     }
 
     .sheet-handle:hover .sheet-handle__label {
-        color: rgba(255, 255, 255, 0.85);
+        color: rgb(var(--ink-rgb) / 0.85);
     }
 
     .contenedor_data {
@@ -984,8 +982,8 @@
         padding: 0;
         /* Fondo mucho mas oscuro y semiopaco: oculta el cubo de detras y
            mejora el contraste de los textos blancos del sheet */
-        background: rgba(12, 12, 14, 0.94);
-        border: 1px solid rgba(255, 255, 255, 0.08);
+        background: var(--glass-2-bg);
+        border: 1px solid rgb(var(--ink-rgb) / 0.08);
     }
 
     /* Handle visual del sheet B */
@@ -994,7 +992,7 @@
         display: block;
         width: 40px;
         height: 4px;
-        background: rgba(255, 255, 255, 0.28);
+        background: rgb(var(--ink-rgb) / 0.28);
         border-radius: 2px;
         align-self: center;
         margin: 8px auto;
@@ -1141,16 +1139,6 @@
         padding: clamp(4px, 1vmin, 8px) clamp(8px, 2vmin, 14px) !important;
     }
 
-    .btn_card_start {
-        font-size: clamp(13px, 2.6vmin, 16px);
-        padding: clamp(4px, 1vmin, 8px) clamp(8px, 1.6vmin, 12px);
-    }
-
-    .btn_card_end {
-        font-size: clamp(13px, 2.6vmin, 16px);
-        padding: clamp(4px, 1vmin, 8px) clamp(10px, 2vmin, 14px);
-    }
-
     /* --- Modal de estadisticas --- */
 
     .card_stats {
@@ -1252,17 +1240,6 @@
 
     .config-item {
         padding: clamp(11px, 2.4vmin, 15px) clamp(6px, 1.4vmin, 10px);
-    }
-
-    .config-close {
-        width: clamp(36px, 8vmin, 40px);
-        height: clamp(36px, 8vmin, 40px);
-        font-size: clamp(22px, 5vmin, 26px);
-    }
-
-    .config-report-btn {
-        font-size: clamp(13px, 2.6vmin, 16px);
-        padding: clamp(6px, 1.4vmin, 9px) clamp(10px, 2vmin, 14px);
     }
 
     /* --- Modal de donaciones --- */
@@ -1499,11 +1476,6 @@
     .btns_card_top {
         height: clamp(40px, 6vmin, 52px) !important;
         padding: clamp(5px, 1.2vmin, 8px) clamp(10px, 2.4vmin, 16px) !important;
-    }
-
-    .btn_card_start,
-    .btn_card_end {
-        font-size: clamp(14px, 2.8vmin, 16px);
     }
 
     /* --- Modal de estadisticas --- */

@@ -17,7 +17,7 @@
     text-align: center;
 
     margin: auto;
-    color: #f5f5f5;
+    color: var(--text-1);
 
     font-size: 115px;
     font-weight: 200;
@@ -60,12 +60,12 @@
     padding: 0 10px;
 
     border-radius: 10px;
-    background: rgba(10, 10, 10, 0.75);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: var(--glass-2-bg);
+    border: 1px solid rgb(var(--ink-rgb) / 0.08);
 
-    color: #eaeaea;
+    color: var(--text-1);
 
-    font-family: "Oxanium", sans-serif;
+    font-family: var(--font-display);
     font-size: 70px;
     font-weight: 500;
 
@@ -76,25 +76,25 @@
 
     /* Sistema premium de sombreado multicapa */
     box-shadow:
-        0 0 25px rgba(0, 0, 0, .55),
-        0 0 18px rgba(255, 255, 255, 0.08),
-        inset 0 0 12px rgba(255, 255, 255, 0.03);
+        0 0 25px rgb(var(--shade-rgb) / .55),
+        0 0 18px rgb(var(--ink-rgb) / 0.08),
+        inset 0 0 12px rgb(var(--ink-rgb) / 0.03);
 
     transition: 0.2s ease;
 }
 
 /* Transición perimetral sutil al pasar el cursor */
 .manually_times:hover {
-    border-color: rgba(255, 255, 255, 0.18);
+    border-color: rgb(var(--ink-rgb) / 0.18);
 }
 
 /* Estado Activo/Enfoque: Incrementa el brillo del borde y suaviza la sombra interna */
 .manually_times:focus {
-    border-color: rgba(255, 255, 255, 0.25);
+    border-color: rgb(var(--ink-rgb) / 0.25);
 
     box-shadow:
-        0 0 25px rgba(255, 255, 255, 0.10),
-        inset 0 0 10px rgba(255, 255, 255, 0.02);
+        0 0 25px rgb(var(--ink-rgb) / 0.10),
+        inset 0 0 10px rgb(var(--ink-rgb) / 0.02);
 }
 
 /* Botones rápidos (DNF / +2): visibles únicamente dentro del grupo manual */
@@ -105,9 +105,9 @@
  */
 .manual-hint {
     margin: 6px auto 0;
-    color: #ffa500;
+    color: var(--state-hold);
 
-    font-family: "Oxanium", sans-serif;
+    font-family: var(--font-display);
     font-size: 14px;
     font-weight: 400;
     letter-spacing: 0.03em;
@@ -118,32 +118,26 @@
 
 /* Tinte ámbar sutil mientras MM/SS > 59 (sin el shake rojo de .error) */
 .manually_times.seconds-invalid {
-    border-color: rgba(255, 165, 0, 0.55);
-    box-shadow:
-        0 0 25px rgba(255, 165, 0, 0.25),
-        inset 0 0 12px rgba(255, 165, 0, 0.08);
+    border-color: color-mix(in srgb, var(--state-hold) 55%, transparent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--state-hold) 22%, transparent);
 }
 
 /* Placeholder del input manual con tono tenue coherente */
 .manually_times::placeholder {
-    color: rgba(255, 255, 255, 0.22);
+    color: rgb(var(--ink-rgb) / 0.22);
 }
 
 /* Feedback de guardado exitoso: destello esmeralda */
 .manually_times.success {
-    border-color: #2ecc71;
-    box-shadow:
-        0 0 25px rgba(46, 204, 113, 0.35),
-        inset 0 0 12px rgba(46, 204, 113, 0.08);
+    border-color: var(--success);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--success) 22%, transparent);
     animation: parpadeoVerde 0.5s ease-in-out;
 }
 
 /* Feedback de error: borde carmesí con micro-sacudida */
 .manually_times.error {
-    border-color: #e74c3c;
-    box-shadow:
-        0 0 25px rgba(231, 76, 60, 0.35),
-        inset 0 0 12px rgba(231, 76, 60, 0.08);
+    border-color: var(--danger);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 22%, transparent);
     animation: shake 0.4s ease-in-out;
 }
 
@@ -173,10 +167,10 @@
     left: 50%;
     transform: translateX(-50%) translateY(-16px);
 
-    background: rgba(10, 10, 10, 0.85);
-    color: #eaeaea;
+    background: var(--glass-2-bg);
+    color: var(--text-1);
 
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    border: 1px solid rgb(var(--ink-rgb) / 0.12);
     border-radius: 12px;
 
     padding: 12px 22px;
@@ -184,13 +178,13 @@
     max-width: 90vw;
     text-align: center;
 
-    font-family: "Oxanium", sans-serif;
+    font-family: var(--font-display);
     font-size: 15px;
     font-weight: 500;
     letter-spacing: 0.04em;
 
     backdrop-filter: blur(12px);
-    box-shadow: 0 0 25px rgba(0, 0, 0, 0.55);
+    box-shadow: 0 0 25px rgb(var(--shade-rgb) / 0.55);
 
     opacity: 0;
     pointer-events: none;
@@ -208,13 +202,13 @@
 }
 
 .toast.toast-success {
-    border-color: rgba(46, 204, 113, 0.55);
-    color: #2ecc71;
+    border-color: color-mix(in srgb, var(--success) 55%, transparent);
+    color: var(--success);
 }
 
 .toast.toast-error {
-    border-color: rgba(231, 76, 60, 0.55);
-    color: #e74c3c;
+    border-color: color-mix(in srgb, var(--danger) 55%, transparent);
+    color: var(--danger);
 }
 
 /**
@@ -248,53 +242,13 @@
 }
 
 /**
+ * Separación de los botones bajo el timer (el aspecto lo da .btn en buttons.css).
  * Botones cuadrados utilitarios de la interfaz.
  * - Implementa una micro-flotación vertical (`translateY`) y cambio de opacidad en hover 
  * para enriquecer la experiencia interactiva del speedcuber.
  */
 .btn2 {
-    background: rgba(255, 255, 255, 0.03);
-    color: #999;
-    outline: none;
-
-    border: 1px solid rgba(255, 255, 255, .08);
-    border-radius: 14px;
-
-    text-align: center;
-    padding: 5px;
-
-    height: 42px;
-    width: 42px;
-
-    margin:  10px;
-    margin-bottom: 5px;
-
-    transition: .18s ease;
-    user-select: none;
-    
-}
- 
-.btn2:hover:not(:disabled) {
-    cursor: pointer;
-    color: white;
-
-    border-color: rgba(255, 255, 255, .2);
-    background: rgba(255, 255, 255, .06);
-
-    transform: translateY(-2px);
-}
-
-.btn2:disabled {
-    opacity: 0.25;
-    cursor: not-allowed;
-    pointer-events: none;
-    transform: none !important;
-}
-
-.btn2.btn-delete-current:hover:not(:disabled) {
-    color: #ef4444;
-    border-color: rgba(239, 68, 68, 0.4);
-    background: rgba(239, 68, 68, 0.1);
+    margin: 10px 10px 5px;
 }
 
 /* ==========================================================================
@@ -327,8 +281,7 @@
         background-color: initial; 
     }
     30% {
-        background-color: #2ecc71; 
-        box-shadow: 0 0 10px #2ecc71; 
+        background-color: color-mix(in srgb, var(--success) 28%, transparent);
     }
     100% {
         background-color: initial; 

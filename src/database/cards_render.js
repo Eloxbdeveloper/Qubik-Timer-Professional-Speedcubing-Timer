@@ -44,14 +44,14 @@ export const crearCard = async (solve, modificable = true) => {
 
     // Botón para copiar la combinación del scramble al portapapeles
     const btnCopy = document.createElement("button");
-    btnCopy.classList.add("btn_card_start");
+    btnCopy.classList.add("btn", "btn--ghost", "btn--sm", "card-copy");
     btnCopy.textContent = "Copy Scramble";
 
     // Botón para cerrar la modal de la tarjeta
     const btnClose = document.createElement("button");
-    btnClose.classList.add("btn_card_start", "close_card");
-    btnClose.textContent = "x";
-    btnClose.style.padding = "20px 0px";
+    btnClose.classList.add("btn", "btn--ghost", "btn--icon", "btn-close");
+    btnClose.textContent = "×";
+    btnClose.setAttribute("aria-label", "Close");
 
     btnsTop.append(btnCopy);
     card.appendChild(btnsTop);
@@ -70,8 +70,8 @@ export const crearCard = async (solve, modificable = true) => {
     btnsBottom.classList.add("btn_card_bottom");
 
     // Etiqueta indicadora del tipo de cubo (ej. "3x3")
-    const btn3x3 = document.createElement("button");
-    btn3x3.classList.add("btn_card_end", "masdos");
+    const btn3x3 = document.createElement("span");
+    btn3x3.classList.add("chip");
     btn3x3.textContent = comboLabel(solve.event, solve.modality);
 
     btnsBottom.append(btn3x3);
@@ -79,7 +79,8 @@ export const crearCard = async (solve, modificable = true) => {
     // Declaramos el select fuera del bloque `if` para que esté disponible al configurar el twisty-player
     const select_visualitation_card = document.createElement("select");
     select_visualitation_card.classList.add(
-        "btn_card_start",
+        "btn",
+        "btn--sm",
         "select_visualitation_card",
     );
 
@@ -102,39 +103,31 @@ export const crearCard = async (solve, modificable = true) => {
     let penaltyActual = solve.penalty.value;
 
     const btnMas2 = document.createElement("button");
-    btnMas2.classList.add("btn_card_end", "masdos");
+    btnMas2.classList.add("btn", "btn--sm", "btn--penalty-plus2", "masdos");
     btnMas2.textContent = "+2";
 
     const btnDNF = document.createElement("button");
-    btnDNF.classList.add("btn_card_end", "dnf");
+    btnDNF.classList.add("btn", "btn--sm", "btn--penalty-dnf", "dnf");
     btnDNF.textContent = "DNF";
 
     const btnDelete = document.createElement("button");
-    btnDelete.classList.add("btn_card_start", "delete");
+    btnDelete.classList.add("btn", "btn--danger-ghost", "btn--sm", "delete");
     btnDelete.textContent = "Delete";
 
     // Pintado reactivo del tiempo y de los botones de penalización según el estado vigente
     const pintarCard = () => {
-        if (penaltyActual === PENALTY.DNF) {
-            timeCard.textContent = "DNF";
-            btnDNF.style.backgroundColor = "red";
-            btnMas2.style.backgroundColor = "rgba(255, 255, 255, 0.05)";
-        } else if (penaltyActual === PENALTY.PLUS_TWO) {
-            timeCard.textContent = formatTime(solve.timeMs + PLUS_TWO_MS) + "+";
-            btnMas2.style.backgroundColor = "orange";
-            btnDNF.style.backgroundColor = "rgba(255, 255, 255, 0.05)";
-        } else {
-            timeCard.textContent = formatTime(solve.timeMs);
-            btnMas2.style.backgroundColor = "rgba(255, 255, 255, 0.05)";
-            btnDNF.style.backgroundColor = "rgba(255, 255, 255, 0.05)";
-        }
+        const esDnf = penaltyActual === PENALTY.DNF;
+        const esMas2 = penaltyActual === PENALTY.PLUS_TWO;
+        timeCard.textContent = esDnf
+            ? "DNF"
+            : formatTime(solve.timeMs + (esMas2 ? PLUS_TWO_MS : 0)) + (esMas2 ? "+" : "");
+        btnDNF.classList.toggle("is-active", esDnf);
+        btnMas2.classList.toggle("is-active", esMas2);
     };
     pintarCard();
 
     // Si la tarjeta permite modificaciones (por defecto sí), se inyectan opciones de edición y borrado
     if (modificable != false) {
-        btnClose.style.padding = "20px";
-
         btnsTop.append(btnDelete);
         btnsBottom.append(btnMas2, btnDNF, select_visualitation_card);
 
@@ -164,7 +157,7 @@ export const crearCard = async (solve, modificable = true) => {
                             document.querySelector(".btn-penalty-dnf");
                         if (crono && crono.textContent !== "0.00") {
                             crono.textContent = "0.00";
-                            crono.style.color = "#f5f5f5";
+                            crono.style.color = "var(--text-1)";
                             if (btnDel) btnDel.disabled = true;
                             if (btnPlus2) {
                                 btnPlus2.disabled = true;

@@ -161,7 +161,7 @@ describe("Atajos de teclado UX (Esc, 2, d)", () => {
     sendKeyDown({ key: "Escape", code: "Escape" });
 
     assert.equal(cronometro.textContent, "0.00");
-    assert.equal(cronometro.style.color, "rgb(245, 245, 245)");
+    assert.equal(cronometro.style.color, "var(--text-1)");
   });
 
   it("2. Tecla 2: conmuta penalización +2 en el último solve", async () => {
@@ -174,7 +174,7 @@ describe("Atajos de teclado UX (Esc, 2, d)", () => {
     assert.equal(lastUpdatedPenalty, PENALTY.PLUS_TWO);
     assert.equal(repaintedSolveId, "solve-1");
     assert.equal(cronometro.textContent, "14.34+");
-    assert.equal(cronometro.style.color, "orange");
+    assert.equal(cronometro.style.color, "var(--state-hold)");
     assert.equal(promediosCalled, 1);
 
     // Si se presiona '2' de nuevo, debe conmutar de vuelta a NONE
@@ -183,7 +183,7 @@ describe("Atajos de teclado UX (Esc, 2, d)", () => {
 
     assert.equal(lastUpdatedPenalty, PENALTY.NONE);
     assert.equal(cronometro.textContent, "12.34");
-    assert.equal(cronometro.style.color, "rgb(245, 245, 245)");
+    assert.equal(cronometro.style.color, "var(--text-1)");
   });
 
   it("3. Tecla d: conmuta penalización DNF en el último solve", async () => {
@@ -194,7 +194,7 @@ describe("Atajos de teclado UX (Esc, 2, d)", () => {
     assert.equal(lastUpdatedPenalty, PENALTY.DNF);
     assert.equal(repaintedSolveId, "solve-1");
     assert.equal(cronometro.textContent, "DNF");
-    assert.equal(cronometro.style.color, "red");
+    assert.equal(cronometro.style.color, "var(--danger)");
     assert.equal(promediosCalled, 1);
 
     // Si se presiona 'd' de nuevo, debe conmutar a NONE
