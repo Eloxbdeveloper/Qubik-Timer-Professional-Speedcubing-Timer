@@ -333,9 +333,18 @@
  * Botones de acción de sesión (Renombrar / Eliminar).
  * Comparten el lenguaje visual de los selects: fondo oscuro, borde sutil y glow al hover.
  */
-.btn-session {
-    width: 32px;
-    min-height: 32px;
+.session-group .btn-session {
+    /* Mismo alto, radio y superficie que los selects vecinos (gana a .btn--icon, que carga después) */
+    width: 30px;
+    height: 30px;
+    min-height: 0;
+    border-radius: 14px;
+    background: var(--surface-control);
+    border: 1px solid rgb(var(--ink-rgb) / 0.08);
+}
+
+.session-group .btn-session:hover {
+    background: var(--fill-2);
 }
 
 .btn-session .icon {
