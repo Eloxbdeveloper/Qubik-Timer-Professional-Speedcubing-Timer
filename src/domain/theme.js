@@ -1,4 +1,5 @@
 import { ValidationError } from "./errors.js";
+import { STICKER_VARIABLES } from "./stickers.js";
 
 /** Presets de tema disponibles. `themeColor` tiñe la barra del navegador. */
 export const THEME_PRESETS = Object.freeze({
@@ -18,6 +19,7 @@ export const TIMER_FONTS = Object.freeze({
 });
 
 export const THEME_VARIABLES = Object.freeze({
+  ...Object.fromEntries(STICKER_VARIABLES.map((name) => [name, "color"])),
   "--accent": "color",
   "--accent-ink": "color",
   "--success": "color",
