@@ -1698,3 +1698,66 @@
         font-size: 19px;
     }
 }
+
+/* ==========================================================================
+   TELÉFONO EN HORIZONTAL (poca altura)
+   La app es de pantalla única y reparte la altura del viewport; en horizontal
+   no cabe y todo se encimaba. Aquí la altura de la vista es la de un teléfono
+   en vertical y la página se desplaza; la hoja de tiempos sigue fija abajo.
+   ========================================================================== */
+@media screen and (orientation: landscape) and (max-height: 520px) and (max-width: 1000px) {
+    html {
+        height: auto;
+        min-height: 100%;
+        overflow-y: auto;
+    }
+
+    html::after {
+        display: none;
+    }
+
+    /* El body deja de ser un lienzo fijo del tamaño del viewport: crece y se desplaza */
+    body {
+        position: static;
+        inset: auto;
+        height: auto;
+        min-height: 100%;
+        overflow-y: visible;
+    }
+
+    .contenedor {
+        height: auto;
+        min-height: 560px;
+        overflow: visible;
+        /* deja libre la manija de la hoja de tiempos, fija abajo */
+        padding-bottom: calc(48px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .scramble-menu {
+        flex: 0 0 auto;
+        padding-bottom: 0;
+    }
+
+    /* Cubo y estadísticas pasan a ocupar su lugar en el flujo, bajo el contador */
+    .cube-stats-row {
+        position: relative;
+        bottom: auto;
+        left: auto;
+        right: auto;
+        pointer-events: auto;
+        padding-top: 16px;
+        padding-bottom: 16px;
+    }
+
+    /* Al abrirse, la hoja de tiempos aprovecha casi toda la altura visible, pero deja
+       a la vista su manija (para cerrarla) aunque el navegador tape el borde superior */
+    .fila_front {
+        height: 78vh;
+        height: 78dvh;
+    }
+
+    /* El botón de menú flotante no debe quedar encima de la hoja abierta */
+    body:has(.fila_front.open) .hamburger-btn {
+        display: none;
+    }
+}
