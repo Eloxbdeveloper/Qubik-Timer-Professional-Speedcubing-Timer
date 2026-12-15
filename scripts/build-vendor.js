@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { patchTwistyCSS } from "./patch-twisty-css.js";
+import { patchStickersInDir } from "./patch-twisty-stickers.js";
 
 const ROOT_DIR = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const OUTDIR = path.join(ROOT_DIR, "src", "vendor");
@@ -69,5 +70,8 @@ fs.appendFileSync(path.join(OUTDIR, "twisty.js"), PATCH_TWISTY_2D);
     }
     fs.writeFileSync(rutaTwisty, parcheado);
 }
+
+// Colores de pegatinas personalizables (ver scripts/patch-twisty-stickers.js).
+patchStickersInDir(OUTDIR);
 
 console.log(`✓ Vendor bundles generados en src/vendor/`);
