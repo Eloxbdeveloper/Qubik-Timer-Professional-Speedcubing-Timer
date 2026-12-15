@@ -88,7 +88,7 @@ if (select_visualization && cube_image) {
         const es3D =
             select_visualization.value === "3D" ||
             select_visualization.value === "true";
-        cube_image.visualization = es3D ? "3D" : "2D";
+        cube_image.setAttribute("visualization", es3D ? "3D" : "2D");
         guardarVisualizacion(es3D ? "3D" : "2D");
     });
 }
@@ -360,7 +360,9 @@ export async function syncSelects(opts = {}) {
         cube_image
     ) {
         select_visualization.value = config.visualization;
-        cube_image.visualization = config.visualization;
+        // Atributo y no propiedad: si twisty-player aún no se registró (móviles lentos),
+        // una propiedad asignada antes del upgrade se perdía y el cubo quedaba en 2D.
+        cube_image.setAttribute("visualization", config.visualization);
     }
 
     const event = select_evento.value;

@@ -262,7 +262,7 @@ export const crearCard = async (solve, modificable = true) => {
 
         // Sincroniza el cubo principal y los visualizadores de las cartas abiertas actualmente
         const cubePrincipal = document.querySelector(".cubo .cube_image");
-        if (cubePrincipal) cubePrincipal.visualization = nuevoValor;
+        if (cubePrincipal) cubePrincipal.setAttribute("visualization", nuevoValor);
         const switchPrincipal = document.querySelector(".select_visualization");
         if (switchPrincipal) switchPrincipal.value = nuevoValor;
 
@@ -275,7 +275,7 @@ export const crearCard = async (solve, modificable = true) => {
         document
             .querySelectorAll(".overlay_card twisty-player")
             .forEach((tp) => {
-                tp.visualization = nuevoValor;
+                tp.setAttribute("visualization", nuevoValor);
             });
     });
 
