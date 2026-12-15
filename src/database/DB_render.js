@@ -323,6 +323,15 @@ function paintSolveTime(el, solve) {
 }
 
 /*
+  setSolvesLayout(layout)
+  Cambia la vista del historial entre "grid" (rejilla de celdas) y "list" (una fila por tiempo).
+  El estilo vive en CSS, vía [data-layout] del archivador.
+*/
+export function setSolvesLayout(layout) {
+    if (archivador) archivador.dataset.layout = layout === "list" ? "list" : "grid";
+}
+
+/*
   applyHighlights()
   Marca en el grid el mejor single de la sesión (verde, siempre) y, en orden
   "Best to Worst", el top 3 de la sesión en oro, plata y bronce.

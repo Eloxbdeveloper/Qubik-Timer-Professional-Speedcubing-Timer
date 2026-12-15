@@ -1,4 +1,4 @@
-import { contenedor } from "../database/DB_render.js";
+import { contenedor, setSolvesLayout } from "../database/DB_render.js";
 import {
     toggleManualUI,
     refreshManualState,
@@ -181,6 +181,26 @@ export function createConfigOverlay() {
         if (!mainSwitch) return;
         mainSwitch.value = viewSeg.value;
         mainSwitch.dispatchEvent(new Event("change"));
+    });
+
+    // Vista del historial de tiempos: rejilla o lista (mobile, tablet y desktop)
+    const layoutItem = document.createElement("div");
+    layoutItem.classList.add("config-item");
+    const layoutText = document.createElement("span");
+    layoutText.classList.add("config-text");
+    layoutText.textContent = "Times layout";
+    const layoutSeg = createSegmented(["Grid", "List"], { label: "Times layout" });
+    layoutItem.append(layoutText, layoutSeg);
+    scroll.appendChild(layoutItem);
+
+    configPromise.then((config) => {
+        layoutSeg.value = config.solvesLayout === "list" ? "List" : "Grid";
+    });
+    layoutSeg.addEventListener("change", async () => {
+        const solvesLayout = layoutSeg.value === "List" ? "list" : "grid";
+        setSolvesLayout(solvesLayout);
+        const config = await getContainer().settingsService.getConfig();
+        await getContainer().settingsService.setConfig({ ...config, solvesLayout });
     });
 
     overlay.appendChild(card);

@@ -368,6 +368,43 @@
     }
 }
 
+/* Vista en lista (Settings > Visual > Times layout): una fila por tiempo.
+   Más específico que las columnas de cada breakpoint, así vale en todos los tamaños. */
+.archivador[data-layout="list"] {
+    grid-template-columns: 1fr;
+    gap: 6px;
+}
+
+.archivador[data-layout="list"] .data {
+    min-height: 44px;
+    border-radius: 12px;
+}
+
+.archivador[data-layout="list"] .data__open {
+    justify-content: flex-start;
+    padding: 6px 16px;
+}
+
+.archivador[data-layout="list"] .tiempo {
+    font-size: 18px;
+}
+
+@media (hover: hover) and (pointer: fine) and (min-width: 1001px) {
+    /* +2 / DNF a la derecha de la fila, sin desplazar el tiempo */
+    .archivador[data-layout="list"] .data__actions {
+        left: auto;
+        right: 10px;
+        bottom: auto;
+        top: 50%;
+        transform: translateY(-50%);
+    }
+
+    .archivador[data-layout="list"] .data:hover .tiempo,
+    .archivador[data-layout="list"] .data:focus-within .tiempo {
+        transform: none;
+    }
+}
+
 /* "Ver más" ocupa la fila completa de la rejilla */
 .archivador-load-more {
     grid-column: 1 / -1;

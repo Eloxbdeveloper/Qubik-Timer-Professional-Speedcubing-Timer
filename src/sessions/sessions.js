@@ -1,4 +1,4 @@
-import { refreshSolveList } from "../database/DB_render.js";
+import { refreshSolveList, setSolvesLayout } from "../database/DB_render.js";
 import { scrambler } from "../scrambler/scrambler_engine.js";
 import { eventLabel } from "./combo.js";
 import {
@@ -364,6 +364,8 @@ export async function syncSelects(opts = {}) {
         // una propiedad asignada antes del upgrade se perdía y el cubo quedaba en 2D.
         cube_image.setAttribute("visualization", config.visualization);
     }
+
+    setSolvesLayout(config.solvesLayout);
 
     const event = select_evento.value;
     const modality = select_modalidad.value || MODALITY.STANDARD;

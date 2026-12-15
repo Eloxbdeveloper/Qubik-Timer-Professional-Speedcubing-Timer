@@ -8,6 +8,7 @@ export const DEFAULT_CONFIG = Object.freeze({
   hideTime: false,
   manualInput: false,
   visualization: "2D",
+  solvesLayout: "grid",
 });
 
 /** Valores por defecto de las preferencias de promedios. */
@@ -23,6 +24,7 @@ export const DEFAULT_AVERAGE_PREFS = Object.freeze({
 const AVERAGE_KEYS = Object.freeze(Object.keys(DEFAULT_AVERAGE_PREFS));
 const AVERAGE_MODES = Object.freeze(["current", "best"]);
 const VISUALIZATION_VALUES = Object.freeze(["2D", "3D"]);
+const SOLVES_LAYOUT_VALUES = Object.freeze(["grid", "list"]);
 
 /**
  * Casos de uso de ajustes: expone acceso tipado sobre la tabla clave-valor.
@@ -59,6 +61,9 @@ export class SettingsService {
   async setConfig(config) {
     if (typeof config.visualization !== "undefined" && !VISUALIZATION_VALUES.includes(config.visualization)) {
       throw new ValidationError(`Invalid visualization: "${config.visualization}"`);
+    }
+    if (typeof config.solvesLayout !== "undefined" && !SOLVES_LAYOUT_VALUES.includes(config.solvesLayout)) {
+      throw new ValidationError(`Invalid solvesLayout: "${config.solvesLayout}"`);
     }
     for (const key of ["inspection", "hideTime", "manualInput"]) {
       if (typeof config[key] !== "undefined" && typeof config[key] !== "boolean") {
