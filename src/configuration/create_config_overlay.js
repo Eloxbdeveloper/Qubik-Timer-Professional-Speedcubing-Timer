@@ -6,6 +6,8 @@ import {
 } from "../scrambler/timer.js";
 import { getContainer } from "../core/container.js";
 import { createSegmented } from "../utils/segmented.js";
+import { applyTheme } from "../utils/theme.js";
+import { THEME_PRESETS, DEFAULT_THEME } from "../domain/theme.js";
 
 // Referencias a los contenedores interactivos globales del DOM para alternar interfaces
 const manually_times = document.querySelector(".manually_times");
@@ -201,6 +203,51 @@ export function createConfigOverlay() {
         setSolvesLayout(solvesLayout);
         const config = await getContainer().settingsService.getConfig();
         await getContainer().settingsService.setConfig({ ...config, solvesLayout });
+    });
+
+    // Sección Appearance: preset de tema. Cambiar de preset descarta los ajustes
+    // personalizados; "Reset" vuelve al tema por defecto. Se aplica en vivo y se guarda.
+    const appearanceTitle = document.createElement("div");
+    appearanceTitle.classList.add("config-section-title");
+    appearanceTitle.textContent = "Appearance";
+    scroll.appendChild(appearanceTitle);
+
+    const presetKeys = Object.keys(THEME_PRESETS);
+    const themeItem = document.createElement("div");
+    themeItem.classList.add("config-item");
+    const themeText = document.createElement("span");
+    themeText.classList.add("config-text");
+    themeText.textContent = "Theme";
+    const themeSeg = createSegmented(presetKeys.map((key) => THEME_PRESETS[key].label), { label: "Theme" });
+    themeItem.append(themeText, themeSeg);
+    scroll.appendChild(themeItem);
+
+    const resetItem = document.createElement("div");
+    resetItem.classList.add("config-item");
+    const resetText = document.createElement("span");
+    resetText.classList.add("config-text");
+    resetText.textContent = "Reset appearance";
+    const resetBtn = document.createElement("button");
+    resetBtn.type = "button";
+    resetBtn.classList.add("btn", "btn--sm");
+    resetBtn.textContent = "Reset";
+    resetItem.append(resetText, resetBtn);
+    scroll.appendChild(resetItem);
+
+    const saveTheme = async (theme) => {
+        applyTheme(theme);
+        const config = await getContainer().settingsService.getConfig();
+        await getContainer().settingsService.setConfig({ ...config, theme });
+    };
+    configPromise.then((config) => {
+        themeSeg.value = THEME_PRESETS[config.theme.preset].label;
+    });
+    themeSeg.addEventListener("change", () => {
+        saveTheme({ preset: presetKeys[presetKeys.map((key) => THEME_PRESETS[key].label).indexOf(themeSeg.value)], overrides: {} });
+    });
+    resetBtn.addEventListener("click", () => {
+        themeSeg.value = THEME_PRESETS[DEFAULT_THEME.preset].label;
+        saveTheme({ preset: DEFAULT_THEME.preset, overrides: {} });
     });
 
     overlay.appendChild(card);

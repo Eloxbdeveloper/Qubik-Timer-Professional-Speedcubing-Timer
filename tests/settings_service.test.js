@@ -143,3 +143,17 @@ test("actualizaciones consecutivas sobre claves distintas acumulan correctamente
     Ao100: "best",
   });
 });
+
+test("getConfig devuelve el tema oscuro por defecto y rechaza un tema inválido", async () => {
+  const { settingsService } = createServices();
+  const config = await settingsService.getConfig();
+  assert.deepEqual(config.theme, { preset: "dark", overrides: {} });
+
+  await settingsService.setConfig({ ...config, theme: { preset: "light", overrides: { "--accent": "#ff8800" } } });
+  assert.equal((await settingsService.getConfig()).theme.preset, "light");
+
+  await assert.rejects(
+    () => settingsService.setConfig({ theme: { preset: "dark", overrides: { "--accent": "x" } } }),
+    /#rrggbb/,
+  );
+});

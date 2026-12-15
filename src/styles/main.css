@@ -12,6 +12,7 @@
  * - Debe ser el primer archivo cargado para establecer los cimientos del árbol CSS.
  */
 @import url('tokens.css');
+@import url('themes.css');
 @import url('base.css');
 
 /**

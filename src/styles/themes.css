@@ -1,0 +1,56 @@
+/* ==========================================================================
+   PRESETS DE TEMA
+   Cada preset solo redefine variables de tokens.css; ningún otro CSS cambia
+   por tema. El tema oscuro es :root (tokens.css). Para añadir un tema, copiar
+   un bloque, cambiar el nombre y registrar el preset en src/domain/theme.js.
+   ========================================================================== */
+
+[data-theme="light"] {
+    color-scheme: light;
+
+    /* Neutros: tinta azulada oscura sobre papel ligeramente cálido (sin blanco ni negro puros) */
+    --ink-rgb: 21 24 29;
+    --shade-rgb: 21 24 29;
+
+    --bg-top: #fbfbf9;
+    --bg-mid: #f3f3f0;
+    --bg-bottom: #e7e7e2;
+    --nav-bg: linear-gradient(180deg, #f8f8f5 0%, #efefeb 50%, #e7e7e2 100%);
+    --surface-control: #e8e8e3;
+
+    --text-1: #15181d;
+    --text-2: #3a4048;
+    --text-3: #5c636d;
+
+    --accent: #0b5fd6;
+    --accent-ink: #ffffff;
+
+    --danger: #c2332b;
+    --danger-strong: #c2332b;
+    --danger-ink: #ffffff;
+
+    --success: #137a38;
+    --medal-gold: #856300;
+    --medal-silver: #5f6975;
+    --medal-bronze: #9a5a26;
+
+    --state-hold: #a85a00;
+    --state-penalty: #b83a0f;
+    --warn: #8a5300;
+
+    /* Vidrio: paneles blancos translúcidos; el desenfoque se mantiene */
+    --glass-1-bg: rgb(255 255 255 / 0.78);
+    --glass-2-bg: rgb(255 255 255 / 0.92);
+    --glass-solid: rgb(255 255 255 / 0.99);
+    --glass-border: rgb(var(--ink-rgb) / 0.12);
+    --glass-shadow: 0 24px 48px rgb(var(--shade-rgb) / 0.18);
+    --scrim: rgb(var(--shade-rgb) / 0.45);
+
+    --line-1: rgb(var(--ink-rgb) / 0.12);
+    --line-2: rgb(var(--ink-rgb) / 0.26);
+    --fill-1: rgb(var(--ink-rgb) / 0.05);
+    --fill-2: rgb(var(--ink-rgb) / 0.09);
+    --fill-3: rgb(var(--ink-rgb) / 0.14);
+
+    --viewer-bg: var(--bg-mid);
+}

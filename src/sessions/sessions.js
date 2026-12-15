@@ -1,4 +1,5 @@
 import { refreshSolveList, setSolvesLayout } from "../database/DB_render.js";
+import { applyTheme } from "../utils/theme.js";
 import { scrambler } from "../scrambler/scrambler_engine.js";
 import { eventLabel } from "./combo.js";
 import {
@@ -366,6 +367,7 @@ export async function syncSelects(opts = {}) {
     }
 
     setSolvesLayout(config.solvesLayout);
+    applyTheme(config.theme);
 
     const event = select_evento.value;
     const modality = select_modalidad.value || MODALITY.STANDARD;
