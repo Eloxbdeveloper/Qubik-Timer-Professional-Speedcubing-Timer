@@ -466,6 +466,76 @@
     max-width: 100%;
 }
 
+/* Ajustes con categorias: panel lateral + filas de la categoria activa.
+   Tamano fijo para que cambiar de categoria no mueva el modal. */
+.config-card.config-card--settings {
+    width: min(780px, 100%) !important;
+    height: min(580px, 100%) !important;
+}
+
+.config-body {
+    display: flex;
+    gap: 20px;
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+.config-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 0 0 160px;
+}
+
+.config-nav-item {
+    padding: 9px 12px;
+    border: none;
+    border-radius: var(--radius-btn);
+    background: transparent;
+    color: var(--text-3);
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+    transition: color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
+}
+
+.config-nav-item:hover:not([aria-current]) {
+    color: var(--text-2);
+    background: var(--fill-1);
+}
+
+.config-nav-item[aria-current] {
+    color: var(--text-1);
+    background: var(--fill-2);
+    font-weight: 600;
+}
+
+/* El titulo de la primera seccion repite el nombre de la categoria */
+.config-scroll > .config-section-title:first-child {
+    display: none;
+}
+
+@media (max-width: 599px) {
+    .config-body {
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .config-nav {
+        flex: 0 0 auto;
+        flex-direction: row;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    .config-nav-item {
+        flex: none;
+        white-space: nowrap;
+    }
+}
+
 .config-section-title {
     padding: 18px 8px 4px;
     font-family: var(--font-display);

@@ -45,7 +45,7 @@ export function createConfigOverlay() {
 
     // Tarjeta contenedora de las opciones
     const card = document.createElement("div");
-    card.classList.add("config-card");
+    card.classList.add("config-card", "config-card--settings");
 
     // Botón de cierre superior derecho del modal
     const btnClose = document.createElement("button");
@@ -60,11 +60,20 @@ export function createConfigOverlay() {
     card.appendChild(btnClose);
     card.appendChild(title);
 
-    // Zona con scroll propio: aloja las filas de configuracion sin deformar
-    // el modal y solo se desplaza cuando el contenido no cabe en el viewport
+    // Cuerpo en dos columnas: categorias a la izquierda, filas de la categoria activa
+    // a la derecha. La zona de filas tiene scroll propio y el modal mantiene su tamano.
+    const body = document.createElement("div");
+    body.classList.add("config-body");
+    const nav = document.createElement("nav");
+    nav.classList.add("config-nav");
+    nav.setAttribute("aria-label", "Settings sections");
     const scroll = document.createElement("div");
     scroll.classList.add("config-scroll");
-    card.appendChild(scroll);
+    body.append(nav, scroll);
+    card.appendChild(body);
+
+    // Filas de cada categoria; se montan en `scroll` al elegirla
+    const sections = { general: [], colors: [], style: [], timer: [], stickers: [], visual: [] };
 
     // Mapeo estructural de opciones vinculado directamente con las claves de configuración
     const items = [
@@ -162,7 +171,7 @@ export function createConfigOverlay() {
             });
         }
 
-        scroll.appendChild(item);
+        sections.general.push(item);
     });
 
     // Sección Visual: vista del cubo (2D/3D). Delega en el switch principal, que
@@ -170,7 +179,7 @@ export function createConfigOverlay() {
     const visualTitle = document.createElement("div");
     visualTitle.classList.add("config-section-title");
     visualTitle.textContent = "Visual";
-    scroll.appendChild(visualTitle);
+    sections.visual.push(visualTitle);
 
     const viewItem = document.createElement("div");
     viewItem.classList.add("config-item");
@@ -179,7 +188,7 @@ export function createConfigOverlay() {
     viewText.textContent = "Cube view";
     const viewSeg = createSegmented(["2D", "3D"], { label: "Cube view" });
     viewItem.append(viewText, viewSeg);
-    scroll.appendChild(viewItem);
+    sections.visual.push(viewItem);
 
     const mainSwitch = document.querySelector(".select_visualization");
     configPromise.then((config) => {
@@ -199,7 +208,7 @@ export function createConfigOverlay() {
     layoutText.textContent = "Times layout";
     const layoutSeg = createSegmented(["Grid", "List"], { label: "Times layout" });
     layoutItem.append(layoutText, layoutSeg);
-    scroll.appendChild(layoutItem);
+    sections.visual.push(layoutItem);
 
     configPromise.then((config) => {
         layoutSeg.value = config.solvesLayout === "list" ? "List" : "Grid";
@@ -211,12 +220,8 @@ export function createConfigOverlay() {
         await getContainer().settingsService.setConfig({ ...config, solvesLayout });
     });
 
-    // Sección Appearance: preset de tema. Cambiar de preset descarta los ajustes
+    // Categoria Colors: preset de tema. Cambiar de preset descarta los ajustes
     // personalizados; "Reset" vuelve al tema por defecto. Se aplica en vivo y se guarda.
-    const appearanceTitle = document.createElement("div");
-    appearanceTitle.classList.add("config-section-title");
-    appearanceTitle.textContent = "Appearance";
-    scroll.appendChild(appearanceTitle);
 
     const presetKeys = Object.keys(THEME_PRESETS);
     const themeItem = document.createElement("div");
@@ -226,7 +231,7 @@ export function createConfigOverlay() {
     themeText.textContent = "Theme";
     const themeSeg = createSegmented(presetKeys.map((key) => THEME_PRESETS[key].label), { label: "Theme" });
     themeItem.append(themeText, themeSeg);
-    scroll.appendChild(themeItem);
+    sections.colors.push(themeItem);
 
     const resetItem = document.createElement("div");
     resetItem.classList.add("config-item");
@@ -238,7 +243,7 @@ export function createConfigOverlay() {
     resetBtn.classList.add("btn", "btn--sm");
     resetBtn.textContent = "Reset";
     resetItem.append(resetText, resetBtn);
-    scroll.appendChild(resetItem);
+    sections.colors.push(resetItem);
 
     // Estado del tema en edición. `live` aplica sin guardar (mientras se arrastra un
     // selector de color); `save` aplica y persiste.
@@ -268,7 +273,36 @@ export function createConfigOverlay() {
     const stickersEditor = createStickersEditor(editorApi);
     const themeFileEditor = createThemeFileEditor(editorApi);
     const editor = { refresh: () => { colorEditor.refresh(); timerEditor.refresh(); styleEditor.refresh(); backgroundEditor.refresh(); stickersEditor.refresh(); } };
-    [...colorEditor.nodes, ...styleEditor.nodes, ...stickersEditor.nodes, ...backgroundEditor.nodes, ...timerEditor.nodes, ...themeFileEditor.nodes].forEach((node) => scroll.appendChild(node));
+    sections.colors.push(...themeFileEditor.nodes, ...colorEditor.nodes);
+    sections.style.push(...styleEditor.nodes, ...sections.visual, ...backgroundEditor.nodes);
+    sections.timer.push(...timerEditor.nodes);
+    sections.stickers.push(...stickersEditor.nodes);
+
+    const categories = [
+        ["general", "General"],
+        ["colors", "Colors"],
+        ["style", "Style"],
+        ["timer", "Timer"],
+        ["stickers", "Stickers"],
+    ];
+    const navButtons = categories.map(([id, label]) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.classList.add("config-nav-item");
+        btn.textContent = label;
+        btn.addEventListener("click", () => showSection(id));
+        nav.appendChild(btn);
+        return [id, btn];
+    });
+    function showSection(id) {
+        scroll.replaceChildren(...sections[id]);
+        scroll.scrollTop = 0;
+        for (const [key, btn] of navButtons) {
+            if (key === id) btn.setAttribute("aria-current", "true");
+            else btn.removeAttribute("aria-current");
+        }
+    }
+    showSection("general");
 
     const save = async (next) => {
         theme = next;
