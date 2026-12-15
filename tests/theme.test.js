@@ -63,3 +63,11 @@ test("valida fuente y tamaño del timer", () => {
   assert.throws(() => validateTheme({ preset: "dark", overrides: { "--timer-scale": "1; color:red" } }), /between/);
   assert.throws(() => validateTheme({ preset: "dark", overrides: { "--timer-font": "Comic Sans" } }), /available fonts/);
 });
+
+test("valida el estilo de paneles y el radio", () => {
+  assert.doesNotThrow(() =>
+    validateTheme({ preset: "dark", overrides: { "--panel-solid": "0.6", "--panel-blur": "0", "--radius-scale": "1.5" } }),
+  );
+  assert.throws(() => validateTheme({ preset: "dark", overrides: { "--panel-blur": "99" } }), /between 0 and 30/);
+  assert.throws(() => validateTheme({ preset: "dark", overrides: { "--radius-scale": "-1" } }), /between/);
+});

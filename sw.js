@@ -20,6 +20,7 @@ const ASSETS = [
 	"/src/averages/session_stats_cache.js",
 	"/src/configuration/appearance_editor.js",
 	"/src/configuration/timer_editor.js",
+	"/src/configuration/style_editor.js",
 	"/src/configuration/create_config_overlay.js",
 	"/src/configuration/create_data_overlay.js",
 	"/src/configuration/create_donate_overlay.js",

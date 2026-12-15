@@ -78,6 +78,9 @@
     /* --- Vidrio ------------------------------------------------------------
        Dos niveles: panel (superficie de la pantalla) y diálogo (modales). */
     --glass-blur: 14px;
+    --panel-blur: 14; /* px; desenfoque de los paneles de pantalla (0 = sin vidrio) */
+    --panel-solid: 0; /* 0 = vidrio translúcido ... 1 = panel opaco del color de diálogos */
+    --panel-solid-pct: calc(var(--panel-solid) * 100%);
     --glass-1-bg: rgb(var(--ink-rgb) / 0.03);
     --panel: #18181c; /* fondo de diálogos y menús (entrada editable) */
     --glass-2-bg: color-mix(in oklch, var(--panel) 88%, transparent);
@@ -96,8 +99,10 @@
     --line-2: rgb(var(--ink-rgb) / 0.18); /* borde de hover */
 
     /* --- Forma ------------------------------------------------------------ */
-    --radius-btn: 8px;
-    --radius-dialog: 24px;
+    --radius-scale: 1; /* multiplica los radios de paneles, diálogos y botones */
+    --radius-btn: calc(8px * var(--radius-scale));
+    --radius-dialog: calc(24px * var(--radius-scale));
+    --radius-panel: calc(28px * var(--radius-scale));
     --radius-pill: 999px;
     --hit-min: 40px; /* área táctil mínima de los controles de icono */
 

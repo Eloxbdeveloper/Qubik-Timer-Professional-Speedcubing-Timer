@@ -32,10 +32,10 @@
 
     padding: 54px 10px 10px;
     box-sizing: border-box;
-    border-radius: 28px;
+    border-radius: var(--radius-panel);
 
-    background: var(--glass-1-bg);
-    backdrop-filter: blur(12px);
+    background: color-mix(in oklch, var(--panel) var(--panel-solid-pct), var(--glass-1-bg));
+    backdrop-filter: blur(max(0px, calc(var(--panel-blur) * 1px - 2px)));
 
     border: 1px solid var(--line-1);
 
