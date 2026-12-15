@@ -78,6 +78,7 @@
     /* --- Vidrio ------------------------------------------------------------
        Dos niveles: panel (superficie de la pantalla) y diálogo (modales). */
     --glass-blur: 14px;
+    --bg-image-opacity: 0.25; /* opacidad de la imagen de fondo (si el usuario subió una) */
     --panel-blur: 14; /* px; desenfoque de los paneles de pantalla (0 = sin vidrio) */
     --panel-solid: 0; /* 0 = vidrio translúcido ... 1 = panel opaco del color de diálogos */
     --panel-solid-pct: calc(var(--panel-solid) * 100%);

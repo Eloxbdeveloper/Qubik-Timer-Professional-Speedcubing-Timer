@@ -85,6 +85,16 @@ body {
  * Contenedor principal de la aplicación.
  * Ocupa la totalidad del espacio disponible y distribuye sus hijos mediante Flexbox.
  */
+.theme-bg {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-size: cover;
+    background-position: center;
+    opacity: var(--bg-image-opacity);
+}
+
 .contenedor {
     display: flex;
     height: 100%;

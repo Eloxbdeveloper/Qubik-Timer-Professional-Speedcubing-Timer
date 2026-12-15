@@ -35,6 +35,7 @@ export const THEME_VARIABLES = Object.freeze({
   "--timer-font": { type: "enum", values: Object.values(TIMER_FONTS) },
   "--timer-scale": { type: "number", min: 0.6, max: 1.4 },
   "--timer-decimals-scale": { type: "number", min: 0.4, max: 0.9 },
+  "--bg-image-opacity": { type: "number", min: 0, max: 1 },
   "--panel-solid": { type: "number", min: 0, max: 1 },
   "--panel-blur": { type: "number", min: 0, max: 30 },
   "--radius-scale": { type: "number", min: 0, max: 1.6 },
