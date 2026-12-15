@@ -1,4 +1,4 @@
-const CACHE_NAME = "qubik-timer-v3";
+const CACHE_NAME = "qubik-timer-v4";
 const ASSETS = [
 	"/",
 	"/index.html",
@@ -31,6 +31,7 @@ const ASSETS = [
 	"/src/core/main.js",
 	"/src/database/DB_render.js",
 	"/src/database/cards_render.js",
+	"/src/database/confirm_modal.js",
 	"/src/database/stats_render.js",
 	"/src/domain/constants.js",
 	"/src/domain/entities/session.js",

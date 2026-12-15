@@ -16,6 +16,10 @@ export function createStickersEditor({ getOverrides, onLive, onCommit, onReset }
 
   const names = Object.keys(STICKER_GROUPS);
   const groupSeg = createSegmented(names, { label: "Puzzle" });
+  const segRow = document.createElement("div");
+  segRow.classList.add("config-item", "config-item--stack");
+  segRow.append(groupSeg);
+
   const head = document.createElement("div");
   head.classList.add("config-item");
   const note = document.createElement("span");
@@ -24,10 +28,7 @@ export function createStickersEditor({ getOverrides, onLive, onCommit, onReset }
   resetGroup.type = "button";
   resetGroup.classList.add("btn", "btn--ghost", "btn--sm");
   resetGroup.textContent = "Reset colors";
-  const box = document.createElement("span");
-  box.classList.add("config-controls");
-  box.append(groupSeg, resetGroup);
-  head.append(note, box);
+  head.append(note, resetGroup);
 
   const list = document.createElement("div");
   let group = names[0];
@@ -75,5 +76,5 @@ export function createStickersEditor({ getOverrides, onLive, onCommit, onReset }
     onReset(Object.keys(STICKER_GROUPS[group].defaults).map((face) => stickerVar(group, face))),
   );
 
-  return { nodes: [title, head, list], refresh };
+  return { nodes: [title, segRow, head, list], refresh };
 }

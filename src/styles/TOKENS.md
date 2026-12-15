@@ -1,26 +1,87 @@
-# Tokens de diseño
+# Tokens de diseño y temas
 
-Fuente única: [`tokens.css`](tokens.css). Un tema nuevo solo redefine estas variables
-(por ejemplo bajo `[data-theme="..."]`); ningún otro archivo debe llevar colores,
-radios, sombras ni fuentes escritos a mano.
+Fuente única: [`tokens.css`](tokens.css) (tema oscuro, `:root`) y [`themes.css`](themes.css) (el resto de presets).
+Un tema solo redefine variables; ningún otro CSS lleva colores, radios, sombras ni fuentes escritos a mano.
+Lo comprueba `tests/theme_guardrail.test.js`: falla si aparece un `#fff`, un `rgb(0 0 0 / …)` o un color con nombre
+fuera de esos dos archivos.
+
+## Cómo crear un tema
+
+1. En `themes.css`, copia el bloque `[data-theme="light"]`, cambia el nombre y redefine solo lo que difiera.
+   Los fondos, el texto secundario, el vidrio de los diálogos y los estados `soft/line` se **derivan** de las entradas
+   (`color-mix` en OKLCH), así que normalmente bastan unas 20 líneas:
+
+   ```css
+   [data-theme="sepia"] {
+       color-scheme: light;
+       --ink-rgb: 52 38 24;        /* tinta de los neutros: rgb(var(--ink-rgb) / .08) */
+       --shade-rgb: 52 38 24;      /* sombra */
+       --bg-mid: #f1e8d8;          /* de aquí salen --bg-top, --bg-bottom, --nav-bg y los selects */
+       --bg-lift: 35%;             /* cuánto se aclara/oscurece el degradado */
+       --bg-sink: 6%;
+       --text-1: #2b2015;          /* --text-2 y --text-3 se derivan */
+       --panel: #fbf6ec;           /* fondo de diálogos y menús */
+       --accent: #8a4b12;
+       --accent-ink: #ffffff;
+       --danger: #a8321f;
+       --danger-strong: #a8321f;
+       --success: #2f6b2a;
+       --state-hold: #a85a00;      /* en un tema claro, los estados, el aviso y las medallas */
+       --state-penalty: #b83a0f;   /* también se oscurecen para mantener 4.5:1 */
+       --warn: #8a5300;
+       --medal-gold: #856300;
+       --glass-1-bg: rgb(255 255 255 / 0.6);
+       --select-arrow: url("…%232b2015…");   /* flecha de los selects: copia la de tokens.css con tu color */
+   }
+   ```
+2. Registra el preset en `THEME_PRESETS` (`src/domain/theme.js`) con su etiqueta y el `themeColor` de la barra del
+   navegador. El selector de Settings lo muestra solo.
+3. Comprueba el contraste: texto principal ≥ 4.5:1 sobre fondo y diálogos, estados del timer ≥ 3:1.
+   `src/domain/color.js` tiene `contrastRatio` para hacerlo en un test.
+
+## Ajustes del usuario (Settings > Appearance)
+
+El usuario no escribe CSS: elige valores y la app los guarda en `config.theme = { preset, overrides }`.
+`overrides` es un mapa `--variable → valor` validado contra la lista blanca `THEME_VARIABLES`
+(`src/domain/theme.js`); cualquier otra variable, o un valor mal formado, se rechaza (los valores acaban en CSS).
+
+| Ajuste | Variables | Tipo |
+|---|---|---|
+| Colores | `--text-1`, `--bg-mid`, `--panel`, `--accent`, `--accent-ink`, `--pb`, `--success`, `--danger`, `--danger-strong`, `--danger-ink`, `--state-hold/-ready/-error/-penalty` | `#rrggbb` |
+| Estilo | `--panel-solid` (0–1), `--panel-blur` (0–30), `--radius-scale` (0–1.6) | número |
+| Timer | `--timer-font` (3 pilas locales), `--timer-scale` (0.6–1.4), `--timer-decimals-scale` (0.4–0.9) | enum / número |
+| Fondo | `--bg-image-opacity` (0–1). La imagen vive en IndexedDB, no en la configuración | número |
+| Pegatinas | `--sticker-<grupo>-<cara>` (30 variables, ver `src/domain/stickers.js`) | `#rrggbb` |
+
+`applyTheme` (`src/utils/theme.js`) pone el preset en `data-theme`, las variables en línea sobre `<html>`, y deja un
+espejo en `localStorage` que `src/theme-boot.js` aplica antes del primer pintado (sin parpadeo).
+
+El tema completo, imagen incluida, se comparte con Export/Import (`src/domain/theme_file.js`). El respaldo general de
+datos no incluye la imagen de fondo.
+
+## Tokens
 
 | Grupo | Tokens | Uso |
 |---|---|---|
-| Base neutra | `--ink-rgb`, `--shade-rgb` | Los neutrales se escriben `rgb(var(--ink-rgb) / .08)`. Un tema claro invierte estos dos. |
-| Fondo | `--bg-top/-mid/-bottom`, `--bg-app`, `--nav-bg`, `--surface-control` | Fondo de la app, barra lateral, selects. |
-| Texto | `--text-1/2/3` | Principal, secundario, atenuado (4.5:1 mínimo). |
-| Intención | `--accent`, `--accent-ink`, `--accent-soft/-line`, `--danger`, `--danger-strong`, `--danger-ink`, `--danger-soft/-line`, `--success`, `--success-soft/-line`, `--medal-gold/-silver/-bronze` | Acento, peligro, éxito y podio del listado de tiempos. |
+| Base neutra | `--ink-rgb`, `--shade-rgb` | Los neutros se escriben `rgb(var(--ink-rgb) / .08)`. Un tema claro los oscurece. |
+| Fondo | `--bg-mid` (entrada), `--bg-lift/-sink`, `--bg-top/-bottom`, `--bg-app`, `--nav-bg`, `--surface-control` | Fondo de la app, barra lateral, selects. Todo sale de `--bg-mid`. |
+| Texto | `--text-1` (entrada), `--text-2/3` | Principal, secundario y atenuado; mezclas de `--text-1` sobre el fondo. |
+| Intención | `--accent`, `--accent-ink`, `--accent-soft/-line`, `--danger*`, `--success*`, `--pb`, `--warn*`, `--medal-gold/-silver/-bronze` | Acento, peligro, éxito, mejor tiempo y podio. Los `soft/line` se derivan. |
 | Señales del timer | `--state-hold`, `--state-ready`, `--state-error`, `--state-penalty` | Convención del speedcubing; las usa también el JS del cronómetro. |
-| Vidrio | `--glass-1-bg`, `--glass-2-bg`, `--glass-solid`, `--glass-border`, `--glass-blur`, `--glass-shadow`, `--scrim`, `--scrim-blur` | Superficie de paneles y diálogos. |
-| Controles | `--fill-1/2/3`, `--line-1/2` | Relleno y borde de botones en reposo, hover y pulsado. |
-| Forma | `--radius-btn`, `--radius-dialog`, `--radius-pill`, `--hit-min` | Un radio por rol. |
+| Vidrio | `--glass-1-bg`, `--panel`, `--glass-2-bg`, `--glass-solid`, `--glass-border`, `--glass-blur`, `--glass-shadow`, `--scrim`, `--scrim-blur`, `--panel-blur`, `--panel-solid` | Paneles de pantalla y diálogos. |
+| Controles | `--fill-1/2/3`, `--line-1/2`, `--select-arrow` | Relleno y borde de botones en reposo, hover y pulsado; flecha de los selects. |
+| Forma | `--radius-scale`, `--radius-btn`, `--radius-dialog`, `--radius-panel`, `--radius-pill`, `--hit-min` | Un radio por rol; los tres primeros escalan con `--radius-scale`. |
+| Timer | `--timer-font`, `--timer-scale`, `--timer-decimals-scale` | Fuente, zoom y tamaño de los decimales. |
 | Tipografía | `--font-display`, `--font-body`, `--font-mono` | Oxanium (títulos y tiempos), sistema (cuerpo), monoespaciada (scramble). |
 | Movimiento | `--dur-fast`, `--dur-med`, `--ease` | Duraciones y curva. |
 | Foco | `--focus-ring` | Anillo de foco global. |
 
-## Fuera de los temas
-- Las pegatinas del cubo (`cube.css`) son colores de dominio.
-- Los iconos de flecha de los selects son data-URI SVG con el color fijo (`#eaeaea`); un tema claro debe sustituirlos.
+## Pegatinas
+Los colores de los puzzles no son tokens de la app: viven dentro del bundle de cubing.js, que se parchea con
+`scripts/patch-twisty-stickers.js` (lo ejecuta `npm run build:vendor`). El 2D del cubo lee `--sticker-cube-*`; el 3D y
+los puzzles de PuzzleGeometry leen la paleta que publica `applyTheme`. Sin personalizar se conservan los colores de
+cubing.js. Límites: el 2D de Megaminx y el Clock no son editables, y el panel de controles del visor (iconos en base64)
+sigue oscuro en todos los temas.
 
 ## Componentes
 - Botones: `buttons.css` (`.btn` y variantes `--primary`, `--danger`, `--danger-ghost`, `--ghost`, `--icon`, `--sm`, estado `.is-active`).
