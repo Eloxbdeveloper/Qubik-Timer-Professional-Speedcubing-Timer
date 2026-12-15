@@ -5,6 +5,7 @@ import {
     notifyManualActive,
 } from "../scrambler/timer.js";
 import { getContainer } from "../core/container.js";
+import { createSegmented } from "../utils/segmented.js";
 
 // Referencias a los contenedores interactivos globales del DOM para alternar interfaces
 const manually_times = document.querySelector(".manually_times");
@@ -154,6 +155,32 @@ export function createConfigOverlay() {
         }
 
         scroll.appendChild(item);
+    });
+
+    // Sección Visual: vista del cubo (2D/3D). Delega en el switch principal, que
+    // actualiza el cubo y persiste la preferencia (también sirve cuando está oculto).
+    const visualTitle = document.createElement("div");
+    visualTitle.classList.add("config-section-title");
+    visualTitle.textContent = "Visual";
+    scroll.appendChild(visualTitle);
+
+    const viewItem = document.createElement("div");
+    viewItem.classList.add("config-item");
+    const viewText = document.createElement("span");
+    viewText.classList.add("config-text");
+    viewText.textContent = "Cube view";
+    const viewSeg = createSegmented(["2D", "3D"], { label: "Cube view" });
+    viewItem.append(viewText, viewSeg);
+    scroll.appendChild(viewItem);
+
+    const mainSwitch = document.querySelector(".select_visualization");
+    configPromise.then((config) => {
+        viewSeg.value = mainSwitch?.value ?? config.visualization ?? "2D";
+    });
+    viewSeg.addEventListener("change", () => {
+        if (!mainSwitch) return;
+        mainSwitch.value = viewSeg.value;
+        mainSwitch.dispatchEvent(new Event("change"));
     });
 
     overlay.appendChild(card);

@@ -11,6 +11,7 @@ import { promedios_front } from "../averages/average_render.js";
 import { getContainer } from "../core/container.js";
 import { formatTime, formatSolveDate } from "../utils/solve_format.js";
 import { mostrarModalConfirmacion } from "./confirm_modal.js";
+import { createSegmented } from "../utils/segmented.js";
 
 /*
   crearCard(solve, modificable)
@@ -77,23 +78,10 @@ export const crearCard = async (solve, modificable = true) => {
     btnsBottom.append(btn3x3);
 
     // Declaramos el select fuera del bloque `if` para que esté disponible al configurar el twisty-player
-    const select_visualitation_card = document.createElement("select");
-    select_visualitation_card.classList.add(
-        "btn",
-        "btn--sm",
-        "select_visualitation_card",
-    );
-
-    const select_option_2D = document.createElement("option");
-    const select_option_3D = document.createElement("option");
-    select_option_2D.classList.add("option_select");
-    select_option_3D.classList.add("option_select");
-    select_option_2D.value = "2D";
-    select_option_2D.textContent = "2D";
-    select_option_3D.value = "3D";
-    select_option_3D.textContent = "3D";
-
-    select_visualitation_card.append(select_option_2D, select_option_3D);
+    const select_visualitation_card = createSegmented(["2D", "3D"], {
+        className: "select_visualitation_card",
+        label: "Cube view",
+    });
 
     // Recupera la preferencia de visualización de la configuración global (default "2D")
     const preferenciaGlobal = await obtenerVisualizacion();
@@ -275,6 +263,8 @@ export const crearCard = async (solve, modificable = true) => {
         // Sincroniza el cubo principal y los visualizadores de las cartas abiertas actualmente
         const cubePrincipal = document.querySelector(".cubo .cube_image");
         if (cubePrincipal) cubePrincipal.visualization = nuevoValor;
+        const switchPrincipal = document.querySelector(".select_visualization");
+        if (switchPrincipal) switchPrincipal.value = nuevoValor;
 
         // Sincroniza los selectores y visualizadores de las cartas abiertas actualmente
         document

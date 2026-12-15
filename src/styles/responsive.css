@@ -383,9 +383,9 @@
 @media screen and (max-height: 700px) and (min-width: 1000px) {
 
     .cubo {
-        height: 200px !important;
-        min-height: 200px !important;
-        max-height: 200px !important;
+        height: 244px !important;
+        min-height: 244px !important;
+        max-height: 244px !important;
         width: 230px !important;
         min-width: 0 !important;
         box-sizing: border-box !important;

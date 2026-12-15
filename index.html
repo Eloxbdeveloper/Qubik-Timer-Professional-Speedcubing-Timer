@@ -376,10 +376,10 @@
 
       <div class="cube-stats-row">
         <div class="cubo">
-          <select class="select_visualization">
-            <option class="option_select" value="2D">2D</option>
-            <option class="option_select" value="3D">3D</option>
-          </select>
+          <div class="seg select_visualization" role="tablist" aria-label="Cube view">
+            <button type="button" class="seg__item active" role="tab" data-value="2D">2D</button>
+            <button type="button" class="seg__item" role="tab" data-value="3D">3D</button>
+          </div>
           <twisty-player
             class="cube_image"
             puzzle=""

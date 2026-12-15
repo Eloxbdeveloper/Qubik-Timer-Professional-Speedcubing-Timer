@@ -1,4 +1,4 @@
-const CACHE_NAME = "qubik-timer-v2";
+const CACHE_NAME = "qubik-timer-v3";
 const ASSETS = [
 	"/",
 	"/index.html",
@@ -96,6 +96,7 @@ const ASSETS = [
 	"/src/styles/timer.css",
 	"/src/styles/tokens.css",
 	"/src/utils/session_sort.js",
+	"/src/utils/segmented.js",
 	"/src/utils/solve_format.js",
 	"/src/utils/splash.js",
 	"/src/utils/time_format.js",

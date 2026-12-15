@@ -19,7 +19,8 @@
     /* `twisty-player` es el único hijo del visor principal. */
     display: flex;
     width: clamp(250px, 20vw, 280px);
-    height: 29%;
+    /* +44px: franja superior reservada para el switch 2D/3D, que no debe tapar el cubo */
+    height: calc(29% + 44px);
     margin-bottom: 10px;
     justify-content: center;
     align-items: center;
@@ -29,7 +30,8 @@
     bottom: 0px;
     gap: 5px;
 
-    padding: 10px;
+    padding: 54px 10px 10px;
+    box-sizing: border-box;
     border-radius: 28px;
 
     background: rgba(255, 255, 255, 0.03);
@@ -46,19 +48,13 @@
 }
 
 .select_visualization {
+    /* Centrado sobre el cubo: el cubo 3D es más estrecho que la cruz 2D y,
+       con el switch pegado a un lado, parecía descentrado. */
     position: absolute;
     top: 10px;
-    right: 10px;
-    padding: 5px;
-    border-radius: 5px;
-    background-color: rgba(255, 255, 255, 0.1);
-    color: white;
-    border: none;
-    cursor: pointer;
-    text-align: center;
+    left: 50%;
+    transform: translateX(-50%);
     z-index: 2;
-    cursor: pointer;
-    outline: none;
 }
 
 .option_select {

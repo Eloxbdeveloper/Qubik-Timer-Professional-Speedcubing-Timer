@@ -2,7 +2,7 @@
    SISTEMA DE BOTONES
    Un solo componente (.btn) con variantes. Solo consume tokens (tokens.css):
    un tema nuevo cambia el aspecto de todos los botones sin tocar este archivo.
-   Las clases heredadas que usa el JS (.btn2, .mini_btn, .masdos, .dnf...) se
+   Las clases heredadas que usa el JS (.btn2, .masdos, .dnf...) se
    conservan como enganches; el aspecto lo dan estas clases.
    ========================================================================== */
 
@@ -176,4 +176,49 @@
 
 .config-switch input:focus-visible + .config-slider {
     box-shadow: var(--focus-ring);
+}
+
+/* ==========================================================================
+   Switch segmentado (Current/Best, 2D/3D): una sola opción activa.
+   ========================================================================== */
+.seg {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    width: fit-content;
+    padding: 3px 4px;
+
+    background: var(--fill-1);
+    border: 1px solid var(--line-1);
+    border-radius: 12px;
+}
+
+.seg__item {
+    background: transparent;
+    border: none;
+    border-radius: 9px;
+    padding: 5px 16px;
+
+    color: var(--text-3);
+    font-family: var(--font-body);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+
+    cursor: pointer;
+    user-select: none;
+    transition: color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
+}
+
+.seg__item:hover:not(.active) {
+    color: var(--text-2);
+    background: var(--fill-1);
+}
+
+.seg__item.active {
+    color: var(--text-1);
+    background: rgb(var(--ink-rgb) / 0.12);
+    box-shadow: 0 2px 8px rgb(var(--shade-rgb) / 0.35);
+    font-weight: 600;
 }

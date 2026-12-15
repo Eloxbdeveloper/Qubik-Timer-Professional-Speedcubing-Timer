@@ -99,17 +99,17 @@ export const crearPromedios = async () => {
 
     // Contenedor de pestañas globales (Current vs Best)
     const tabsContainer = document.createElement("nav");
-    tabsContainer.classList.add("promedios_tabs");
+    tabsContainer.classList.add("promedios_tabs", "seg");
     tabsContainer.setAttribute("role", "tablist");
 
     const btnTabCurrent = document.createElement("button");
-    btnTabCurrent.classList.add("promedios_tab");
+    btnTabCurrent.classList.add("promedios_tab", "seg__item");
     btnTabCurrent.setAttribute("role", "tab");
     btnTabCurrent.setAttribute("data-tab", "current");
     btnTabCurrent.textContent = "Current";
 
     const btnTabBest = document.createElement("button");
-    btnTabBest.classList.add("promedios_tab");
+    btnTabBest.classList.add("promedios_tab", "seg__item");
     btnTabBest.setAttribute("role", "tab");
     btnTabBest.setAttribute("data-tab", "best");
     btnTabBest.textContent = "Best";

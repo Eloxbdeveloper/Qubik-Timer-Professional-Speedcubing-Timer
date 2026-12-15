@@ -17,6 +17,7 @@ import {
     saveActive,
 } from "./active.js";
 import { sortSessionsByName } from "../utils/session_sort.js";
+import { initSegmented } from "../utils/segmented.js";
 
 // Captura de selectores HTML de evento, modalidad y sesiones
 export const select_evento = document.querySelector(".select_evento");
@@ -26,6 +27,7 @@ const btn_renombrar = document.querySelector(".btn-session-rename");
 const btn_eliminar = document.querySelector(".btn-session-delete");
 
 const select_visualization = document.querySelector(".select_visualization");
+if (select_visualization) initSegmented(select_visualization);
 const cube_image = document.querySelector(".cube_image");
 
 // Eventos que cubing.js fuerza a visualización 2D (el selector 3D/2D no tiene efecto)
