@@ -206,7 +206,7 @@
  * Resaltado tipográfico individual al pasar el cursor sobre la opción activa.
  */
 .navbar__item:hover .navbar__label {
-    color: white;
+    color: var(--text-1);
 }
 
 /* ==========================================================================
@@ -308,16 +308,6 @@
     font-weight: 500;
     padding: 8px 10px;
     text-align: left;
-}
-
-/**
- * Optimización de renderizado para navegadores modernos (Chromium / Webkit).
- * Fuerza al motor del navegador a adoptar un esquema de color oscuro nativo para barras de scroll e interfaces internas del tag select.
- */
-.select_evento,
-.select_modalidad,
-.select_sesiones {
-    color-scheme: dark;
 }
 
 /**

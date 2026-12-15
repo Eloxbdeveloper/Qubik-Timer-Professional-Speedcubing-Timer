@@ -7,6 +7,9 @@
    ========================================================================== */
 
 :root {
+    /* Barras de scroll y listas nativas (select) siguen el tema; cada preset lo redefine */
+    color-scheme: dark;
+
     /* --- Base neutra -------------------------------------------------------
        Los neutrales se escriben como rgb(var(--ink-rgb) / alfa): un tema
        claro solo invierte --ink-rgb y --shade-rgb. */
@@ -35,27 +38,34 @@
     /* --- Acento e intención ----------------------------------------------- */
     --accent: #4d9bff; /* azul de cubo, 6:1 sobre --bg-mid */
     --accent-ink: #07111f; /* texto sobre relleno de acento */
-    --accent-soft: rgb(77 155 255 / 0.14);
-    --accent-line: rgb(77 155 255 / 0.4);
+    /* Derivados en OKLCH: cambiar --accent recolorea también estos tonos */
+    --accent-soft: color-mix(in oklch, var(--accent) 14%, transparent);
+    --accent-line: color-mix(in oklch, var(--accent) 40%, transparent);
 
     --danger: #e5534b;
     --danger-strong: #c93c35; /* relleno del botón destructivo, blanco encima */
     --danger-ink: #ffffff; /* texto sobre --danger-strong */
-    --danger-soft: rgb(229 83 75 / 0.12);
-    --danger-line: rgb(229 83 75 / 0.35);
+    --danger-soft: color-mix(in oklch, var(--danger) 12%, transparent);
+    --danger-line: color-mix(in oklch, var(--danger) 35%, transparent);
 
     --success: #2ecc71;
     --medal-gold: #e8b931;
     --medal-silver: #c4ccd6;
     --medal-bronze: #d08a52;
-    --success-soft: rgb(46 204 113 / 0.12);
-    --success-line: rgb(46 204 113 / 0.3);
+    --success-soft: color-mix(in oklch, var(--success) 12%, transparent);
+    --success-line: color-mix(in oklch, var(--success) 30%, transparent);
+    --pb: var(--success); /* mejor tiempo de la sesión */
 
     /* Señales del cronómetro (convención del speedcubing, no decoración) */
     --state-hold: #ffa500; /* manteniendo / inspección */
     --state-ready: var(--success); /* listo para soltar */
     --state-error: var(--danger);
     --state-penalty: #ff6347; /* +2 por exceder la inspección */
+
+    /* Aviso del visor (puzzles sin vista 3D, notación local) */
+    --warn: #ffb74d;
+    --warn-soft: color-mix(in oklch, var(--warn) 10%, transparent);
+    --warn-line: color-mix(in oklch, var(--warn) 35%, transparent);
 
     /* --- Vidrio ------------------------------------------------------------
        Dos niveles: panel (superficie de la pantalla) y diálogo (modales). */
@@ -67,6 +77,7 @@
     --glass-shadow: 0 24px 48px rgb(var(--shade-rgb) / 0.55);
     --scrim: rgb(var(--shade-rgb) / 0.75);
     --scrim-blur: 6px;
+    --viewer-bg: #0f0f0f; /* fondo opaco del visor del cubo en pantalla completa */
 
     /* --- Controles -------------------------------------------------------- */
     --fill-1: rgb(var(--ink-rgb) / 0.05); /* reposo */
@@ -85,6 +96,10 @@
     --font-display: "Oxanium", system-ui, sans-serif;
     --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     --font-mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+
+    /* --- Cronómetro ------------------------------------------------------- */
+    --timer-font: "Oxanium", sans-serif;
+    --timer-size: 115px;
 
     /* --- Movimiento ------------------------------------------------------- */
     --dur-fast: 0.15s;

@@ -63,12 +63,12 @@
 }
 
 .btn--primary:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--accent) 86%, white);
+    background: color-mix(in oklch, var(--accent) 86%, rgb(var(--ink-rgb)));
     border-color: transparent;
 }
 
 .btn--primary:active:not(:disabled) {
-    background: color-mix(in srgb, var(--accent) 78%, black);
+    background: color-mix(in oklch, var(--accent) 78%, rgb(var(--shade-rgb)));
 }
 
 /* Destructivo: relleno sólido, solo para confirmar un borrado. */
@@ -80,7 +80,7 @@
 }
 
 .btn--danger:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--danger-strong) 86%, black);
+    background: color-mix(in oklch, var(--danger-strong) 86%, rgb(var(--shade-rgb)));
     border-color: transparent;
 }
 

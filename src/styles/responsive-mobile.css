@@ -4,6 +4,7 @@
 
 .hamburger-btn {
     display: none;
+    color: var(--text-2);
 }
 
 .stats-inline {

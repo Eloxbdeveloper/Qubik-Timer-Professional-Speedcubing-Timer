@@ -689,7 +689,7 @@
  */
 .donate-title {
     margin: 25px auto 15px;
-    color: white;
+    color: var(--text-1);
 
     font-family: var(--font-display);
     font-size: 32px;
