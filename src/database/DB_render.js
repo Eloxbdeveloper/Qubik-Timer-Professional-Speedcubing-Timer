@@ -419,6 +419,7 @@ function renderRows(items) {
 function renderInitialWindow() {
     if (!archivador) return;
     archivador.innerHTML = "";
+    archivador.dataset.sort = sortOrder; // el CSS distingue el orden (p. ej. atajos del primer tiempo)
     rowPainters.clear();
     renderedCount = 0;
     loadMoreButton = null;
