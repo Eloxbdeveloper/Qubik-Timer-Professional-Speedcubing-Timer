@@ -116,6 +116,7 @@
     gap: 6px;
 
     width: 100%;
+    box-sizing: border-box; /* el padding no debe desbordar la tarjeta (la × quedaba fuera) */
     height: auto;
     /* La cabecera no se encoge cuando la tarjeta alcanza su tope de altura */
     flex-shrink: 0;
