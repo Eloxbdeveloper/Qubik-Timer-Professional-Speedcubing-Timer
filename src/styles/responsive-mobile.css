@@ -279,10 +279,9 @@
         padding: 0;
     }
 
+    /* En móvil y tablet el switch 2D/3D vive en Settings > Visual */
     .select_visualization {
-        position: absolute;
-        top: 25px;
-        right: 0;
+        display: none !important;
     }
 
     .cube-stats-row .cubo twisty-player {
@@ -357,21 +356,21 @@
 
     .archivador {
         gap: 6px;
+        grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
     }
 
     .archivador::-webkit-scrollbar {
         width: 6px;
     }
 
-    /* Filas de tiempos */
-    .indice,
-    .tiempo {
-        font-size: 15px;
+    /* Celdas de tiempos */
+    .data {
+        min-height: 50px;
+        border-radius: 12px;
     }
 
-    .mini_btn {
-        font-size: 13px;
-        padding: 5px 6px;
+    .tiempo {
+        font-size: 17px;
     }
 
     /* Panel de promedios */
@@ -948,14 +947,12 @@
         gap: clamp(5px, 0.8vmin, 10px);
     }
 
-    .indice,
     .tiempo {
-        font-size: clamp(14px, 2.2vmin, 22px);
+        font-size: clamp(17px, 2.8vmin, 26px);
     }
 
-    .mini_btn {
-        font-size: clamp(12px, 1.9vmin, 18px);
-        padding: clamp(4px, 0.7vmin, 8px) clamp(5px, 0.8vmin, 10px);
+    .data {
+        min-height: clamp(50px, 7vmin, 72px);
     }
 
     /* ----------------------------------------------------------------------
@@ -1030,11 +1027,13 @@
 
     .promedios.expanded .time_promedio {
         font-size: clamp(14px, 2.4vmin, 26px) !important;
+        /* Valor centrado en el espacio que deja la etiqueta */
+        margin: auto;
     }
 
     .promedios.expanded .promedios_ao5:nth-child(2) .time_promedio {
         font-size: clamp(26px, 4.8vmin, 48px) !important;
-        margin-bottom: 10px;
+        margin: auto;
     }
 
     .promedios.expanded .promedios_tabs {
@@ -1635,5 +1634,67 @@
        barra ni bajo la interfaz del navegador */
     .navbar__item:last-child {
         margin-bottom: clamp(8px, 1.5vh, 16px);
+    }
+}
+
+/* ==========================================================================
+   TABLETS — PANEL DE ESTADÍSTICAS (.promedios.expanded)
+   Con más pantalla disponible la hoja crece en alto y su contenido escala,
+   en lugar de conservar la altura fija (40vh) y los tamaños de teléfono.
+   ========================================================================== */
+@media screen and (min-width: 651px) and (max-width: 1000px) and (min-height: 600px) {
+    .promedios.expanded {
+        height: clamp(400px, 62vh, 760px) !important;
+    }
+
+    /* Celdas de la lista de solves: más anchas y legibles que en teléfono */
+    .archivador {
+        grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+    }
+
+    .tiempo {
+        font-size: clamp(20px, 3vmin, 28px);
+    }
+
+    .promedios.expanded .dates h2 {
+        font-size: clamp(22px, 3.4vmin, 32px);
+    }
+
+    .promedios.expanded .promedios_tab {
+        font-size: clamp(13px, 2vmin, 16px);
+        padding: 6px 20px;
+    }
+
+    .promedios.expanded .label_promedio {
+        font-size: clamp(13px, 2.2vmin, 18px);
+    }
+
+    .promedios.expanded .promedios_ao5:nth-child(2) .label_promedio {
+        font-size: clamp(15px, 2.6vmin, 22px);
+    }
+
+    .promedios.expanded .time_promedio {
+        font-size: clamp(22px, 3.8vmin, 38px) !important;
+    }
+
+    .promedios.expanded .promedios_ao5:nth-child(2) .time_promedio {
+        font-size: clamp(40px, 7vmin, 72px) !important;
+    }
+}
+
+/* ==========================================================================
+   TELÉFONO — LISTA DE SOLVES: 3 columnas
+   ========================================================================== */
+@media screen and (max-width: 650px) {
+    .archivador {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .data {
+        min-height: 48px;
+    }
+
+    .tiempo {
+        font-size: 19px;
     }
 }
