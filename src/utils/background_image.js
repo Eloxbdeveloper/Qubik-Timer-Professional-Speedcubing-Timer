@@ -36,6 +36,27 @@ export async function prepareBackground(file) {
   return blob;
 }
 
+/** Blob -> data URL (para el archivo de tema). */
+export function blobToDataUrl(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(blob);
+  });
+}
+
+/** data URL -> Blob, comprobando que el navegador la decodifica como imagen. */
+export async function dataUrlToBlob(dataUrl) {
+  const blob = await (await fetch(dataUrl)).blob();
+  try {
+    (await createImageBitmap(blob)).close();
+  } catch {
+    throw new BackgroundError("The background image in the file is not a valid image.");
+  }
+  return blob;
+}
+
 let layer = null;
 let url = null;
 

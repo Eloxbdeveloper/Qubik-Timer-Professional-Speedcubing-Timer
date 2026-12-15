@@ -12,6 +12,7 @@ import { createTimerEditor } from "./timer_editor.js";
 import { createStyleEditor } from "./style_editor.js";
 import { createBackgroundEditor } from "./background_editor.js";
 import { createStickersEditor } from "./stickers_editor.js";
+import { createThemeFileEditor } from "./theme_file_editor.js";
 import { THEME_PRESETS, DEFAULT_THEME } from "../domain/theme.js";
 
 // Referencias a los contenedores interactivos globales del DOM para alternar interfaces
@@ -244,6 +245,11 @@ export function createConfigOverlay() {
     let theme = { preset: DEFAULT_THEME.preset, overrides: {} };
     const editorApi = {
         getOverrides: () => theme.overrides,
+        getTheme: () => theme,
+        onReplace: async (next) => {
+            await save(next);
+            themeSeg.value = THEME_PRESETS[next.preset].label;
+        },
         onLive: (vars) => {
             theme = { ...theme, overrides: { ...theme.overrides, ...vars } };
             applyTheme(theme);
@@ -260,8 +266,9 @@ export function createConfigOverlay() {
     const styleEditor = createStyleEditor(editorApi);
     const backgroundEditor = createBackgroundEditor(editorApi);
     const stickersEditor = createStickersEditor(editorApi);
+    const themeFileEditor = createThemeFileEditor(editorApi);
     const editor = { refresh: () => { colorEditor.refresh(); timerEditor.refresh(); styleEditor.refresh(); backgroundEditor.refresh(); stickersEditor.refresh(); } };
-    [...colorEditor.nodes, ...styleEditor.nodes, ...stickersEditor.nodes, ...backgroundEditor.nodes, ...timerEditor.nodes].forEach((node) => scroll.appendChild(node));
+    [...colorEditor.nodes, ...styleEditor.nodes, ...stickersEditor.nodes, ...backgroundEditor.nodes, ...timerEditor.nodes, ...themeFileEditor.nodes].forEach((node) => scroll.appendChild(node));
 
     const save = async (next) => {
         theme = next;
