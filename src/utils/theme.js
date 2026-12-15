@@ -1,4 +1,5 @@
 import { THEME_PRESETS, DEFAULT_THEME } from "../domain/theme.js";
+import { setSmallDecimals } from "./timer_decimals.js";
 
 const MIRROR_KEY = "qubik-theme"; // lo lee src/theme-boot.js antes del primer pintado
 
@@ -18,6 +19,7 @@ export function applyTheme(theme = DEFAULT_THEME) {
   root.dataset.theme = preset;
   for (const [name, value] of Object.entries(overrides)) root.style.setProperty(name, value);
 
+  setSmallDecimals("--timer-decimals-scale" in overrides);
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", THEME_PRESETS[preset].themeColor);
   try {
     localStorage.setItem(MIRROR_KEY, JSON.stringify({ preset, overrides }));

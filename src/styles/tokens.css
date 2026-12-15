@@ -108,7 +108,8 @@
 
     /* --- Cronómetro ------------------------------------------------------- */
     --timer-font: "Oxanium", sans-serif;
-    --timer-size: 115px;
+    --timer-scale: 1; /* multiplicador del tamaño (zoom): los tamaños responsive del timer se conservan */
+    --timer-decimals-scale: 1; /* tamaño relativo de los decimales; solo se aplica si el usuario lo activa */
 
     /* --- Movimiento ------------------------------------------------------- */
     --dur-fast: 0.15s;

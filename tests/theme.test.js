@@ -52,3 +52,14 @@ test("los ajustes del editor (acento con su texto) pasan la validación", () => 
     validateTheme({ preset: "dark", overrides: { "--accent": "#ff8800", "--accent-ink": "#07111f", "--pb": "#00ff00", "--panel": "#101010" } }),
   );
 });
+
+import { TIMER_FONTS } from "../src/domain/theme.js";
+
+test("valida fuente y tamaño del timer", () => {
+  assert.doesNotThrow(() =>
+    validateTheme({ preset: "dark", overrides: { "--timer-font": TIMER_FONTS.Mono, "--timer-scale": "1.25", "--timer-decimals-scale": "0.6" } }),
+  );
+  assert.throws(() => validateTheme({ preset: "dark", overrides: { "--timer-scale": "3" } }), /between 0.6 and 1.4/);
+  assert.throws(() => validateTheme({ preset: "dark", overrides: { "--timer-scale": "1; color:red" } }), /between/);
+  assert.throws(() => validateTheme({ preset: "dark", overrides: { "--timer-font": "Comic Sans" } }), /available fonts/);
+});

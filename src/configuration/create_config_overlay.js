@@ -8,6 +8,7 @@ import { getContainer } from "../core/container.js";
 import { createSegmented } from "../utils/segmented.js";
 import { applyTheme } from "../utils/theme.js";
 import { createColorEditor } from "./appearance_editor.js";
+import { createTimerEditor } from "./timer_editor.js";
 import { THEME_PRESETS, DEFAULT_THEME } from "../domain/theme.js";
 
 // Referencias a los contenedores interactivos globales del DOM para alternar interfaces
@@ -238,7 +239,7 @@ export function createConfigOverlay() {
     // Estado del tema en edición. `live` aplica sin guardar (mientras se arrastra un
     // selector de color); `save` aplica y persiste.
     let theme = { preset: DEFAULT_THEME.preset, overrides: {} };
-    const editor = createColorEditor({
+    const editorApi = {
         getOverrides: () => theme.overrides,
         onLive: (vars) => {
             theme = { ...theme, overrides: { ...theme.overrides, ...vars } };
@@ -250,8 +251,11 @@ export function createConfigOverlay() {
             for (const name of names) delete overrides[name];
             save({ ...theme, overrides });
         },
-    });
-    editor.nodes.forEach((node) => scroll.appendChild(node));
+    };
+    const colorEditor = createColorEditor(editorApi);
+    const timerEditor = createTimerEditor(editorApi);
+    const editor = { refresh: () => { colorEditor.refresh(); timerEditor.refresh(); } };
+    [...colorEditor.nodes, ...timerEditor.nodes].forEach((node) => scroll.appendChild(node));
 
     const save = async (next) => {
         theme = next;

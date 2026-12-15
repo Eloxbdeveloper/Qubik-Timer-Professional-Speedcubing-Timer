@@ -482,6 +482,16 @@
     cursor: pointer;
 }
 
+.range-input {
+    width: 120px;
+    accent-color: var(--accent);
+}
+
+.range-value {
+    min-width: 3.5ch;
+    text-align: right;
+}
+
 .config-warn {
     padding: 0 8px 8px;
     font-size: 12px;

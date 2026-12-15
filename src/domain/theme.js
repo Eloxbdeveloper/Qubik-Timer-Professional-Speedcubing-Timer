@@ -10,6 +10,13 @@ export const THEME_PRESETS = Object.freeze({
  * Lista blanca de variables CSS que un usuario puede sobrescribir y su tipo.
  * Cualquier otra variable se rechaza: los valores acaban en CSS.
  */
+/** Fuentes elegibles para el cronómetro (pilas locales: la app funciona sin conexión). */
+export const TIMER_FONTS = Object.freeze({
+  Oxanium: '"Oxanium", sans-serif',
+  System: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
+  Mono: 'ui-monospace, "Cascadia Mono", Consolas, monospace',
+});
+
 export const THEME_VARIABLES = Object.freeze({
   "--accent": "color",
   "--accent-ink": "color",
@@ -25,6 +32,9 @@ export const THEME_VARIABLES = Object.freeze({
   "--state-ready": "color",
   "--state-error": "color",
   "--state-penalty": "color",
+  "--timer-font": { type: "enum", values: Object.values(TIMER_FONTS) },
+  "--timer-scale": { type: "number", min: 0.6, max: 1.4 },
+  "--timer-decimals-scale": { type: "number", min: 0.4, max: 0.9 },
 });
 
 export const DEFAULT_THEME = Object.freeze({ preset: "dark", overrides: Object.freeze({}) });
@@ -51,8 +61,18 @@ export function validateTheme(theme, label = "theme") {
     if (!Object.hasOwn(THEME_VARIABLES, name)) {
       throw new ValidationError(`${label}.overrides has unknown variable "${name}"`);
     }
-    if (THEME_VARIABLES[name] === "color" && !(typeof value === "string" && HEX_COLOR.test(value))) {
-      throw new ValidationError(`${label}.overrides["${name}"] must be a #rrggbb color`);
+    const spec = THEME_VARIABLES[name];
+    if (spec === "color") {
+      if (!(typeof value === "string" && HEX_COLOR.test(value))) {
+        throw new ValidationError(`${label}.overrides["${name}"] must be a #rrggbb color`);
+      }
+    } else if (spec.type === "number") {
+      const n = Number(value);
+      if (typeof value !== "string" || !/^\d+(\.\d+)?$/.test(value) || n < spec.min || n > spec.max) {
+        throw new ValidationError(`${label}.overrides["${name}"] must be a number between ${spec.min} and ${spec.max}`);
+      }
+    } else if (!spec.values.includes(value)) {
+      throw new ValidationError(`${label}.overrides["${name}"] must be one of the available fonts`);
     }
   }
 }

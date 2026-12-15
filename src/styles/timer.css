@@ -19,13 +19,19 @@
     margin: auto;
     color: var(--text-1);
 
-    font-size: var(--timer-size);
+    font-size: 115px;
+    zoom: var(--timer-scale);
     font-weight: 200;
     
     font-family: var(--timer-font);
     
     position: relative;
     z-index: 2; 
+}
+
+/* Decimales en fuente pequeña (los envuelve src/utils/timer_decimals.js cuando el usuario lo activa) */
+.time__dec {
+    font-size: calc(1em * var(--timer-decimals-scale));
 }
 
 /* ==========================================================================

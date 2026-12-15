@@ -9,7 +9,7 @@
     root.dataset.theme = saved.preset;
     var overrides = saved.overrides || {};
     Object.keys(overrides).forEach(function (name) {
-      if (/^--[a-z0-9-]+$/.test(name) && /^#[0-9a-fA-F]{6}$/.test(overrides[name])) {
+      if (/^--[a-z0-9-]+$/.test(name) && /^(#[0-9a-fA-F]{6}|\d{1,2}(\.\d+)?|[A-Za-z0-9 ,"'-]{3,120})$/.test(overrides[name])) {
         root.style.setProperty(name, overrides[name]);
       }
     });
