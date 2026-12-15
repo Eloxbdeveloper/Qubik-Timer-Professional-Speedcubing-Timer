@@ -466,6 +466,28 @@
     color: var(--text-3);
 }
 
+.config-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.color-input {
+    width: 36px;
+    height: 26px;
+    padding: 0;
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius-btn);
+    background: none;
+    cursor: pointer;
+}
+
+.config-warn {
+    padding: 0 8px 8px;
+    font-size: 12px;
+    color: var(--warn);
+}
+
 .config-text {
     font-family: var(--font-body);
     font-size: 15px;

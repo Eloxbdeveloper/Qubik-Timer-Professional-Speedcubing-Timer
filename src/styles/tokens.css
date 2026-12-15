@@ -16,10 +16,13 @@
     --ink-rgb: 255 255 255;
     --shade-rgb: 0 0 0;
 
-    /* Fondo de la aplicación (degradado radial desde arriba) */
-    --bg-top: #2a2a2a;
+    /* Fondo de la aplicación (degradado radial desde arriba). --bg-mid es la
+       entrada editable; arriba y abajo se derivan con la mezcla de cada preset. */
     --bg-mid: #1a1a1a;
-    --bg-bottom: #101010;
+    --bg-lift: 7%; /* cuánto se aclara --bg-top (hacia blanco) */
+    --bg-sink: 38%; /* cuánto se oscurece --bg-bottom (hacia negro) */
+    --bg-top: color-mix(in oklch, var(--bg-mid), white var(--bg-lift));
+    --bg-bottom: color-mix(in oklch, var(--bg-mid), black var(--bg-sink));
     --bg-app: radial-gradient(
         circle at top,
         var(--bg-top) 0%,
@@ -27,13 +30,18 @@
         var(--bg-bottom) 100%
     );
 
-    --nav-bg: linear-gradient(180deg, #1e1e1e 0%, #151515 50%, #101010 100%);
-    --surface-control: #212121; /* fondo de selects y botones de sesión */
+    --nav-bg: linear-gradient(
+        180deg,
+        color-mix(in oklch, var(--bg-mid), rgb(var(--ink-rgb)) 2%) 0%,
+        color-mix(in oklch, var(--bg-mid), rgb(var(--shade-rgb)) 20%) 50%,
+        var(--bg-bottom) 100%
+    );
+    --surface-control: color-mix(in oklch, var(--bg-mid), rgb(var(--ink-rgb)) 3.5%); /* selects y botones de sesión */
 
     /* --- Texto ------------------------------------------------------------ */
     --text-1: #f1f1f1; /* principal */
-    --text-2: #cfcfcf; /* secundario */
-    --text-3: #a0a0a0; /* atenuado (cumple 4.5:1 sobre --bg-mid) */
+    --text-2: color-mix(in oklch, var(--text-1) 85%, var(--bg-mid)); /* secundario */
+    --text-3: color-mix(in oklch, var(--text-1) 68%, var(--bg-mid)); /* atenuado (≥4.5:1 sobre --bg-mid) */
 
     /* --- Acento e intención ----------------------------------------------- */
     --accent: #4d9bff; /* azul de cubo, 6:1 sobre --bg-mid */
@@ -71,8 +79,9 @@
        Dos niveles: panel (superficie de la pantalla) y diálogo (modales). */
     --glass-blur: 14px;
     --glass-1-bg: rgb(var(--ink-rgb) / 0.03);
-    --glass-2-bg: rgb(24 24 28 / 0.88);
-    --glass-solid: rgb(24 24 28 / 0.98); /* diálogo sin soporte de backdrop-filter */
+    --panel: #18181c; /* fondo de diálogos y menús (entrada editable) */
+    --glass-2-bg: color-mix(in oklch, var(--panel) 88%, transparent);
+    --glass-solid: color-mix(in oklch, var(--panel) 98%, transparent); /* diálogo sin soporte de backdrop-filter */
     --glass-border: rgb(var(--ink-rgb) / 0.08);
     --glass-shadow: 0 24px 48px rgb(var(--shade-rgb) / 0.55);
     --scrim: rgb(var(--shade-rgb) / 0.75);

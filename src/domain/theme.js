@@ -12,10 +12,15 @@ export const THEME_PRESETS = Object.freeze({
  */
 export const THEME_VARIABLES = Object.freeze({
   "--accent": "color",
+  "--accent-ink": "color",
   "--success": "color",
+  "--pb": "color",
   "--danger": "color",
+  "--danger-strong": "color",
+  "--danger-ink": "color",
   "--text-1": "color",
   "--bg-mid": "color",
+  "--panel": "color",
   "--state-hold": "color",
   "--state-ready": "color",
   "--state-error": "color",

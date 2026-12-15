@@ -7,6 +7,7 @@ import {
 import { getContainer } from "../core/container.js";
 import { createSegmented } from "../utils/segmented.js";
 import { applyTheme } from "../utils/theme.js";
+import { createColorEditor } from "./appearance_editor.js";
 import { THEME_PRESETS, DEFAULT_THEME } from "../domain/theme.js";
 
 // Referencias a los contenedores interactivos globales del DOM para alternar interfaces
@@ -234,20 +235,43 @@ export function createConfigOverlay() {
     resetItem.append(resetText, resetBtn);
     scroll.appendChild(resetItem);
 
-    const saveTheme = async (theme) => {
+    // Estado del tema en edición. `live` aplica sin guardar (mientras se arrastra un
+    // selector de color); `save` aplica y persiste.
+    let theme = { preset: DEFAULT_THEME.preset, overrides: {} };
+    const editor = createColorEditor({
+        getOverrides: () => theme.overrides,
+        onLive: (vars) => {
+            theme = { ...theme, overrides: { ...theme.overrides, ...vars } };
+            applyTheme(theme);
+        },
+        onCommit: () => save(theme),
+        onReset: (names) => {
+            const overrides = { ...theme.overrides };
+            for (const name of names) delete overrides[name];
+            save({ ...theme, overrides });
+        },
+    });
+    editor.nodes.forEach((node) => scroll.appendChild(node));
+
+    const save = async (next) => {
+        theme = next;
         applyTheme(theme);
+        editor.refresh();
         const config = await getContainer().settingsService.getConfig();
         await getContainer().settingsService.setConfig({ ...config, theme });
     };
     configPromise.then((config) => {
-        themeSeg.value = THEME_PRESETS[config.theme.preset].label;
+        theme = { preset: config.theme.preset, overrides: { ...config.theme.overrides } };
+        themeSeg.value = THEME_PRESETS[theme.preset].label;
+        editor.refresh();
     });
     themeSeg.addEventListener("change", () => {
-        saveTheme({ preset: presetKeys[presetKeys.map((key) => THEME_PRESETS[key].label).indexOf(themeSeg.value)], overrides: {} });
+        const preset = presetKeys[presetKeys.map((key) => THEME_PRESETS[key].label).indexOf(themeSeg.value)];
+        save({ preset, overrides: {} });
     });
     resetBtn.addEventListener("click", () => {
         themeSeg.value = THEME_PRESETS[DEFAULT_THEME.preset].label;
-        saveTheme({ preset: DEFAULT_THEME.preset, overrides: {} });
+        save({ preset: DEFAULT_THEME.preset, overrides: {} });
     });
 
     overlay.appendChild(card);

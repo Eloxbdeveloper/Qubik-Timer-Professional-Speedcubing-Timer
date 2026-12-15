@@ -29,3 +29,26 @@ test("la importación valida config.theme", () => {
     /config\.theme\.overrides\["--accent"\] must be a #rrggbb color/,
   );
 });
+
+import { contrastRatio, readableInk, hexToRgb } from "../src/domain/color.js";
+
+test("contrastRatio da los valores de referencia WCAG", () => {
+  assert.equal(contrastRatio("#000000", "#ffffff").toFixed(1), "21.0");
+  assert.equal(contrastRatio("#777777", "#777777").toFixed(1), "1.0");
+});
+
+test("readableInk elige texto claro u oscuro según el fondo", () => {
+  assert.equal(readableInk("#4d9bff"), "#07111f");
+  assert.equal(readableInk("#0b5fd6"), "#ffffff");
+});
+
+test("hexToRgb rechaza colores mal formados", () => {
+  assert.deepEqual(hexToRgb("#ff8800"), [255, 136, 0]);
+  assert.throws(() => hexToRgb("red"), RangeError);
+});
+
+test("los ajustes del editor (acento con su texto) pasan la validación", () => {
+  assert.doesNotThrow(() =>
+    validateTheme({ preset: "dark", overrides: { "--accent": "#ff8800", "--accent-ink": "#07111f", "--pb": "#00ff00", "--panel": "#101010" } }),
+  );
+});

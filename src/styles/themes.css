@@ -12,15 +12,11 @@
     --ink-rgb: 21 24 29;
     --shade-rgb: 21 24 29;
 
-    --bg-top: #fbfbf9;
     --bg-mid: #f3f3f0;
-    --bg-bottom: #e7e7e2;
-    --nav-bg: linear-gradient(180deg, #f8f8f5 0%, #efefeb 50%, #e7e7e2 100%);
-    --surface-control: #e8e8e3;
+    --bg-lift: 35%;
+    --bg-sink: 5%;
 
     --text-1: #15181d;
-    --text-2: #3a4048;
-    --text-3: #5c636d;
 
     --accent: #0b5fd6;
     --accent-ink: #ffffff;
@@ -40,8 +36,7 @@
 
     /* Vidrio: paneles blancos translúcidos; el desenfoque se mantiene */
     --glass-1-bg: rgb(255 255 255 / 0.78);
-    --glass-2-bg: rgb(255 255 255 / 0.92);
-    --glass-solid: rgb(255 255 255 / 0.99);
+    --panel: #ffffff;
     --glass-border: rgb(var(--ink-rgb) / 0.12);
     --glass-shadow: 0 24px 48px rgb(var(--shade-rgb) / 0.18);
     --scrim: rgb(var(--shade-rgb) / 0.45);
