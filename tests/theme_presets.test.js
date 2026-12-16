@@ -7,7 +7,7 @@ import { contrastRatio } from "../src/domain/color.js";
 // Valores de las bases (tokens.css / themes.css) para lo que un preset no redefine
 const BASE = {
   dark: { "--bg-mid": "#1a1a1a", "--panel": "#18181c", "--success": "#2ecc71", "--danger": "#e5534b", "--state-hold": "#ffa500", "--state-penalty": "#ff6347" },
-  light: { "--bg-mid": "#f3f3f0", "--panel": "#ffffff", "--success": "#137a38", "--danger": "#c2332b", "--state-hold": "#a85a00", "--state-penalty": "#b83a0f" },
+  light: { "--bg-mid": "#f3f3f0", "--panel": "#ffffff", "--success": "#137a38", "--danger": "#c2332b", "--state-hold": "#964f00", "--state-penalty": "#b83a0f" },
 };
 
 test("la galería tiene ids y etiquetas únicos y las bases primero, sin ajustes", () => {

@@ -26,7 +26,7 @@ fuera de esos dos archivos.
        --danger: #a8321f;
        --danger-strong: #a8321f;
        --success: #2f6b2a;
-       --state-hold: #a85a00;      /* en un tema claro, los estados, el aviso y las medallas */
+       --state-hold: #964f00;      /* en un tema claro, los estados, el aviso y las medallas */
        --state-penalty: #b83a0f;   /* también se oscurecen para mantener 4.5:1 */
        --warn: #8a5300;
        --medal-gold: #856300;

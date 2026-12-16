@@ -705,7 +705,7 @@
     .mobile-penalties .btn2.active-plus2 {
         color: var(--state-hold);
         border-color: color-mix(in srgb, var(--state-hold) 50%, transparent);
-        background: color-mix(in srgb, var(--state-hold) 16%, transparent);
+        background: color-mix(in srgb, var(--state-hold) 9%, transparent);
     }
 
     .mobile-penalties .btn2.active-dnf {

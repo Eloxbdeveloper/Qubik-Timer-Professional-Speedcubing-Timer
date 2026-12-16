@@ -135,7 +135,7 @@
 /* Penalizaciones: el estado activo se tiñe con la señal del cronómetro. */
 .btn--penalty-plus2.is-active {
     color: var(--state-hold);
-    background: color-mix(in srgb, var(--state-hold) 16%, transparent);
+    background: color-mix(in srgb, var(--state-hold) 9%, transparent);
     border-color: color-mix(in srgb, var(--state-hold) 50%, transparent);
 }
 
