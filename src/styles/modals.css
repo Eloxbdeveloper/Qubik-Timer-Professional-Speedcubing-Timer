@@ -659,6 +659,12 @@
     box-shadow: 0 6px 14px var(--scrim);
 }
 
+.panel-card[data-look="rows"] .panel-card-sample {
+    background: color-mix(in srgb, var(--panel) 45%, transparent);
+    border-color: transparent;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text-1) 22%, transparent);
+}
+
 .panel-card[data-look="outline"] .panel-card-sample {
     background: transparent;
     border-color: color-mix(in srgb, var(--text-1) 40%, transparent);

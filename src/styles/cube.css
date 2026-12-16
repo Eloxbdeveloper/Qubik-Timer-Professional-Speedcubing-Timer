@@ -37,7 +37,7 @@
     background: var(--screen-panel-bg);
     backdrop-filter: var(--screen-panel-blur);
     box-shadow: var(--screen-panel-shadow);
-    border: 1px solid var(--edge-faint);
+    border: 1px solid var(--screen-panel-edge);
 }
 
 .select_visualization {

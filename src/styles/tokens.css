@@ -78,7 +78,13 @@
     --dialog-floor: 60%; /* opacidad del diálogo con Glass; el tema claro la sube (themes.css) */
     --panel-solid-pct: calc(var(--panel-solid) * 100%);
     /* Paneles de pantalla (cubo, tiempos, estadisticas): una sola superficie, sin sombra */
-    --screen-panel-bg: color-mix(in oklch, var(--panel) var(--panel-solid-pct), rgb(var(--ink-rgb) / 0.03));
+    --panel-surface: 1; /* 1 = paneles de pantalla con su fondo y borde ... 0 = sin superficie (estilo Rows: solo las filas son tarjetas) */
+    --screen-panel-bg: color-mix(in oklch, color-mix(in oklch, var(--panel) var(--panel-solid-pct), rgb(var(--ink-rgb) / 0.03)) calc(var(--panel-surface) * 100%), transparent);
+    --screen-panel-edge: rgb(var(--ink-rgb) / calc(var(--edge-faint-alpha) * var(--border-scale) * var(--panel-surface)));
+    --row-lift: calc(1 - var(--panel-surface)); /* cuánto se parece cada solve a una tarjeta del color de panel */
+    --row-bg: color-mix(in oklch, var(--panel) calc(var(--row-lift) * 100%), var(--fill-1));
+    --row-bg-hover: color-mix(in oklch, var(--panel) calc(var(--row-lift) * 100%), var(--fill-2));
+    --row-bg-active: color-mix(in oklch, var(--panel) calc(var(--row-lift) * 100%), var(--fill-3));
     --screen-panel-blur: blur(max(0px, calc(var(--panel-blur) * 1px - 2px)));
     --panel-elevation: 0; /* 0 = paneles de pantalla sin sombra ... 1 = sombra difusa (estilo Soft); obedece --shadow-scale */
     --panel-elevation-alpha: 0.35;
