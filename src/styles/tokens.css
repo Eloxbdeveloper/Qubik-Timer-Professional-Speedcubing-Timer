@@ -78,6 +78,11 @@
     --dialog-floor: 60%; /* opacidad del diálogo con Glass; el tema claro la sube (themes.css) */
     --panel-solid-pct: calc(var(--panel-solid) * 100%);
     /* Paneles de pantalla (cubo, tiempos, estadisticas): una sola superficie, sin sombra */
+    --frame-inset: 0; /* px; 0 = sin marco ... 8 = estilo Framed: el contenido va sobre una hoja metida dentro de un marco tintado (escritorio) */
+    --frame-on: min(1, var(--frame-inset));
+    --frame-bg: color-mix(in oklch, var(--bg-mid), rgb(var(--ink-rgb)) 8%);
+    --frame-layer: color-mix(in oklch, var(--frame-bg) calc(var(--frame-on) * 100%), transparent);
+    --sheet-fill: color-mix(in oklch, var(--panel) calc(var(--frame-on) * 100%), transparent);
     --panel-surface: 1; /* 1 = paneles de pantalla con su fondo y borde ... 0 = sin superficie (estilo Rows: solo las filas son tarjetas) */
     --screen-panel-bg: color-mix(in oklch, color-mix(in oklch, var(--panel) var(--panel-solid-pct), rgb(var(--ink-rgb) / 0.03)) calc(var(--panel-surface) * 100%), transparent);
     --screen-panel-edge: rgb(var(--ink-rgb) / calc(var(--edge-faint-alpha) * var(--border-scale) * var(--panel-surface)));
@@ -147,4 +152,11 @@
 
     /* --- Foco ------------------------------------------------------------- */
     --focus-ring: 0 0 0 2px var(--bg-mid), 0 0 0 4px var(--accent);
+}
+
+/* El marco solo existe con la barra lateral fija; tablet y móvil lo reciben en T33 */
+@media screen and (max-width: 1000px) {
+    :root {
+        --frame-on: 0;
+    }
 }

@@ -42,6 +42,7 @@ export const THEME_VARIABLES = Object.freeze({
   "--panel-blur": { type: "number", min: 0, max: 30 },
   "--panel-elevation": { type: "number", min: 0, max: 1 },
   "--panel-surface": { type: "number", min: 0, max: 1 },
+  "--frame-inset": { type: "number", min: 0, max: 16 },
   "--radius-scale": { type: "number", min: 0, max: 1.6 },
   "--shadow-scale": { type: "number", min: 0, max: 2 },
   "--border-scale": { type: "number", min: 0, max: 3 },

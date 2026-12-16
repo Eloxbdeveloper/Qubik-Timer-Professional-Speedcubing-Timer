@@ -1,5 +1,5 @@
 import { createSegmented } from "../utils/segmented.js";
-import { PANEL_STYLES, PANEL_VARIABLES, matchPanelStyle } from "../domain/panel_styles.js";
+import { PANEL_STYLES, PANEL_VARIABLES, fullStyleVars, matchPanelStyle } from "../domain/panel_styles.js";
 
 const BLUR = "--panel-blur";
 const RADIUS = "--radius-scale";
@@ -120,7 +120,7 @@ export function createStyleEditor({ getOverrides, onLive, onCommit, onReset }) {
 
   const picker = createPanelStylePicker((style) => {
     if (Object.keys(style.vars).length) {
-      onLive(style.vars);
+      onLive(fullStyleVars(style));
       onCommit();
     } else {
       onReset(PANEL_VARIABLES);

@@ -24,11 +24,11 @@
 
     padding: 13px 8px;
 
-    background: var(--glass-2-bg);
+    background: color-mix(in oklch, var(--frame-bg) calc(var(--frame-on) * 100%), var(--glass-2-bg)); /* con Framed comparte el tono del marco */
     -webkit-backdrop-filter: blur(var(--glass-blur));
     backdrop-filter: blur(var(--glass-blur));
 
-    border-right: 1px solid var(--edge-faint);
+    border-right: 1px solid color-mix(in oklch, transparent calc(var(--frame-on) * 100%), var(--edge-faint));
     box-shadow: var(--shadow-nav);
 
     z-index: 1;

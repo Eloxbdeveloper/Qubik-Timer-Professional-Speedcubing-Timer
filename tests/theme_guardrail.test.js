@@ -85,5 +85,5 @@ test("el vidrio de diálogos y barra obedece el estilo de panel", () => {
   }
   assert.deepEqual(literal, [], "usa blur(var(--glass-blur)) o var(--screen-panel-blur), no píxeles");
   const navbar = stripComments(fs.readFileSync(path.join(STYLES, "navbar.css"), "utf8"));
-  assert.match(navbar, /background:\s*var\(--glass-2-bg\)/, "la barra lateral usa la superficie de diálogo");
+  assert.match(navbar, /background:[^;]*--glass-2-bg/, "la barra lateral usa la superficie de diálogo");
 });

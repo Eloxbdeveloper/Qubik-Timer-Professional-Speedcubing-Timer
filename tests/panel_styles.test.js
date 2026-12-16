@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { PANEL_STYLES, PANEL_VARIABLES, matchPanelStyle } from "../src/domain/panel_styles.js";
+import { PANEL_STYLES, PANEL_VARIABLES, fullStyleVars, matchPanelStyle } from "../src/domain/panel_styles.js";
 import { THEME_VARIABLES, validateTheme } from "../src/domain/theme.js";
 
 test("cada estilo usa solo variables permitidas del tema y es un tema válido", () => {
@@ -30,4 +30,14 @@ test("sin overrides es Glass; el borde suelto no cambia el estilo", () => {
 test("valores que no son de ningún estilo dan null (Custom)", () => {
   assert.equal(matchPanelStyle({ "--panel-blur": "22" }), null);
   assert.equal(matchPanelStyle({ "--panel-solid": "0.6", "--panel-blur": "0", "--shadow-scale": "0" }), null);
+});
+
+test("elegir un estilo escribe todas las variables, así no queda nada del estilo anterior", () => {
+  for (const style of PANEL_STYLES) {
+    const full = fullStyleVars(style);
+    assert.deepEqual(Object.keys(full).sort(), [...PANEL_VARIABLES].sort());
+    assert.equal(matchPanelStyle(full), style.id);
+  }
+  const fromSoft = { ...fullStyleVars(PANEL_STYLES.find((s) => s.id === "soft")), ...fullStyleVars(PANEL_STYLES.find((s) => s.id === "tone")) };
+  assert.equal(matchPanelStyle(fromSoft), "tone");
 });

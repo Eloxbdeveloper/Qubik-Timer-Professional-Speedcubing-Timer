@@ -70,8 +70,8 @@ body {
     height: 100%;
     overflow: hidden;
 
-    /* Fondo degradado radial que simula iluminación superior */
-    background: var(--bg-app);
+    /* Fondo degradado radial que simula iluminación superior; con el estilo Framed lo cubre el color del marco */
+    background: linear-gradient(var(--frame-layer), var(--frame-layer)), var(--bg-app);
 
     color: var(--text-1);
     font-family: var(--font-body);
@@ -100,6 +100,20 @@ body {
     height: 100%;
     width: 100%;
     user-select: none;
+}
+
+/* Estilo Framed: la hoja sobre la que va el contenido. Sin marco (--frame-on 0) es transparente y no cambia nada. */
+.contenedor::before {
+    content: "";
+    position: fixed;
+    z-index: -1;
+    top: calc(var(--frame-inset) * 1px);
+    right: calc(var(--frame-inset) * 1px);
+    bottom: calc(var(--frame-inset) * 1px);
+    left: calc(45px + var(--frame-inset) * 1px);
+    border-radius: calc(14px * var(--radius-scale));
+    background: var(--sheet-fill);
+    pointer-events: none;
 }
 
 /**
