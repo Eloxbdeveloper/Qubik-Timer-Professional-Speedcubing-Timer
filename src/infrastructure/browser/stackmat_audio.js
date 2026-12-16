@@ -21,12 +21,13 @@ export const AUDIO_STATE = Object.freeze({
  *
  * @param {object} options
  * @param {(packet: object, info: {inverted: boolean}) => void} options.onPacket
+ * @param {(byte: number, info: {inverted: boolean}) => void} [options.onByte]
  * @param {(level: {rms: number, peak: number}) => void} [options.onLevel]
  * @param {(state: string) => void} [options.onState]
  * @param {() => void} [options.onDevicesChanged]
  * @param {object} [options.env] Sustitutos para pruebas.
  */
-export function createStackmatAudio({ onPacket, onLevel, onState, onDevicesChanged, env = {} }) {
+export function createStackmatAudio({ onPacket, onByte, onLevel, onState, onDevicesChanged, env = {} }) {
     const mediaDevices = env.mediaDevices ?? globalThis.navigator?.mediaDevices;
     const AudioContextCtor = env.AudioContext ?? globalThis.AudioContext ?? globalThis.webkitAudioContext;
     const WorkletNodeCtor = env.AudioWorkletNode ?? globalThis.AudioWorkletNode;
@@ -88,7 +89,7 @@ export function createStackmatAudio({ onPacket, onLevel, onState, onDevicesChang
             });
             await context.audioWorklet.addModule(workletUrl);
 
-            decoder = createStackmatDecoder({ sampleRate: context.sampleRate, onPacket });
+            decoder = createStackmatDecoder({ sampleRate: context.sampleRate, onPacket, onByte });
             node = new WorkletNodeCtor(context, "stackmat-tap");
             node.port.onmessage = (event) => handleBlock(event.data);
 

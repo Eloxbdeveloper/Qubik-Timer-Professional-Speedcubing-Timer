@@ -71,9 +71,10 @@ function createAssembler(onPacket) {
  * @param {object} options
  * @param {number} options.sampleRate Frecuencia real del AudioContext.
  * @param {(packet: {status: string, ms: number, digits: 5 | 6}, info: {inverted: boolean}) => void} options.onPacket
+ * @param {(byte: number, info: {inverted: boolean}) => void} [options.onByte] Cada byte con parada válida, aunque el paquete no valide (diagnóstico).
  * @returns {{ push: (samples: ArrayLike<number>) => void, reset: () => void }}
  */
-export function createStackmatDecoder({ sampleRate, onPacket }) {
+export function createStackmatDecoder({ sampleRate, onPacket, onByte }) {
     const samplesPerBit = sampleRate / BAUD;
     const lag = Math.max(1, Math.round(samplesPerBit / 4));
     const decay = 1 - 1 / (sampleRate * PEAK_DECAY_SECONDS);
@@ -84,8 +85,16 @@ export function createStackmatDecoder({ sampleRate, onPacket }) {
     let peak = 0;
     let n = 0;
 
-    const normal = createReceiver(samplesPerBit, createAssembler((p) => onPacket(p, { inverted: false })));
-    const inverted = createReceiver(samplesPerBit, createAssembler((p) => onPacket(p, { inverted: true })));
+    const feedNormal = createAssembler((p) => onPacket(p, { inverted: false }));
+    const feedInverted = createAssembler((p) => onPacket(p, { inverted: true }));
+    const normal = createReceiver(samplesPerBit, (byte) => {
+        onByte?.(byte, { inverted: false });
+        feedNormal(byte);
+    });
+    const inverted = createReceiver(samplesPerBit, (byte) => {
+        onByte?.(byte, { inverted: true });
+        feedInverted(byte);
+    });
 
     function push(samples) {
         for (let i = 0; i < samples.length; i++, n++) {

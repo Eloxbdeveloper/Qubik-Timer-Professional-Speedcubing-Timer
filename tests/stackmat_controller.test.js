@@ -50,7 +50,8 @@ test("controlador: paquetes válidos conectan y se guardan en el log", async () 
     assert.equal(snap.inverted, true);
     assert.equal(controller.describe().text, "Connected (3 decimals)");
     assert.ok(events.some((e) => e.type === "connection" && e.connected));
-    assert.match(controller.getLog(), /^ms,status,time_ms,digits,polarity\n10,I,0,6,inv$/);
+    assert.match(controller.getLog(), /ms,status,time_ms,digits,polarity\n10,I,0,6,inv$/);
+    assert.match(controller.getLog(), /^capture: sampleRate=\?/);
 });
 
 test("controlador: una solve produce un solo stopped y disable limpia", async () => {

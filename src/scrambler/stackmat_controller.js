@@ -64,6 +64,8 @@ export function createStackmatController(deps = {}) {
     let listeningSince = 0;
     let packetTimes = [];
     let log = [];
+    let capture = {};
+    const rawBytes = { norm: [], inv: [] };
     let timer = null;
     let lastText = "";
 
@@ -89,6 +91,11 @@ export function createStackmatController(deps = {}) {
             log.push(`${Math.round(t)},${packet.status === " " ? "_" : packet.status},${packet.ms},${packet.digits},${info.inverted ? "inv" : "norm"}`);
             if (log.length > LOG_LIMIT) log.shift();
             machine.feed(packet);
+        },
+        onByte: (byte, info) => {
+            const list = rawBytes[info.inverted ? "inv" : "norm"];
+            list.push(byte.toString(16).padStart(2, "0"));
+            if (list.length > 120) list.shift();
         },
         onLevel: (next) => {
             level = next;
@@ -145,9 +152,13 @@ export function createStackmatController(deps = {}) {
         connected = false;
         everConnected = false;
         packetTimes = [];
+        rawBytes.norm.length = 0;
+        rawBytes.inv.length = 0;
         startTicking();
         notifyStatus(true);
-        return audio.start(deviceId);
+        const result = await audio.start(deviceId);
+        capture = result;
+        return result;
     }
 
     async function disable() {
@@ -166,7 +177,14 @@ export function createStackmatController(deps = {}) {
         listInputs: () => audio.listInputs(),
         snapshot,
         describe: () => describeStatus(snapshot()),
-        getLog: () => `ms,status,time_ms,digits,polarity\n${log.join("\n")}`,
+        getLog: () =>
+            [
+                `capture: sampleRate=${capture.sampleRate ?? "?"} filtersOff=${capture.filtersOff ?? "?"} peak=${level.peak.toFixed(4)} rms=${level.rms.toFixed(4)}`,
+                `raw bytes (hex), normal polarity: ${rawBytes.norm.join(" ")}`,
+                `raw bytes (hex), inverted polarity: ${rawBytes.inv.join(" ")}`,
+                "ms,status,time_ms,digits,polarity",
+                ...log,
+            ].join("\n"),
         setInspection(value) {
             inspection = value === true;
             machine.setInspection(inspection);

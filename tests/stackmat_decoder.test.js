@@ -98,3 +98,16 @@ test("recupera la sincronía tras ruido en medio de la secuencia", () => {
     const { packets } = decode(all, 44100);
     assert.deepEqual(packets, EXPECTED);
 });
+
+test("onByte entrega cada byte recibido, también los de paquetes inválidos", () => {
+    const bytes = [];
+    const bad = encodePacket("S", 1234, 6);
+    bad[7] += 1; // checksum roto: no hay paquete, pero los bytes sí llegan
+    const decoder = createStackmatDecoder({
+        sampleRate: 44100,
+        onPacket: () => assert.fail("no debe haber paquete"),
+        onByte: (b, info) => !info.inverted && bytes.push(b),
+    });
+    decoder.push(synthesize([bad], { sampleRate: 44100 }));
+    assert.deepEqual(bytes, bad);
+});
