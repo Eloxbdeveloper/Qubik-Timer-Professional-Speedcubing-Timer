@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { THEME_GALLERY, presetToTheme, matchPreset } from "../src/domain/theme_presets.js";
 import { validateTheme, THEME_PRESETS } from "../src/domain/theme.js";
 import { contrastRatio } from "../src/domain/color.js";
+import { PANEL_STYLES, matchPanelStyle } from "../src/domain/panel_styles.js";
 
 // Valores de las bases (tokens.css / themes.css) para lo que un preset no redefine
 const BASE = {
@@ -11,7 +12,7 @@ const BASE = {
 };
 
 test("la galería tiene ids y etiquetas únicos y las bases primero, sin ajustes", () => {
-  assert.ok(THEME_GALLERY.length >= 42);
+  assert.ok(THEME_GALLERY.length >= 92);
   assert.equal(new Set(THEME_GALLERY.map((p) => p.id)).size, THEME_GALLERY.length);
   assert.equal(new Set(THEME_GALLERY.map((p) => p.label)).size, THEME_GALLERY.length);
   for (const p of THEME_GALLERY) assert.ok(p.summary.length <= 70, `${p.id}: resumen demasiado largo para la tarjeta`);
@@ -59,4 +60,31 @@ test("presetToTheme devuelve una copia y matchPreset reconoce cada preset o 'per
   assert.equal(matchPreset({ preset: "dark", overrides: { "--timer-scale": "1.2" } }), null);
   assert.equal(presetToTheme("nope"), undefined);
   assert.notEqual(presetToTheme("mint").overrides, presetToTheme("mint").overrides);
+});
+
+test("cada preset declara su estilo de panel y las pilas de valores lo respetan", () => {
+  const ids = PANEL_STYLES.map((s) => s.id);
+  for (const p of THEME_GALLERY) {
+    assert.ok(ids.includes(p.style), `${p.id}: estilo desconocido`);
+    const found = matchPanelStyle(p.overrides);
+    // Glass admite variantes (más desenfoque o sombra): solo se exige que no parezca otro estilo
+    if (p.style === "glass") assert.ok(found === "glass" || found === null, `${p.id}: dice Glass pero es ${found}`);
+    else assert.equal(found, p.style, `${p.id}: sus valores no son del estilo ${p.style}`);
+  }
+});
+
+test("hay diez presets de cada estilo nuevo, de ambas bases, y Flat y Solid ya no existen", () => {
+  for (const id of ["tone", "soft", "rows", "framed", "outline"]) {
+    const list = THEME_GALLERY.filter((p) => p.style === id);
+    assert.ok(list.length >= 10, `${id}: ${list.length}`);
+    assert.ok(list.some((p) => p.base === "dark") && list.some((p) => p.base === "light"), `${id}: falta una base`);
+  }
+  for (const p of THEME_GALLERY) assert.ok(!(p.overrides["--panel-solid"] === "0.6"), `${p.id}: usa el antiguo Flat`);
+});
+
+test("Tone y Soft dejan ver el escalón entre panel y fondo", () => {
+  for (const p of THEME_GALLERY.filter((x) => x.style === "tone" || x.style === "soft")) {
+    const bg = p.overrides["--bg-mid"], panel = p.overrides["--panel"];
+    assert.ok(contrastRatio(panel, bg) >= 1.05, `${p.id}: escalón ${contrastRatio(panel, bg).toFixed(2)}`);
+  }
 });

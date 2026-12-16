@@ -1,16 +1,19 @@
 import { THEME_GALLERY, matchPreset, presetToTheme } from "../domain/theme_presets.js";
+import { PANEL_STYLES } from "../domain/panel_styles.js";
+import { createSegmented } from "../utils/segmented.js";
 
 // Colores de las bases (Dark/Light no llevan ajustes): solo para dibujar su miniatura
 const BASE_LOOK = {
   dark: { "--bg-mid": "#1a1a1a", "--panel": "#18181c", "--text-1": "#f1f1f1", "--accent": "#4d9bff", "--accent-ink": "#07111f" },
   light: { "--bg-mid": "#f3f3f0", "--panel": "#ffffff", "--text-1": "#15181d", "--accent": "#0b5fd6", "--accent-ink": "#ffffff" },
 };
-const GROUPS = [["dark", "Dark base"], ["light", "Light base"]];
+const GROUPS = [["dark", "Dark"], ["light", "Light"]];
 
 /**
- * Galería de temas: tarjetas con miniatura para elegir uno de los 42 y volver a él tras editarlo.
- * Elegir reemplaza el tema entero (la imagen de fondo no se toca). Es un grupo de radio con
- * flechas: una sola parada de tabulador.
+ * Galería de temas: tarjetas con miniatura para elegir uno y volver a él tras editarlo.
+ * Se agrupan por estilo de panel y luego por base, y dos filtros acotan la lista. Elegir reemplaza el tema
+ * entero (la imagen de fondo no se toca). Es un grupo de radio con flechas sobre las tarjetas visibles:
+ * una sola parada de tabulador.
  * @returns {{ nodes: HTMLElement[], refresh: () => void }}
  */
 export function createThemesGallery({ getTheme, onReplace }) {
@@ -32,13 +35,25 @@ export function createThemesGallery({ getTheme, onReplace }) {
   grid.setAttribute("role", "radiogroup");
   grid.setAttribute("aria-label", "Themes");
 
+  const styleLabel = Object.fromEntries(PANEL_STYLES.map((s) => [s.id, s.label]));
+  const filters = document.createElement("div");
+  filters.classList.add("theme-filters");
+  const styleFilter = createSegmented(["All", ...PANEL_STYLES.map((s) => s.label)], { label: "Filter by panel style" });
+  const baseFilter = createSegmented(["All", "Dark", "Light"], { label: "Filter by base" });
+  filters.append(styleFilter, baseFilter);
+
   const cards = new Map();
-  for (const [base, heading] of GROUPS) {
+  const groups = [];
+  for (const style of PANEL_STYLES) for (const [base, heading] of GROUPS) {
+    const entries = THEME_GALLERY.filter((p) => p.style === style.id && p.base === base);
+    if (!entries.length) continue;
     const title = document.createElement("div");
     title.classList.add("config-section-title", "theme-gallery-title");
-    title.textContent = heading;
+    title.textContent = `${style.label} · ${heading}`;
     grid.appendChild(title);
-    for (const entry of THEME_GALLERY.filter((p) => p.base === base)) {
+    const group = { style: style.id, base, title, cards: [] };
+    groups.push(group);
+    for (const entry of entries) {
       const look = { ...BASE_LOOK[base], ...entry.overrides };
       const card = document.createElement("button");
       card.type = "button";
@@ -72,6 +87,7 @@ export function createThemesGallery({ getTheme, onReplace }) {
         onReplace(presetToTheme(entry.id));
       });
       cards.set(entry.id, card);
+      group.cards.push(card);
       grid.appendChild(card);
     }
   }
@@ -80,7 +96,7 @@ export function createThemesGallery({ getTheme, onReplace }) {
   grid.addEventListener("keydown", (e) => {
     const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
     if (!step) return;
-    const list = [...cards.values()];
+    const list = [...cards.values()].filter((c) => !c.hidden);
     const next = list[(list.indexOf(document.activeElement) + step + list.length) % list.length];
     e.preventDefault();
     next.focus();
@@ -89,18 +105,35 @@ export function createThemesGallery({ getTheme, onReplace }) {
 
   restore.addEventListener("click", () => onReplace(presetToTheme(lastId)));
 
+  // Una sola parada de tabulador: la tarjeta elegida si se ve, si no la primera visible
+  function fixTabStop(current) {
+    const visible = [...cards.values()].filter((c) => !c.hidden);
+    const stop = visible.find((c) => c.dataset.id === (current ?? lastId)) ?? visible[0];
+    for (const card of cards.values()) card.tabIndex = card === stop ? 0 : -1;
+  }
+
+  function applyFilter() {
+    const wantStyle = styleFilter.value, wantBase = baseFilter.value.toLowerCase();
+    for (const g of groups) {
+      const show = (wantStyle === "All" || styleLabel[g.style] === wantStyle) && (wantBase === "all" || g.base === wantBase);
+      g.title.hidden = !show;
+      for (const card of g.cards) card.hidden = !show;
+    }
+    fixTabStop(matchPreset(getTheme()));
+  }
+  styleFilter.addEventListener("change", applyFilter);
+  baseFilter.addEventListener("change", applyFilter);
+
   function refresh() {
     const current = matchPreset(getTheme());
     if (current) lastId = current;
-    for (const [id, card] of cards) {
-      card.setAttribute("aria-checked", String(id === current));
-      card.tabIndex = id === (current ?? lastId) ? 0 : -1;
-    }
+    for (const [id, card] of cards) card.setAttribute("aria-checked", String(id === current));
+    fixTabStop(current);
     const based = THEME_GALLERY.find((p) => p.id === lastId)?.label ?? "Dark";
     statusText.textContent = current ? `Theme: ${based}` : `Custom, based on ${based}`;
     restore.disabled = Boolean(current);
   }
   refresh();
 
-  return { nodes: [status, grid], refresh };
+  return { nodes: [status, filters, grid], refresh };
 }

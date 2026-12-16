@@ -544,6 +544,22 @@
     padding: 4px 8px 12px;
 }
 
+.theme-card[hidden],
+.theme-gallery-title[hidden] {
+    display: none;
+}
+
+.theme-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    padding: 4px 8px 0;
+}
+
+.theme-filters .seg {
+    flex-wrap: wrap;
+}
+
 .theme-gallery-title {
     grid-column: 1 / -1;
     padding: 14px 0 0;
