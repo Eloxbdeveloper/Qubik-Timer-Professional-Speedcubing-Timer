@@ -41,6 +41,7 @@ const ASSETS = [
 	"/src/domain/export/export_builder.js",
 	"/src/domain/export/import_deduplicator.js",
 	"/src/domain/export/import_validator.js",
+	"/src/domain/stackmat/uart_decoder.js",
 	"/src/domain/stackmat/packet.js",
 	"/src/domain/stats/wca_stats.js",
 	"/src/domain/validators.js",
