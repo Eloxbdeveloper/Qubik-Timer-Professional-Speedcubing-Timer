@@ -23,11 +23,9 @@
     height: 70%;
 
     border-radius: var(--radius-panel);
-    background: color-mix(in oklch, var(--panel) var(--panel-solid-pct), rgb(var(--ink-rgb) / .04));
-    backdrop-filter: blur(calc(var(--panel-blur) * 1px));
-
+    background: var(--screen-panel-bg);
+    backdrop-filter: var(--screen-panel-blur);
     border: 1px solid var(--edge-faint);
-    box-shadow: var(--shadow-panel);
 }
 
 /* --------------------------------------------------------------------------
@@ -447,10 +445,10 @@
     height: 100%;
 
     border-radius: var(--radius-panel);
-    background: color-mix(in oklch, var(--panel) var(--panel-solid-pct), rgb(var(--ink-rgb) / .03));
+    background: var(--screen-panel-bg);
     border: 1px solid var(--edge-faint);
 
-    backdrop-filter: blur(max(0px, calc(var(--panel-blur) * 1px - 2px)));
+    backdrop-filter: var(--screen-panel-blur);
     user-select: none;
     outline: none;
 }

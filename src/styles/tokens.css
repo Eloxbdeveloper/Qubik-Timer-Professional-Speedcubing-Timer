@@ -82,7 +82,9 @@
     --panel-blur: 14; /* px; desenfoque de los paneles de pantalla (0 = sin vidrio) */
     --panel-solid: 0; /* 0 = vidrio translúcido ... 1 = panel opaco del color de diálogos */
     --panel-solid-pct: calc(var(--panel-solid) * 100%);
-    --glass-1-bg: rgb(var(--ink-rgb) / 0.03);
+    /* Paneles de pantalla (cubo, tiempos, estadisticas): una sola superficie, sin sombra */
+    --screen-panel-bg: color-mix(in oklch, var(--panel) var(--panel-solid-pct), rgb(var(--ink-rgb) / 0.03));
+    --screen-panel-blur: blur(max(0px, calc(var(--panel-blur) * 1px - 2px)));
     --panel: #18181c; /* fondo de diálogos y menús (entrada editable) */
     --glass-2-bg: color-mix(in oklch, var(--panel) 88%, transparent);
     --glass-solid: color-mix(in oklch, var(--panel) 98%, transparent); /* diálogo sin soporte de backdrop-filter */
@@ -96,9 +98,7 @@
     --glass-border: var(--edge);
     --shadow-scale: 1; /* multiplica tamano y opacidad de todas las sombras (0 = sin sombras) */
     --glass-shadow: 0 calc(24px * var(--shadow-scale)) calc(48px * var(--shadow-scale)) rgb(var(--shade-rgb) / calc(0.55 * var(--shadow-scale)));
-    --shadow-panel: 0 0 calc(25px * var(--shadow-scale)) rgb(var(--shade-rgb) / calc(0.35 * var(--shadow-scale)));
     --shadow-nav: calc(5px * var(--shadow-scale)) 0 calc(20px * var(--shadow-scale)) rgb(var(--shade-rgb) / calc(0.35 * var(--shadow-scale)));
-    --shadow-cube: 0 0 calc(25px * var(--shadow-scale)) rgb(var(--shade-rgb) / calc(0.4 * var(--shadow-scale)));
     --shadow-glow: 0 0 calc(25px * var(--shadow-scale)) rgb(var(--shade-rgb) / calc(0.55 * var(--shadow-scale)));
     --shadow-glow-soft: 0 0 calc(18px * var(--shadow-scale)) rgb(var(--ink-rgb) / calc(0.08 * var(--shadow-scale)));
     --shadow-sticker: 0 0 calc(4px * var(--shadow-scale)) rgb(var(--shade-rgb) / calc(0.4 * var(--shadow-scale)));

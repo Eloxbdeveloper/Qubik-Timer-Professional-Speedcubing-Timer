@@ -44,7 +44,7 @@ test("el detector encuentra colores literales y deja pasar los tokens", () => {
 });
 
 test("el detector de sombras deja pasar los tokens y marca las escritas a mano", () => {
-  assert.equal(findLiteralShadows("a { box-shadow: var(--shadow-panel); }").length, 0);
+  assert.equal(findLiteralShadows("a { box-shadow: var(--shadow-nav); }").length, 0);
   assert.equal(findLiteralShadows("a { box-shadow: 0 0 3px color-mix(in srgb, red 20%, transparent); }").length, 0);
   assert.equal(findLiteralShadows("a { box-shadow:\n 0 0 25px rgb(var(--shade-rgb) / .4),\n inset 0 0 5px red; }").length, 1);
 });

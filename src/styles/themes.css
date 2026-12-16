@@ -34,8 +34,7 @@
     --state-penalty: #b83a0f;
     --warn: #8a5300;
 
-    /* Vidrio: paneles blancos translúcidos; el desenfoque se mantiene */
-    --glass-1-bg: rgb(255 255 255 / 0.78);
+    /* Vidrio: el panel claro es blanco; el desenfoque se mantiene */
     --panel: #ffffff;
     --edge-alpha: 0.12;
     --edge-hover-alpha: 0.26;
