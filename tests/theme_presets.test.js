@@ -1,0 +1,57 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { THEME_GALLERY, presetToTheme, matchPreset } from "../src/domain/theme_presets.js";
+import { validateTheme, THEME_PRESETS } from "../src/domain/theme.js";
+import { contrastRatio } from "../src/domain/color.js";
+
+// Valores de las bases (tokens.css / themes.css) para lo que un preset no redefine
+const BASE = {
+  dark: { "--bg-mid": "#1a1a1a", "--panel": "#18181c", "--success": "#2ecc71", "--danger": "#e5534b", "--state-hold": "#ffa500", "--state-penalty": "#ff6347" },
+  light: { "--bg-mid": "#f3f3f0", "--panel": "#ffffff", "--success": "#137a38", "--danger": "#c2332b", "--state-hold": "#a85a00", "--state-penalty": "#b83a0f" },
+};
+
+test("la galería tiene 42 entradas con ids únicos y las bases primero, sin ajustes", () => {
+  assert.equal(THEME_GALLERY.length, 42);
+  assert.equal(new Set(THEME_GALLERY.map((p) => p.id)).size, 42);
+  assert.deepEqual(THEME_GALLERY.slice(0, 2).map((p) => [p.id, p.base, Object.keys(p.overrides).length]), [["dark", "dark", 0], ["light", "light", 0]]);
+  for (const p of THEME_GALLERY) assert.match(p.id, /^[a-z]+(-[a-z]+)*$/);
+});
+
+test("cada preset es un tema válido (base conocida, variables de la lista blanca)", () => {
+  for (const p of THEME_GALLERY) {
+    assert.ok(Object.hasOwn(THEME_PRESETS, p.base), p.id);
+    assert.doesNotThrow(() => validateTheme(presetToTheme(p.id)), p.id);
+    assert.ok(p.label && p.summary, p.id);
+  }
+});
+
+test("cada preset es legible: texto, acento y señales del timer", () => {
+  for (const p of THEME_GALLERY) {
+    const v = (name) => p.overrides[name] ?? BASE[p.base][name];
+    const bg = v("--bg-mid");
+    const panel = v("--panel");
+    const text = p.overrides["--text-1"] ?? (p.base === "dark" ? "#f1f1f1" : "#15181d");
+    const accent = p.overrides["--accent"] ?? (p.base === "dark" ? "#4d9bff" : "#0b5fd6");
+    const accentInk = p.overrides["--accent-ink"] ?? (p.base === "dark" ? "#07111f" : "#ffffff");
+    const need = (label, a, b, min) => assert.ok(contrastRatio(a, b) >= min, `${p.id}: ${label} ${contrastRatio(a, b).toFixed(2)} < ${min}`);
+    need("texto/fondo", text, bg, 7);
+    need("texto/panel", text, panel, 7);
+    need("acento/fondo", accent, bg, 4.5);
+    need("acento/panel", accent, panel, 4.5);
+    need("tinta/acento", accentInk, accent, 4.5);
+    const pb = p.overrides["--pb"] ?? v("--success");
+    for (const [label, color] of [["mejor tiempo", pb], ["listo", p.overrides["--state-ready"] ?? v("--success")], ["peligro", v("--danger")], ["error", p.overrides["--state-error"] ?? v("--danger")], ["mantener", v("--state-hold")], ["penalización", v("--state-penalty")]]) {
+      need(label + "/fondo", color, bg, 4.5);
+    }
+  }
+});
+
+test("presetToTheme devuelve una copia y matchPreset reconoce cada preset o 'personalizado'", () => {
+  for (const p of THEME_GALLERY) assert.equal(matchPreset(presetToTheme(p.id)), p.id);
+  const mint = presetToTheme("mint");
+  mint.overrides["--accent"] = "#112233";
+  assert.equal(matchPreset(mint), null);
+  assert.equal(matchPreset({ preset: "dark", overrides: { "--timer-scale": "1.2" } }), null);
+  assert.equal(presetToTheme("nope"), undefined);
+  assert.notEqual(presetToTheme("mint").overrides, presetToTheme("mint").overrides);
+});
