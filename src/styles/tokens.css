@@ -75,12 +75,13 @@
     --bg-image-opacity: 0.25; /* opacidad de la imagen de fondo (si el usuario subió una) */
     --panel-blur: 14; /* px; desenfoque de los paneles de pantalla (0 = sin vidrio) */
     --panel-solid: 0; /* 0 = vidrio translúcido ... 1 = panel opaco del color de diálogos */
+    --dialog-floor: 60%; /* opacidad del diálogo con Glass; el tema claro la sube (themes.css) */
     --panel-solid-pct: calc(var(--panel-solid) * 100%);
     /* Paneles de pantalla (cubo, tiempos, estadisticas): una sola superficie, sin sombra */
     --screen-panel-bg: color-mix(in oklch, var(--panel) var(--panel-solid-pct), rgb(var(--ink-rgb) / 0.03));
     --screen-panel-blur: blur(max(0px, calc(var(--panel-blur) * 1px - 2px)));
     --panel: #18181c; /* fondo de diálogos y menús (entrada editable) */
-    --glass-2-bg: color-mix(in oklch, var(--panel) calc(88% + 12% * var(--panel-solid)), transparent); /* Glass 88 % ... Solid 100 % */
+    --glass-2-bg: color-mix(in oklch, var(--panel) calc(var(--dialog-floor) + (100% - var(--dialog-floor)) * var(--panel-solid)), transparent); /* Glass = suelo ... Solid 100 % */
     --glass-solid: color-mix(in oklch, var(--panel) 98%, transparent); /* diálogo sin soporte de backdrop-filter */
     --border-scale: 1; /* multiplica la opacidad de los bordes de contenedores (0 = sin bordes) */
     --edge-alpha: 0.08; /* borde de paneles y tarjetas; los temas lo sobrescriben */
@@ -97,7 +98,9 @@
     --shadow-glow-soft: 0 0 calc(18px * var(--shadow-scale)) rgb(var(--ink-rgb) / calc(0.08 * var(--shadow-scale)));
     --shadow-sticker: 0 0 calc(4px * var(--shadow-scale)) rgb(var(--shade-rgb) / calc(0.4 * var(--shadow-scale)));
     --shadow-pill: 0 calc(2px * var(--shadow-scale)) calc(8px * var(--shadow-scale)) rgb(var(--shade-rgb) / calc(0.35 * var(--shadow-scale)));
-    --scrim: rgb(var(--shade-rgb) / 0.75);
+    --scrim-glass: 0.4; /* velo con Glass: deja ver la pantalla detrás del diálogo */
+    --scrim-solid: 0.75; /* velo con Solid */
+    --scrim: rgb(var(--shade-rgb) / calc(var(--scrim-glass) + (var(--scrim-solid) - var(--scrim-glass)) * var(--panel-solid)));
     --scrim-blur: 6px;
     --viewer-bg: #0f0f0f; /* fondo opaco del visor del cubo en pantalla completa */
 

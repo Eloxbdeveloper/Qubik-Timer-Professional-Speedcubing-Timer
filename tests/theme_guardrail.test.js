@@ -75,6 +75,8 @@ test("el vidrio de diálogos y barra obedece el estilo de panel", () => {
   const tokens = stripComments(fs.readFileSync(path.join(STYLES, "tokens.css"), "utf8"));
   assert.match(tokens, /--glass-2-bg:[^;]*--panel-solid/, "--glass-2-bg debe derivar de --panel-solid");
   assert.match(tokens, /--glass-blur:[^;]*--panel-blur/, "--glass-blur debe derivar de --panel-blur");
+  assert.match(tokens, /--glass-2-bg:[^;]*--dialog-floor/, "--glass-2-bg parte del suelo --dialog-floor");
+  assert.match(tokens, /--scrim:[^;]*--panel-solid/, "el velo detrás del modal cambia con el estilo de panel");
   const literal = [];
   for (const file of fs.readdirSync(STYLES).filter((f) => f.endsWith(".css") && f !== "base.css" && f !== "tokens.css")) {
     const css = stripComments(fs.readFileSync(path.join(STYLES, file), "utf8"));

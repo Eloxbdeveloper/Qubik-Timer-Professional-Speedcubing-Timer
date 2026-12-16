@@ -124,4 +124,5 @@ sigue oscuro en todos los temas.
 ## Componentes
 - Botones: `buttons.css` (`.btn` y variantes `--primary`, `--danger`, `--danger-ghost`, `--ghost`, `--icon`, `--sm`, estado `.is-active`).
 - Vidrio de diálogos: un solo bloque al inicio de `modals.css`.
+- Estilo de panel en los modales: `--glass-2-bg` va de `--dialog-floor` (Glass: 60 %, 80 % en los temas claros) a 100 % (Solid) según `--panel-solid`. El velo `--scrim` va de `--scrim-glass` a `--scrim-solid` con el mismo control, así que con Glass se ve la pantalla detrás y con Solid no. La hoja de estadísticas de móvil usa un suelo del 80 %.
 - Clases que usa el JS como enganche y no deben renombrarse: `.btn2`, `.btn-penalty-plus2`, `.btn-penalty-dnf`, `.btn-delete-current`, `.masdos`, `.dnf`, `.delete`, `.confirm-title/-detail/-msg`, `.btn_confirm_cancel/-delete`.
