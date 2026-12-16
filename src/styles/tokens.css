@@ -80,6 +80,9 @@
     /* Paneles de pantalla (cubo, tiempos, estadisticas): una sola superficie, sin sombra */
     --screen-panel-bg: color-mix(in oklch, var(--panel) var(--panel-solid-pct), rgb(var(--ink-rgb) / 0.03));
     --screen-panel-blur: blur(max(0px, calc(var(--panel-blur) * 1px - 2px)));
+    --panel-elevation: 0; /* 0 = paneles de pantalla sin sombra ... 1 = sombra difusa (estilo Soft); obedece --shadow-scale */
+    --panel-elevation-alpha: 0.35;
+    --screen-panel-shadow: 0 calc(12px * var(--shadow-scale) * var(--panel-elevation)) calc(28px * var(--shadow-scale) * var(--panel-elevation)) rgb(var(--shade-rgb) / calc(var(--panel-elevation-alpha) * var(--shadow-scale) * var(--panel-elevation)));
     --panel: #18181c; /* fondo de diálogos y menús (entrada editable) */
     --dialog-solid: max(var(--panel-solid), calc(1 - var(--panel-blur) / 14)); /* 0 = vidrio ... 1 = opaco; sin desenfoque el vidrio no tiene sentido y el diálogo se vuelve opaco */
     --glass-2-bg: color-mix(in oklch, var(--panel) calc(var(--dialog-floor) + (100% - var(--dialog-floor)) * var(--dialog-solid)), transparent); /* Glass = suelo ... opaco 100 % */

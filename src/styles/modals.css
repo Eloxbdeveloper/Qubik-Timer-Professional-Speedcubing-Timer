@@ -653,6 +653,12 @@
     border-color: transparent;
 }
 
+.panel-card[data-look="soft"] .panel-card-sample {
+    background: var(--panel);
+    border-color: transparent;
+    box-shadow: 0 6px 14px var(--scrim);
+}
+
 .panel-card[data-look="outline"] .panel-card-sample {
     background: transparent;
     border-color: color-mix(in srgb, var(--text-1) 40%, transparent);
