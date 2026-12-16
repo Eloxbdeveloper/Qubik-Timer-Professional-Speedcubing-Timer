@@ -1762,3 +1762,17 @@
         display: none;
     }
 }
+
+/* Estilo Framed en tablet y móvil: la barra es un cajón, así que la hoja ocupa toda la pantalla dentro del marco (más fino en teléfono) */
+@media screen and (max-width: 1000px) {
+    .contenedor::before {
+        left: calc(var(--frame-inset) * 1px);
+    }
+}
+
+@media screen and (max-width: 650px) {
+    .contenedor::before {
+        inset: calc(var(--frame-inset) * 0.75px);
+        border-radius: calc(12px * var(--radius-scale));
+    }
+}

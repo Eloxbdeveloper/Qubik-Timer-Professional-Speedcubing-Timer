@@ -154,9 +154,3 @@
     --focus-ring: 0 0 0 2px var(--bg-mid), 0 0 0 4px var(--accent);
 }
 
-/* El marco solo existe con la barra lateral fija; tablet y móvil lo reciben en T33 */
-@media screen and (max-width: 1000px) {
-    :root {
-        --frame-on: 0;
-    }
-}
