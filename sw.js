@@ -63,6 +63,8 @@ const ASSETS = [
 	"/src/images/logo.png",
 	"/src/images/paypal.jpeg",
 	"/src/images/solves.png",
+	"/src/infrastructure/browser/stackmat_audio.js",
+	"/src/infrastructure/browser/stackmat_worklet.js",
 	"/src/infrastructure/browser/wake_lock_provider.js",
 	"/src/infrastructure/database/db.js",
 	"/src/infrastructure/database/dto/session_dto.js",
