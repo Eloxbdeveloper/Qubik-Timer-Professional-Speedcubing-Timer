@@ -13,7 +13,8 @@ import { createStyleEditor } from "./style_editor.js";
 import { createBackgroundEditor } from "./background_editor.js";
 import { createStickersEditor } from "./stickers_editor.js";
 import { createThemeFileEditor } from "./theme_file_editor.js";
-import { THEME_PRESETS, DEFAULT_THEME } from "../domain/theme.js";
+import { DEFAULT_THEME } from "../domain/theme.js";
+import { createThemesGallery } from "./themes_gallery.js";
 
 // Referencias a los contenedores interactivos globales del DOM para alternar interfaces
 const manually_times = document.querySelector(".manually_times");
@@ -73,7 +74,7 @@ export function createConfigOverlay() {
     card.appendChild(body);
 
     // Filas de cada categoria; se montan en `scroll` al elegirla
-    const sections = { general: [], colors: [], style: [], timer: [], stickers: [], visual: [] };
+    const sections = { general: [], themes: [], colors: [], style: [], timer: [], stickers: [], visual: [] };
 
     // Mapeo estructural de opciones vinculado directamente con las claves de configuración
     const items = [
@@ -220,19 +221,7 @@ export function createConfigOverlay() {
         await getContainer().settingsService.setConfig({ ...config, solvesLayout });
     });
 
-    // Categoria Colors: preset de tema. Cambiar de preset descarta los ajustes
-    // personalizados; "Reset" vuelve al tema por defecto. Se aplica en vivo y se guarda.
-
-    const presetKeys = Object.keys(THEME_PRESETS);
-    const themeItem = document.createElement("div");
-    themeItem.classList.add("config-item");
-    const themeText = document.createElement("span");
-    themeText.classList.add("config-text");
-    themeText.textContent = "Theme";
-    const themeSeg = createSegmented(presetKeys.map((key) => THEME_PRESETS[key].label), { label: "Theme" });
-    themeItem.append(themeText, themeSeg);
-    sections.colors.push(themeItem);
-
+    // Reset: vuelve al tema por defecto (Dark, sin ajustes)
     const resetItem = document.createElement("div");
     resetItem.classList.add("config-item");
     const resetText = document.createElement("span");
@@ -243,7 +232,6 @@ export function createConfigOverlay() {
     resetBtn.classList.add("btn", "btn--sm");
     resetBtn.textContent = "Reset";
     resetItem.append(resetText, resetBtn);
-    sections.colors.push(resetItem);
 
     // Estado del tema en edición. `live` aplica sin guardar (mientras se arrastra un
     // selector de color); `save` aplica y persiste.
@@ -251,10 +239,7 @@ export function createConfigOverlay() {
     const editorApi = {
         getOverrides: () => theme.overrides,
         getTheme: () => theme,
-        onReplace: async (next) => {
-            await save(next);
-            themeSeg.value = THEME_PRESETS[next.preset].label;
-        },
+        onReplace: (next) => save(next),
         onLive: (vars) => {
             theme = { ...theme, overrides: { ...theme.overrides, ...vars } };
             applyTheme(theme);
@@ -272,13 +257,16 @@ export function createConfigOverlay() {
     const backgroundEditor = createBackgroundEditor(editorApi);
     const stickersEditor = createStickersEditor(editorApi);
     const themeFileEditor = createThemeFileEditor(editorApi);
-    const editor = { refresh: () => { colorEditor.refresh(); timerEditor.refresh(); styleEditor.refresh(); backgroundEditor.refresh(); stickersEditor.refresh(); } };
-    sections.colors.push(...themeFileEditor.nodes, ...colorEditor.nodes);
+    const gallery = createThemesGallery(editorApi);
+    const editor = { refresh: () => { gallery.refresh(); colorEditor.refresh(); timerEditor.refresh(); styleEditor.refresh(); backgroundEditor.refresh(); stickersEditor.refresh(); } };
+    sections.themes.push(...gallery.nodes, resetItem, ...themeFileEditor.nodes);
+    sections.colors.push(...colorEditor.nodes);
     sections.style.push(...styleEditor.nodes, ...sections.visual, ...backgroundEditor.nodes);
     sections.timer.push(...timerEditor.nodes);
     sections.stickers.push(...stickersEditor.nodes);
 
     const categories = [
+        ["themes", "Themes"],
         ["general", "General"],
         ["colors", "Colors"],
         ["style", "Style"],
@@ -302,7 +290,7 @@ export function createConfigOverlay() {
             else btn.removeAttribute("aria-current");
         }
     }
-    showSection("general");
+    showSection("themes");
 
     const save = async (next) => {
         theme = next;
@@ -313,15 +301,9 @@ export function createConfigOverlay() {
     };
     configPromise.then((config) => {
         theme = { preset: config.theme.preset, overrides: { ...config.theme.overrides } };
-        themeSeg.value = THEME_PRESETS[theme.preset].label;
         editor.refresh();
     });
-    themeSeg.addEventListener("change", () => {
-        const preset = presetKeys[presetKeys.map((key) => THEME_PRESETS[key].label).indexOf(themeSeg.value)];
-        save({ preset, overrides: {} });
-    });
     resetBtn.addEventListener("click", () => {
-        themeSeg.value = THEME_PRESETS[DEFAULT_THEME.preset].label;
         save({ preset: DEFAULT_THEME.preset, overrides: {} });
     });
 

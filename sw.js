@@ -23,6 +23,7 @@ const ASSETS = [
 	"/src/configuration/style_editor.js",
 	"/src/configuration/stickers_editor.js",
 	"/src/configuration/theme_file_editor.js",
+	"/src/configuration/themes_gallery.js",
 	"/src/configuration/background_editor.js",
 	"/src/configuration/create_config_overlay.js",
 	"/src/configuration/create_data_overlay.js",
