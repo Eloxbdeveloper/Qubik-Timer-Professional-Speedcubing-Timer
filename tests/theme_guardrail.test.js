@@ -66,3 +66,21 @@ test("ningún CSS de componente lleva colores literales", () => {
   }
   assert.deepEqual(offenders, [], `Mueve estos colores a tokens.css:\n${offenders.join("\n")}`);
 });
+
+/**
+ * El ajuste "Panels" y "Glass blur" de Style solo llega a diálogos, barra lateral y hojas de móvil si el vidrio
+ * deriva de --panel-solid y --panel-blur, y ningún CSS escribe un desenfoque en píxeles.
+ */
+test("el vidrio de diálogos y barra obedece el estilo de panel", () => {
+  const tokens = stripComments(fs.readFileSync(path.join(STYLES, "tokens.css"), "utf8"));
+  assert.match(tokens, /--glass-2-bg:[^;]*--panel-solid/, "--glass-2-bg debe derivar de --panel-solid");
+  assert.match(tokens, /--glass-blur:[^;]*--panel-blur/, "--glass-blur debe derivar de --panel-blur");
+  const literal = [];
+  for (const file of fs.readdirSync(STYLES).filter((f) => f.endsWith(".css") && f !== "base.css" && f !== "tokens.css")) {
+    const css = stripComments(fs.readFileSync(path.join(STYLES, file), "utf8"));
+    for (const m of css.matchAll(/backdrop-filter\s*:\s*blur\(\s*[\d.]+px\s*\)\s*;/g)) literal.push(`${file}: ${m[0]}`);
+  }
+  assert.deepEqual(literal, [], "usa blur(var(--glass-blur)) o var(--screen-panel-blur), no píxeles");
+  const navbar = stripComments(fs.readFileSync(path.join(STYLES, "navbar.css"), "utf8"));
+  assert.match(navbar, /background:\s*var\(--glass-2-bg\)/, "la barra lateral usa la superficie de diálogo");
+});
