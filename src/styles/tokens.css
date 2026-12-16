@@ -81,7 +81,8 @@
     --screen-panel-bg: color-mix(in oklch, var(--panel) var(--panel-solid-pct), rgb(var(--ink-rgb) / 0.03));
     --screen-panel-blur: blur(max(0px, calc(var(--panel-blur) * 1px - 2px)));
     --panel: #18181c; /* fondo de diálogos y menús (entrada editable) */
-    --glass-2-bg: color-mix(in oklch, var(--panel) calc(var(--dialog-floor) + (100% - var(--dialog-floor)) * var(--panel-solid)), transparent); /* Glass = suelo ... Solid 100 % */
+    --dialog-solid: max(var(--panel-solid), calc(1 - var(--panel-blur) / 14)); /* 0 = vidrio ... 1 = opaco; sin desenfoque el vidrio no tiene sentido y el diálogo se vuelve opaco */
+    --glass-2-bg: color-mix(in oklch, var(--panel) calc(var(--dialog-floor) + (100% - var(--dialog-floor)) * var(--dialog-solid)), transparent); /* Glass = suelo ... opaco 100 % */
     --glass-solid: color-mix(in oklch, var(--panel) 98%, transparent); /* diálogo sin soporte de backdrop-filter */
     --border-scale: 1; /* multiplica la opacidad de los bordes de contenedores (0 = sin bordes) */
     --edge-alpha: 0.08; /* borde de paneles y tarjetas; los temas lo sobrescriben */
@@ -100,7 +101,7 @@
     --shadow-pill: 0 calc(2px * var(--shadow-scale)) calc(8px * var(--shadow-scale)) rgb(var(--shade-rgb) / calc(0.35 * var(--shadow-scale)));
     --scrim-glass: 0.4; /* velo con Glass: deja ver la pantalla detrás del diálogo */
     --scrim-solid: 0.75; /* velo con Solid */
-    --scrim: rgb(var(--shade-rgb) / calc(var(--scrim-glass) + (var(--scrim-solid) - var(--scrim-glass)) * var(--panel-solid)));
+    --scrim: rgb(var(--shade-rgb) / calc(var(--scrim-glass) + (var(--scrim-solid) - var(--scrim-glass)) * var(--dialog-solid)));
     --scrim-blur: 6px;
     --viewer-bg: #0f0f0f; /* fondo opaco del visor del cubo en pantalla completa */
 

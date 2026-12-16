@@ -108,6 +108,7 @@ const ASSETS = [
 	"/src/theme-boot.js",
 	"/src/domain/color.js",
 	"/src/domain/theme.js",
+	"/src/domain/panel_styles.js",
 	"/src/domain/theme_presets.js",
 	"/src/utils/theme.js",
 	"/src/utils/timer_decimals.js",

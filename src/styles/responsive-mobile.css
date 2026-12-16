@@ -980,7 +980,7 @@
         padding: 0;
         /* Fondo mucho mas oscuro y semiopaco: oculta el cubo de detras y
            mejora el contraste de los textos blancos del sheet */
-        background: color-mix(in oklch, var(--panel) calc(80% + 20% * var(--panel-solid)), transparent);
+        background: color-mix(in oklch, var(--panel) calc(80% + 20% * var(--dialog-solid)), transparent);
         border: 1px solid var(--edge);
     }
 

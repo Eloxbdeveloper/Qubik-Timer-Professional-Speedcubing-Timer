@@ -1,17 +1,10 @@
 import { createSegmented } from "../utils/segmented.js";
+import { PANEL_STYLES, PANEL_VARIABLES, matchPanelStyle } from "../domain/panel_styles.js";
 
-const SOLID = "--panel-solid";
 const BLUR = "--panel-blur";
 const RADIUS = "--radius-scale";
 const SHADOW = "--shadow-scale";
 const BORDER = "--border-scale";
-
-/** Estilos de panel: cada uno es un par (opacidad, desenfoque). Vidrio es el predeterminado. */
-const PANEL_STYLES = {
-  Glass: null,
-  Flat: { [SOLID]: "0.6", [BLUR]: "0", [SHADOW]: "0" },
-  Solid: { [SOLID]: "1", [BLUR]: "0", [SHADOW]: "0" },
-};
 const CORNERS = { Square: "0.2", Soft: null, Round: "1.5" };
 
 function item(label, ...controls) {
@@ -63,8 +56,59 @@ function nameOf(table, matches) {
   return Object.keys(table).find((name) => matches(table[name])) ?? null;
 }
 
+/** Tarjetas con miniatura para elegir el estilo de panel: grupo de radio con flechas (una parada de tabulador). */
+function createPanelStylePicker(onPick) {
+  const group = document.createElement("div");
+  group.classList.add("panel-styles");
+  group.setAttribute("role", "radiogroup");
+  group.setAttribute("aria-label", "Panel style");
+  const cards = new Map();
+  for (const style of PANEL_STYLES) {
+    const card = document.createElement("button");
+    card.type = "button";
+    card.classList.add("theme-card", "panel-card");
+    card.setAttribute("role", "radio");
+    card.dataset.look = style.id;
+    const preview = document.createElement("span");
+    preview.classList.add("panel-card-preview");
+    preview.setAttribute("aria-hidden", "true");
+    const sample = document.createElement("span");
+    sample.classList.add("panel-card-sample");
+    sample.textContent = "10.42";
+    preview.appendChild(sample);
+    const name = document.createElement("span");
+    name.classList.add("theme-card-name");
+    name.textContent = style.label;
+    const summary = document.createElement("span");
+    summary.classList.add("theme-card-summary");
+    summary.textContent = style.summary;
+    card.append(preview, name, summary);
+    card.addEventListener("click", () => onPick(style));
+    cards.set(style.id, card);
+    group.appendChild(card);
+  }
+  group.addEventListener("keydown", (e) => {
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    if (!step) return;
+    const list = [...cards.values()];
+    const next = list[(list.indexOf(document.activeElement) + step + list.length) % list.length];
+    e.preventDefault();
+    next.focus();
+    next.click();
+  });
+  return {
+    group,
+    set(id) {
+      for (const [key, card] of cards) {
+        card.setAttribute("aria-checked", String(key === id));
+        card.tabIndex = key === (id ?? "glass") ? 0 : -1;
+      }
+    },
+  };
+}
+
 /**
- * Estilo de la interfaz: paneles (vidrio, plano, sólido), esquinas y desenfoque.
+ * Estilo de la interfaz: paneles (Glass, Tone, Outline), esquinas y desenfoque.
  * Mismo contrato que los otros editores. Si los valores no coinciden con un estilo
  * (p. ej. un tema importado), ninguna opción queda marcada.
  * @returns {{ nodes: HTMLElement[], refresh: () => void }}
@@ -74,15 +118,12 @@ export function createStyleEditor({ getOverrides, onLive, onCommit, onReset }) {
   title.classList.add("config-section-title");
   title.textContent = "Style";
 
-  const styleNames = Object.keys(PANEL_STYLES);
-  const styleSeg = createSegmented(styleNames, { label: "Panel style" });
-  styleSeg.addEventListener("change", () => {
-    const style = PANEL_STYLES[styleSeg.value];
-    if (style) {
-      onLive(style);
+  const picker = createPanelStylePicker((style) => {
+    if (Object.keys(style.vars).length) {
+      onLive(style.vars);
       onCommit();
     } else {
-      onReset([SOLID, BLUR, SHADOW]);
+      onReset(PANEL_VARIABLES);
     }
   });
 
@@ -118,11 +159,9 @@ export function createStyleEditor({ getOverrides, onLive, onCommit, onReset }) {
 
   function refresh() {
     const o = getOverrides();
-    const solid = o[SOLID] ?? "0";
     const px = o[BLUR] ?? "14";
     const shade = o[SHADOW] ?? "1";
-    const style = nameOf(PANEL_STYLES, (s) => (s ? s[SOLID] === solid && s[BLUR] === px && s[SHADOW] === shade : !(SOLID in o) && !(BLUR in o) && !(SHADOW in o)));
-    styleSeg.value = style ?? "";
+    picker.set(matchPanelStyle(o));
     cornerSeg.value = nameOf(CORNERS, (v) => (v ? v === o[RADIUS] : !(RADIUS in o))) ?? "";
     blur.value = px;
     blurValue.textContent = `${px}px`;
@@ -131,7 +170,7 @@ export function createStyleEditor({ getOverrides, onLive, onCommit, onReset }) {
   }
 
   return {
-    nodes: [title, item("Panels", styleSeg), item("Corners", cornerSeg), item("Glass blur", blur, blurValue), item("Shadows", ...shadow.controls), item("Borders", ...borders.controls)],
+    nodes: [title, item("Panels"), picker.group, item("Corners", cornerSeg), item("Glass blur", blur, blurValue), item("Shadows", ...shadow.controls), item("Borders", ...borders.controls)],
     refresh,
   };
 }
