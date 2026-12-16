@@ -24,7 +24,9 @@
 
     padding: 13px 8px;
 
-    background: var(--nav-bg);
+    background: var(--glass-2-bg);
+    -webkit-backdrop-filter: blur(var(--glass-blur));
+    backdrop-filter: blur(var(--glass-blur));
 
     border-right: 1px solid var(--edge-faint);
     box-shadow: var(--shadow-nav);

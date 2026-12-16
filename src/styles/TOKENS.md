@@ -16,7 +16,7 @@ fuera de esos dos archivos.
        color-scheme: light;
        --ink-rgb: 52 38 24;        /* tinta de los neutros: rgb(var(--ink-rgb) / .08) */
        --shade-rgb: 52 38 24;      /* sombra */
-       --bg-mid: #f1e8d8;          /* de aquí salen --bg-top, --bg-bottom, --nav-bg y los selects */
+       --bg-mid: #f1e8d8;          /* de aquí salen --bg-top, --bg-bottom y los selects */
        --bg-lift: 35%;             /* cuánto se aclara/oscurece el degradado */
        --bg-sink: 6%;
        --text-1: #2b2015;          /* --text-2 y --text-3 se derivan */
@@ -100,11 +100,11 @@ datos no incluye la imagen de fondo.
 | Grupo | Tokens | Uso |
 |---|---|---|
 | Base neutra | `--ink-rgb`, `--shade-rgb` | Los neutros se escriben `rgb(var(--ink-rgb) / .08)`. Un tema claro los oscurece. |
-| Fondo | `--bg-mid` (entrada), `--bg-lift/-sink`, `--bg-top/-bottom`, `--bg-app`, `--nav-bg`, `--surface-control` | Fondo de la app, barra lateral, selects. Todo sale de `--bg-mid`. |
+| Fondo | `--bg-mid` (entrada), `--bg-lift/-sink`, `--bg-top/-bottom`, `--bg-app`, `--surface-control` | Fondo de la app, barra lateral, selects. Todo sale de `--bg-mid`. |
 | Texto | `--text-1` (entrada), `--text-2/3` | Principal, secundario y atenuado; mezclas de `--text-1` sobre el fondo. |
 | Intención | `--accent`, `--accent-ink`, `--accent-soft/-line`, `--danger*`, `--success*`, `--pb`, `--warn*`, `--medal-gold/-silver/-bronze` | Acento, peligro, éxito, mejor tiempo y podio. Los `soft/line` se derivan. |
 | Señales del timer | `--state-hold`, `--state-ready`, `--state-error`, `--state-penalty` | Convención del speedcubing; las usa también el JS del cronómetro. |
-| Vidrio | `--screen-panel-bg`, `--screen-panel-blur`, `--panel`, `--glass-2-bg`, `--glass-solid`, `--glass-border`, `--glass-blur`, `--glass-shadow`, `--scrim`, `--scrim-blur`, `--panel-blur`, `--panel-solid` | Paneles de pantalla y diálogos. Cubo, tiempos y estadísticas comparten `--screen-panel-bg/-blur`, borde `--edge-faint` y no llevan sombra: para cambiar los tres a la vez, cambia esos tokens. |
+| Vidrio | `--screen-panel-bg`, `--screen-panel-blur`, `--panel`, `--glass-2-bg`, `--glass-solid`, `--glass-border`, `--glass-blur`, `--glass-shadow`, `--scrim`, `--scrim-blur`, `--panel-blur`, `--panel-solid` | Paneles de pantalla y diálogos. Cubo, tiempos y estadísticas comparten `--screen-panel-bg/-blur`, borde `--edge-faint` y no llevan sombra: para cambiar los tres a la vez, cambia esos tokens. Diálogos, barra lateral, hojas de móvil, toast y entrada manual comparten `--glass-2-bg` (88 % del panel con Glass, 100 % con Solid) y `--glass-blur` (= `--panel-blur`), así que el ajuste Panels y Glass blur de Style los gobierna a todos. |
 | Sombras | `--shadow-scale` (entrada), `--shadow-nav/-glow/-glow-soft/-sticker/-pill`, `--glass-shadow` | Cada sombra decorativa es un token que multiplica tamaño y opacidad por `--shadow-scale` (0 = sin sombra). Un tema cambia el nivel base reescribiendo la opacidad dentro del token (el claro usa 0.18 en `--glass-shadow`). Nunca se escribe un `box-shadow` con `--shade-rgb` fuera de `tokens.css`/`themes.css`: un test lo impide. Anillos de foco y de estado no escalan. |
 | Bordes | `--border-scale` (entrada), `--edge-alpha`, `--edge-faint-alpha`, `--edge-hover-alpha`, `--edge`, `--edge-faint`, `--edge-hover` | Bordes neutros de contenedores (paneles, diálogos, tarjetas, navbar) y sus separadores. Un tema fija las tres alfas base (`--edge-alpha` .08 oscuro, .12 claro); el usuario las multiplica con `--border-scale`. Los bordes de controles usan `--line-1/2` y no escalan. |
 | Controles | `--fill-1/2/3`, `--line-1/2`, `--select-arrow` | Relleno y borde de botones, inputs y selects en reposo, hover y pulsado; flecha de los selects. Su borde no se puede quitar (accesibilidad). |

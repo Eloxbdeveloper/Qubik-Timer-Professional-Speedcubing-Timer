@@ -30,12 +30,6 @@
         var(--bg-bottom) 100%
     );
 
-    --nav-bg: linear-gradient(
-        180deg,
-        color-mix(in oklch, var(--bg-mid), rgb(var(--ink-rgb)) 2%) 0%,
-        color-mix(in oklch, var(--bg-mid), rgb(var(--shade-rgb)) 20%) 50%,
-        var(--bg-bottom) 100%
-    );
     --surface-control: color-mix(in oklch, var(--bg-mid), rgb(var(--ink-rgb)) 3.5%); /* selects y botones de sesión */
 
     /* --- Texto ------------------------------------------------------------ */
@@ -77,7 +71,7 @@
 
     /* --- Vidrio ------------------------------------------------------------
        Dos niveles: panel (superficie de la pantalla) y diálogo (modales). */
-    --glass-blur: 14px;
+    --glass-blur: calc(var(--panel-blur) * 1px); /* diálogos y barra lateral: mismo desenfoque que los paneles */
     --bg-image-opacity: 0.25; /* opacidad de la imagen de fondo (si el usuario subió una) */
     --panel-blur: 14; /* px; desenfoque de los paneles de pantalla (0 = sin vidrio) */
     --panel-solid: 0; /* 0 = vidrio translúcido ... 1 = panel opaco del color de diálogos */
@@ -86,7 +80,7 @@
     --screen-panel-bg: color-mix(in oklch, var(--panel) var(--panel-solid-pct), rgb(var(--ink-rgb) / 0.03));
     --screen-panel-blur: blur(max(0px, calc(var(--panel-blur) * 1px - 2px)));
     --panel: #18181c; /* fondo de diálogos y menús (entrada editable) */
-    --glass-2-bg: color-mix(in oklch, var(--panel) 88%, transparent);
+    --glass-2-bg: color-mix(in oklch, var(--panel) calc(88% + 12% * var(--panel-solid)), transparent); /* Glass 88 % ... Solid 100 % */
     --glass-solid: color-mix(in oklch, var(--panel) 98%, transparent); /* diálogo sin soporte de backdrop-filter */
     --border-scale: 1; /* multiplica la opacidad de los bordes de contenedores (0 = sin bordes) */
     --edge-alpha: 0.08; /* borde de paneles y tarjetas; los temas lo sobrescriben */
