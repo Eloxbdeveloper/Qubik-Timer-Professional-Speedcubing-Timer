@@ -43,6 +43,9 @@ test("cada preset es legible: texto, acento y señales del timer", () => {
     for (const [label, color] of [["mejor tiempo", pb], ["listo", p.overrides["--state-ready"] ?? v("--success")], ["peligro", v("--danger")], ["error", p.overrides["--state-error"] ?? v("--danger")], ["mantener", v("--state-hold")], ["penalización", v("--state-penalty")]]) {
       need(label + "/fondo", color, bg, 4.5);
     }
+    // medidos en la app (tarjetas y pie sobre el panel): la media y "mantener" necesitan margen sobre el panel
+    need("mantener/panel", v("--state-hold"), panel, 4.6);
+    need("exito/panel", v("--success"), panel, 4.6);
   }
 });
 
