@@ -23,7 +23,7 @@ export const THEME_GALLERY = Object.freeze([
   entry("graphite", "Graphite", "dark", "Neutral grey · outline panels · stronger borders", {
     "--bg-mid": "#191b1c",
     "--panel": "#222325",
-    "--text-1": "#ebebeb",
+    "--text-1": "#f1f1f1",
     "--accent": "#d8dfe6",
     "--accent-ink": "#091018",
     "--border-scale": "1.6",
@@ -752,8 +752,8 @@ export const THEME_GALLERY = Object.freeze([
     "--danger-strong": "#be2f28",
   }, "tone"),
   entry("blueprint", "Blueprint", "dark", "Blueprint blue · yellow accent · drawn outlines", {
-    "--bg-mid": "#002f57",
-    "--panel": "#003967",
+    "--bg-mid": "#002547",
+    "--panel": "#002f57",
     "--text-1": "#f3faff",
     "--accent": "#fee484",
     "--accent-ink": "#120f06",
