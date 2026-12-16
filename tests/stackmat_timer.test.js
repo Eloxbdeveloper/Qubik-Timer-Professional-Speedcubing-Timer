@@ -154,6 +154,10 @@ describe("Stackmat integrado en el timer", () => {
         // manos sobre los pads tras parar no vuelven a pintar de rojo ni a difuminar
         emit("hands", { status: "L" });
         assert.equal(ocultarEl.classList.contains("activo"), false);
+        // el reset del timer físico limpia la pantalla
+        emit("reset");
+        assert.equal(cronometro.textContent, "0.00");
+        assert.equal(cronometro.style.color, COLOR_IDLE);
     });
 
     it("hide time muestra solving mientras corre", () => {

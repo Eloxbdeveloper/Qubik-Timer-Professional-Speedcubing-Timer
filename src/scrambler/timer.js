@@ -781,7 +781,15 @@ export function eventosTimer() {
                 stackmatDone = false;
                 stackmatAborted = false;
                 if (corriendo) return;
-                cronometro.style.color = enInspeccion ? "var(--state-hold)" : "var(--text-1)";
+                if (enInspeccion) {
+                    cronometro.style.color = "var(--state-hold)"; // la cuenta de inspección sigue visible
+                } else {
+                    // El reset del timer físico deja el cronómetro en 0.00, como con el teclado al armar.
+                    cronometro.style.color = "var(--text-1)";
+                    cronometro.textContent = "0.00";
+                    actualizarBotonesPenalizacionMobile(null);
+                    actualizarBotonDelete(null);
+                }
                 if (ocultar_elementos) ocultar_elementos.classList.remove("activo");
                 return;
             case "inspection-start":
