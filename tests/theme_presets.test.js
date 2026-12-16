@@ -10,9 +10,11 @@ const BASE = {
   light: { "--bg-mid": "#f3f3f0", "--panel": "#ffffff", "--success": "#137a38", "--danger": "#c2332b", "--state-hold": "#a85a00", "--state-penalty": "#b83a0f" },
 };
 
-test("la galería tiene 42 entradas con ids únicos y las bases primero, sin ajustes", () => {
-  assert.equal(THEME_GALLERY.length, 42);
-  assert.equal(new Set(THEME_GALLERY.map((p) => p.id)).size, 42);
+test("la galería tiene ids y etiquetas únicos y las bases primero, sin ajustes", () => {
+  assert.ok(THEME_GALLERY.length >= 42);
+  assert.equal(new Set(THEME_GALLERY.map((p) => p.id)).size, THEME_GALLERY.length);
+  assert.equal(new Set(THEME_GALLERY.map((p) => p.label)).size, THEME_GALLERY.length);
+  for (const p of THEME_GALLERY) assert.ok(p.summary.length <= 70, `${p.id}: resumen demasiado largo para la tarjeta`);
   assert.deepEqual(THEME_GALLERY.slice(0, 2).map((p) => [p.id, p.base, Object.keys(p.overrides).length]), [["dark", "dark", 0], ["light", "light", 0]]);
   for (const p of THEME_GALLERY) assert.match(p.id, /^[a-z]+(-[a-z]+)*$/);
 });

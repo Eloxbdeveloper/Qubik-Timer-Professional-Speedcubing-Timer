@@ -35,9 +35,46 @@ fuera de esos dos archivos.
    }
    ```
 2. Registra el preset en `THEME_PRESETS` (`src/domain/theme.js`) con su etiqueta y el `themeColor` de la barra del
-   navegador. El selector de Settings lo muestra solo.
+   navegador. Para que además salga en la galería de Settings, añade una entrada en `THEME_GALLERY` (ver abajo).
 3. Comprueba el contraste: texto principal ≥ 4.5:1 sobre fondo y diálogos, estados del timer ≥ 3:1.
    `src/domain/color.js` tiene `contrastRatio` para hacerlo en un test.
+
+## Galería de temas (Settings > Themes)
+
+Los 42 temas de la galería (Dark, Light y 40 más) **no llevan CSS propio**. Cada uno es una entrada de datos en
+`THEME_GALLERY` (`src/domain/theme_presets.js`): una base (`dark` o `light`) más un mapa de `overrides` con las mismas
+variables que el usuario puede cambiar a mano. Elegir una tarjeta guarda `{ preset: base, overrides }`; por eso
+cualquier tema se puede retocar después en Colors, Style, Timer y Stickers, y la galería marca "Custom" cuando los
+valores ya no coinciden con ninguna entrada (`matchPreset`).
+
+Cuándo usar cada vía:
+
+| Quiero… | Hazlo en |
+|---|---|
+| Otra combinación de colores y estilo sobre la tinta clara u oscura existente | Una entrada nueva en `THEME_GALLERY` (datos, sin CSS) |
+| Cambiar la tinta de los neutros, las sombras o los derivados (`--ink-rgb`, `--shade-rgb`, medallas, `--warn`) | Un bloque nuevo en `themes.css` (ver arriba); esas variables no están en la lista blanca |
+
+Añadir una entrada:
+
+```js
+entry("sepia", "Sepia", "light", "Warm paper · brown accent", {
+    "--bg-mid": "#f1e8d8",
+    "--panel": "#fbf6ec",
+    "--text-1": "#2b2015",
+    "--accent": "#8a4b12",
+    "--accent-ink": "#ffffff",
+}),
+```
+
+- `id` en minúsculas con guiones; `label` y `summary` en inglés y breves (el resumen cabe en dos líneas de tarjeta).
+- Un preset **claro** con fondo de color necesita señales más oscuras: ajusta `--state-hold`, `--success` y `--pb`.
+  Los fondos de color medio (tonos saturados) lo exigen sobre todo en `--text-3`, que se deriva de la tinta y no se
+  puede cambiar: si las etiquetas tenues no llegan a 4.5:1, oscurece (o aclara) el fondo y el panel.
+- Estilo de panel: Flat = `--panel-solid` 0.6, `--panel-blur` 0, `--shadow-scale` 0; Solid = 1, 0, 0.
+- Fuente del timer: usa `TIMER_FONTS.Mono` o `TIMER_FONTS.System`, no el nombre (la lista blanca guarda la pila CSS).
+- `tests/theme_presets.test.js` valida cada entrada (ids y etiquetas únicos, lista blanca, texto ≥ 7:1, acento y
+  señales ≥ 4.5:1, "mantener" y éxito ≥ 4.6:1 sobre el panel). Esos cálculos parten del panel y del fondo; los
+  contrastes sobre tarjetas y vidrio se midieron en la app, así que tras añadir uno compruébalo con solves reales.
 
 ## Ajustes del usuario (Settings > Appearance)
 
