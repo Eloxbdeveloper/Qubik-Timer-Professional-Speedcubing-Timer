@@ -179,3 +179,16 @@ test("Gen 4 real con inspección: el primer ciclo se ignora y el segundo se guar
     assert.deepEqual(types().filter((x) => x.startsWith("inspection")), ["inspection-start", "inspection-end"]);
     assert.deepEqual(events.filter((e) => e.type === "stopped"), [{ type: "stopped", ms: 3456 }]);
 });
+
+test("reset con el tiempo corriendo emite reset y no guarda; la siguiente solve sí", () => {
+    const { feed, events, types } = setup();
+    feed("I", 0);
+    feed(" ", 50);
+    feed(" ", 900);
+    feed("I", 0); // reset pulsado en plena solve
+    assert.equal(types().filter((x) => x === "reset").length, 2);
+    assert.equal(types().includes("stopped"), false);
+    feed(" ", 40);
+    feed("I", 1500);
+    assert.deepEqual(events.filter((e) => e.type === "stopped"), [{ type: "stopped", ms: 1500 }]);
+});

@@ -779,8 +779,9 @@ export function eventosTimer() {
                 return;
             case "reset":
                 stackmatDone = false;
+                // Reset con la solve corriendo: se descarta (no se guarda) y la pantalla vuelve a cero.
+                if (corriendo) abortarSolve();
                 stackmatAborted = false;
-                if (corriendo) return;
                 if (enInspeccion) {
                     cronometro.style.color = "var(--state-hold)"; // la cuenta de inspección sigue visible
                 } else {

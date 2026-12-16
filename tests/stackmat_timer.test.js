@@ -209,6 +209,23 @@ describe("Stackmat integrado en el timer", () => {
         assert.equal(addedSolves.length, 1);
     });
 
+    it("reset del timer con la solve corriendo la descarta y deja 0.00", () => {
+        emit("running", { ms: 1000, first: true });
+        mock.timers.tick(30);
+        assert.notEqual(cronometro.textContent, "0.00");
+        emit("reset");
+        assert.equal(cronometro.textContent, "0.00");
+        assert.equal(cronometro.style.color, COLOR_IDLE);
+        assert.equal(ocultarEl.classList.contains("activo"), false);
+        mock.timers.tick(500); // el contador en vivo ya no repinta
+        assert.equal(cronometro.textContent, "0.00");
+        assert.equal(addedSolves.length, 0);
+        // la siguiente solve funciona con normalidad
+        emit("running", { ms: 10, first: true });
+        emit("stopped", { ms: 2000 });
+        assert.equal(addedSolves.length, 1);
+    });
+
     it("desconexión a mitad de solve la cancela sin guardar", () => {
         emit("running", { ms: 1000, first: true });
         emit("connection", { connected: false });
