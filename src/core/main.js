@@ -6,6 +6,7 @@ import { crearPromedios } from "../averages/average_render.js";
 import { refreshSolveList } from "../database/DB_render.js";
 import { checkManualInput } from "../configuration/create_config_overlay.js";
 import { refreshManualState } from "../scrambler/timer.js";
+import { bindStackmatStatus, initStackmatFromConfig } from "../scrambler/stackmat_status.js";
 import { EVENTS, MODALITY } from "../domain/constants.js";
 
 /**
@@ -75,6 +76,14 @@ async function iniciarApp() {
     // Aplica la configuración persistida del cronómetro (modo manual, ocultar tiempo, inspección)
     await checkManualInput();
     await refreshManualState();
+
+    // Stackmat: línea de estado y arranque de la captura si el modo está activo.
+    bindStackmatStatus();
+    // Sin await: pedir el micrófono no debe retrasar el arranque de la interfaz.
+    container.settingsService
+        .getConfig()
+        .then(initStackmatFromConfig)
+        .catch((error) => console.warn("Stackmat init failed:", error));
 
     // Mantiene la pantalla despierta mientras la app está visible y el usuario interactúa.
     const wakeLockService = container.wakeLockService;
