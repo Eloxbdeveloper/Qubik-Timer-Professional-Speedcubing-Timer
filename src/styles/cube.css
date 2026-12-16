@@ -41,7 +41,7 @@
 
     /* Sombreado perimetral y resplandor interno de profundidad */
     box-shadow:
-        0 0 25px rgb(var(--shade-rgb) / .4),
+        var(--shadow-cube),
         inset 0 0 20px rgb(var(--ink-rgb) / .02);
 
 
@@ -200,7 +200,7 @@
 
     box-shadow:
         inset 0 0 5px rgb(var(--ink-rgb) / .15),
-        0 0 4px rgb(var(--shade-rgb) / .4);
+        var(--shadow-sticker);
 }
 
 /* ==========================================================================

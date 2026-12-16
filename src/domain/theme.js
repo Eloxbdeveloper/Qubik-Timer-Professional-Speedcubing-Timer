@@ -41,6 +41,7 @@ export const THEME_VARIABLES = Object.freeze({
   "--panel-solid": { type: "number", min: 0, max: 1 },
   "--panel-blur": { type: "number", min: 0, max: 30 },
   "--radius-scale": { type: "number", min: 0, max: 1.6 },
+  "--shadow-scale": { type: "number", min: 0, max: 2 },
 });
 
 export const DEFAULT_THEME = Object.freeze({ preset: "dark", overrides: Object.freeze({}) });

@@ -82,8 +82,8 @@
 
     /* Sistema premium de sombreado multicapa */
     box-shadow:
-        0 0 25px rgb(var(--shade-rgb) / .55),
-        0 0 18px rgb(var(--ink-rgb) / 0.08),
+        var(--shadow-glow),
+        var(--shadow-glow-soft),
         inset 0 0 12px rgb(var(--ink-rgb) / 0.03);
 
     transition: 0.2s ease;
@@ -190,7 +190,7 @@
     letter-spacing: 0.04em;
 
     backdrop-filter: blur(12px);
-    box-shadow: 0 0 25px rgb(var(--shade-rgb) / 0.55);
+    box-shadow: var(--shadow-glow);
 
     opacity: 0;
     pointer-events: none;

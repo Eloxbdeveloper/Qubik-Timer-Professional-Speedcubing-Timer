@@ -70,4 +70,7 @@ test("valida el estilo de paneles y el radio", () => {
   );
   assert.throws(() => validateTheme({ preset: "dark", overrides: { "--panel-blur": "99" } }), /between 0 and 30/);
   assert.throws(() => validateTheme({ preset: "dark", overrides: { "--radius-scale": "-1" } }), /between/);
+  assert.doesNotThrow(() => validateTheme({ preset: "dark", overrides: { "--shadow-scale": "0" } }));
+  assert.doesNotThrow(() => validateTheme({ preset: "dark", overrides: { "--shadow-scale": "2" } }));
+  assert.throws(() => validateTheme({ preset: "dark", overrides: { "--shadow-scale": "2.5" } }), /between/);
 });

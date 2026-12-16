@@ -219,6 +219,6 @@
 .seg__item.active {
     color: var(--text-1);
     background: rgb(var(--ink-rgb) / 0.12);
-    box-shadow: 0 2px 8px rgb(var(--shade-rgb) / 0.35);
+    box-shadow: var(--shadow-pill);
     font-weight: 600;
 }

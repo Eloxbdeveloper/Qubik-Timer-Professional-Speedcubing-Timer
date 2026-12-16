@@ -27,7 +27,7 @@
     backdrop-filter: blur(calc(var(--panel-blur) * 1px));
 
     border: 1px solid rgb(var(--ink-rgb) / .05);
-    box-shadow: 0 0 25px rgb(var(--shade-rgb) / .35);
+    box-shadow: var(--shadow-panel);
 }
 
 /* --------------------------------------------------------------------------
