@@ -266,11 +266,11 @@ export function createConfigOverlay() {
     sections.stickers.push(...stickersEditor.nodes);
 
     const categories = [
-        ["themes", "Themes"],
         ["general", "General"],
+        ["timer", "Timer"],
+        ["themes", "Themes"],
         ["colors", "Colors"],
         ["style", "Style"],
-        ["timer", "Timer"],
         ["stickers", "Stickers"],
     ];
     const navButtons = categories.map(([id, label]) => {
@@ -290,7 +290,7 @@ export function createConfigOverlay() {
             else btn.removeAttribute("aria-current");
         }
     }
-    showSection("themes");
+    showSection("general");
 
     const save = async (next) => {
         theme = next;
