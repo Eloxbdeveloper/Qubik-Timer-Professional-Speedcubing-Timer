@@ -1,4 +1,4 @@
-import { parsePacket } from "./packet.js";
+import { parsePacket, isTerminator } from "./packet.js";
 
 const BAUD = 1200;
 const MIN_THRESHOLD = 0.0005;
@@ -48,13 +48,14 @@ function createReceiver(samplesPerBit, onByte) {
     };
 }
 
-/** Acumula bytes hasta CR LF y emite el paquete si valida (10 bytes primero, luego 9). */
+/** Acumula bytes hasta el final de paquete (CR LF o LF CR) y emite el paquete si valida (10 bytes primero, luego 9). */
 function createAssembler(onPacket) {
     let buffer = [];
     return function push(byte) {
         buffer.push(byte);
         if (buffer.length > MAX_BUFFER) buffer.shift();
-        if (byte !== 10) return;
+        const n = buffer.length;
+        if (n < 2 || !isTerminator(buffer[n - 2], buffer[n - 1])) return;
         const packet = parsePacket(buffer.slice(-10)) ?? parsePacket(buffer.slice(-9));
         buffer = [];
         if (packet) onPacket(packet);

@@ -5,6 +5,7 @@
  *   9 bytes  (Gen 2 y clones): estado, m ss cc (5 dígitos), checksum, CR, LF
  *  10 bytes  (Gen 4/5):        estado, m ss mmm (6 dígitos), checksum, CR, LF
  * checksum = 64 + suma de los dígitos. El formato de Gen 3 no está confirmado: se aceptan ambos.
+ * El final del paquete son CR y LF; un Stackmat real (capturado) los envía como LF CR, así que se acepta cualquier orden.
  */
 
 export const STACKMAT_STATUS = Object.freeze({
@@ -20,6 +21,11 @@ export const STACKMAT_STATUS = Object.freeze({
 const VALID_STATUS = new Set(Object.values(STACKMAT_STATUS));
 const CR = 13;
 const LF = 10;
+
+/** @param {number} a @param {number} b */
+export function isTerminator(a, b) {
+    return (a === CR && b === LF) || (a === LF && b === CR);
+}
 const ZERO = 48;
 
 /**
@@ -29,7 +35,7 @@ const ZERO = 48;
 export function parsePacket(bytes) {
     const n = bytes?.length;
     if (n !== 9 && n !== 10) return null;
-    if (bytes[n - 2] !== CR || bytes[n - 1] !== LF) return null;
+    if (!isTerminator(bytes[n - 2], bytes[n - 1])) return null;
 
     const status = String.fromCharCode(bytes[0]);
     if (!VALID_STATUS.has(status)) return null;

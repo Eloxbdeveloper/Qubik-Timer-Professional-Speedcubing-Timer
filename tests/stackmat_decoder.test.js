@@ -111,3 +111,16 @@ test("onByte entrega cada byte recibido, también los de paquetes inválidos", (
     decoder.push(synthesize([bad], { sampleRate: 44100 }));
     assert.deepEqual(bytes, bad);
 });
+
+test("decodifica paquetes con final LF CR (capturado en un Stackmat real)", () => {
+    const flip = (p) => [...p.slice(0, -2), 10, 13];
+    const seq = [flip(encodePacket("I", 0, 6)), flip(encodePacket(" ", 2500, 6)), flip(encodePacket("S", 8765, 6))];
+    for (const inverted of [false, true]) {
+        const { packets } = decode(synthesize(seq, { inverted }), 44100);
+        assert.deepEqual(packets, [
+            { status: "I", ms: 0 },
+            { status: " ", ms: 2500 },
+            { status: "S", ms: 8765 },
+        ]);
+    }
+});

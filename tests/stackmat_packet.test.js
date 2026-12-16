@@ -32,7 +32,7 @@ test("parsePacket: rechaza checksum, longitud, estado, dígitos y terminador inv
     assert.equal(parsePacket(good.slice(0, 8)), null);
     assert.equal(parsePacket([...ascii("X"), ...good.slice(1)]), null);
     assert.equal(parsePacket([good[0], 65, ...good.slice(2)]), null);
-    assert.equal(parsePacket([...good.slice(0, 8), 10, 13]), null);
+    assert.equal(parsePacket([...good.slice(0, 8), 10, 10]), null);
     assert.equal(parsePacket(null), null);
 });
 
@@ -52,4 +52,13 @@ test("synthesize: longitud y polaridad de la señal", () => {
     assert.equal(inverted[0], 0);
     // 10 bytes × 10 bits + reposo inicial 60 bits + 120 bits de hueco, a 40 muestras/bit
     assert.equal(normal.length, (100 + 60 + 120) * 40);
+});
+
+test("parsePacket: acepta el final LF CR de un Stackmat real (captura Gen 4)", () => {
+    // Bytes capturados: I 000000, checksum 0x40, 0x0a 0x0d
+    const real = [0x49, 0x30, 0x30, 0x30, 0x30, 0x30, 0x30, 0x40, 0x0a, 0x0d];
+    assert.deepEqual(parsePacket(real), { status: "I", ms: 0, digits: 6 });
+    const swapped = encodePacket("S", 4321, 6);
+    [swapped[swapped.length - 2], swapped[swapped.length - 1]] = [10, 13];
+    assert.deepEqual(parsePacket(swapped), { status: "S", ms: 4321, digits: 6 });
 });
