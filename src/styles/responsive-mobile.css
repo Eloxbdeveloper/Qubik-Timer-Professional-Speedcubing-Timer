@@ -981,7 +981,7 @@
         /* Fondo mucho mas oscuro y semiopaco: oculta el cubo de detras y
            mejora el contraste de los textos blancos del sheet */
         background: var(--glass-2-bg);
-        border: 1px solid rgb(var(--ink-rgb) / 0.08);
+        border: 1px solid var(--edge);
     }
 
     /* Handle visual del sheet B */

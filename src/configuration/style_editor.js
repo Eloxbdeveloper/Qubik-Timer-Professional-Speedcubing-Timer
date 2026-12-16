@@ -4,6 +4,7 @@ const SOLID = "--panel-solid";
 const BLUR = "--panel-blur";
 const RADIUS = "--radius-scale";
 const SHADOW = "--shadow-scale";
+const BORDER = "--border-scale";
 
 /** Estilos de panel: cada uno es un par (opacidad, desenfoque). Vidrio es el predeterminado. */
 const PANEL_STYLES = {
@@ -24,6 +25,37 @@ function item(label, ...controls) {
   box.append(...controls);
   row.append(text, box);
   return row;
+}
+
+/** Deslizador de porcentaje para una escala (1 = 100 %) con su botón de restablecer. */
+function scaleControl(label, name, max, step, { onLive, onCommit, onReset }) {
+  const input = document.createElement("input");
+  input.type = "range";
+  input.min = "0";
+  input.max = String(max);
+  input.step = String(step);
+  input.classList.add("range-input");
+  input.setAttribute("aria-label", label);
+  const value = document.createElement("span");
+  value.classList.add("config-text", "range-value");
+  const reset = document.createElement("button");
+  reset.type = "button";
+  reset.classList.add("btn", "btn--ghost", "btn--sm");
+  reset.textContent = "↺";
+  reset.setAttribute("aria-label", `Reset ${label.toLowerCase()}`);
+  input.addEventListener("input", () => {
+    value.textContent = `${input.value}%`;
+    onLive({ [name]: (Number(input.value) / 100).toString() });
+  });
+  input.addEventListener("change", () => onCommit());
+  reset.addEventListener("click", () => onReset([name]));
+  return {
+    controls: [input, value, reset],
+    set(scale) {
+      input.value = String(Math.round(Number(scale) * 100));
+      value.textContent = `${input.value}%`;
+    },
+  };
 }
 
 /** Entrada: valor guardado o null; salida: nombre de la opción cuyo valor coincide. */
@@ -81,26 +113,8 @@ export function createStyleEditor({ getOverrides, onLive, onCommit, onReset }) {
   });
   blur.addEventListener("change", () => onCommit());
 
-  const shadow = document.createElement("input");
-  shadow.type = "range";
-  shadow.min = "0";
-  shadow.max = "200";
-  shadow.step = "5";
-  shadow.classList.add("range-input");
-  shadow.setAttribute("aria-label", "Shadows");
-  const shadowValue = document.createElement("span");
-  shadowValue.classList.add("config-text", "range-value");
-  const shadowReset = document.createElement("button");
-  shadowReset.type = "button";
-  shadowReset.classList.add("btn", "btn--ghost", "btn--sm");
-  shadowReset.textContent = "↺";
-  shadowReset.setAttribute("aria-label", "Reset shadows");
-  shadow.addEventListener("input", () => {
-    shadowValue.textContent = `${shadow.value}%`;
-    onLive({ [SHADOW]: (Number(shadow.value) / 100).toString() });
-  });
-  shadow.addEventListener("change", () => onCommit());
-  shadowReset.addEventListener("click", () => onReset([SHADOW]));
+  const shadow = scaleControl("Shadows", SHADOW, 200, 5, { onLive, onCommit, onReset });
+  const borders = scaleControl("Borders", BORDER, 300, 5, { onLive, onCommit, onReset });
 
   function refresh() {
     const o = getOverrides();
@@ -112,12 +126,12 @@ export function createStyleEditor({ getOverrides, onLive, onCommit, onReset }) {
     cornerSeg.value = nameOf(CORNERS, (v) => (v ? v === o[RADIUS] : !(RADIUS in o))) ?? "";
     blur.value = px;
     blurValue.textContent = `${px}px`;
-    shadow.value = String(Math.round(Number(shade) * 100));
-    shadowValue.textContent = `${shadow.value}%`;
+    shadow.set(shade);
+    borders.set(o[BORDER] ?? "1");
   }
 
   return {
-    nodes: [title, item("Panels", styleSeg), item("Corners", cornerSeg), item("Glass blur", blur, blurValue), item("Shadows", shadow, shadowValue, shadowReset)],
+    nodes: [title, item("Panels", styleSeg), item("Corners", cornerSeg), item("Glass blur", blur, blurValue), item("Shadows", ...shadow.controls), item("Borders", ...borders.controls)],
     refresh,
   };
 }

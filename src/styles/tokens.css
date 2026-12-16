@@ -86,7 +86,14 @@
     --panel: #18181c; /* fondo de diálogos y menús (entrada editable) */
     --glass-2-bg: color-mix(in oklch, var(--panel) 88%, transparent);
     --glass-solid: color-mix(in oklch, var(--panel) 98%, transparent); /* diálogo sin soporte de backdrop-filter */
-    --glass-border: rgb(var(--ink-rgb) / 0.08);
+    --border-scale: 1; /* multiplica la opacidad de los bordes de contenedores (0 = sin bordes) */
+    --edge-alpha: 0.08; /* borde de paneles y tarjetas; los temas lo sobrescriben */
+    --edge-faint-alpha: 0.05; /* separadores internos */
+    --edge-hover-alpha: 0.18; /* borde de tarjeta al pasar el cursor */
+    --edge: rgb(var(--ink-rgb) / calc(var(--edge-alpha) * var(--border-scale)));
+    --edge-faint: rgb(var(--ink-rgb) / calc(var(--edge-faint-alpha) * var(--border-scale)));
+    --edge-hover: rgb(var(--ink-rgb) / calc(var(--edge-hover-alpha) * var(--border-scale)));
+    --glass-border: var(--edge);
     --shadow-scale: 1; /* multiplica tamano y opacidad de todas las sombras (0 = sin sombras) */
     --glass-shadow: 0 calc(24px * var(--shadow-scale)) calc(48px * var(--shadow-scale)) rgb(var(--shade-rgb) / calc(0.55 * var(--shadow-scale)));
     --shadow-panel: 0 0 calc(25px * var(--shadow-scale)) rgb(var(--shade-rgb) / calc(0.35 * var(--shadow-scale)));

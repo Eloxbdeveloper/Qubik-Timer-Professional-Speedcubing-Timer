@@ -453,7 +453,7 @@
     align-items: center;
 
     padding: 12px 8px;
-    border-bottom: 1px solid rgb(var(--ink-rgb) / 0.04);
+    border-bottom: 1px solid var(--edge-faint);
 }
 
 /* Fila con un control ancho (p. ej. un switch de 4 opciones): el control va en su propia línea */
@@ -684,7 +684,7 @@
     flex-direction: column;
     gap: 10px;
     padding: 16px 0;
-    border-bottom: 1px solid rgb(var(--ink-rgb) / 0.06);
+    border-bottom: 1px solid var(--edge-faint);
 }
 
 .data-section:last-of-type {
@@ -793,7 +793,7 @@
 
     background: url("../images/banner.png") center center no-repeat;
     background-size: contain;
-    border-bottom: 1px solid rgb(var(--ink-rgb) / 0.06);
+    border-bottom: 1px solid var(--edge-faint);
 }
 
 /**
