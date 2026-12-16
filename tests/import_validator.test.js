@@ -611,3 +611,26 @@ test("valida todos los eventos y modalidades permitidas", () => {
     assert.doesNotThrow(() => validateImportPayload(payload));
   }
 });
+
+test("acepta config con stackmat y stackmatDevice", () => {
+  const out = validateImportPayload(
+    validPayload({ settings: { config: { stackmat: true, stackmatDevice: "abc" } } }),
+  );
+  assert.equal(out.settings.config.stackmat, true);
+  assert.equal(out.settings.config.stackmatDevice, "abc");
+});
+
+test("rechaza stackmat inválido o activo junto a manualInput", () => {
+  assert.throws(
+    () => validateImportPayload(validPayload({ settings: { config: { stackmat: "1" } } })),
+    /config.stackmat must be a boolean/,
+  );
+  assert.throws(
+    () => validateImportPayload(validPayload({ settings: { config: { stackmatDevice: 3 } } })),
+    /config.stackmatDevice must be a string/,
+  );
+  assert.throws(
+    () => validateImportPayload(validPayload({ settings: { config: { stackmat: true, manualInput: true } } })),
+    /cannot both be enabled/,
+  );
+});
