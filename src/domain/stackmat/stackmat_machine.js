@@ -10,6 +10,10 @@ const HANDS = new Set([S.LEFT, S.RIGHT, S.BOTH]);
  *
  *   I (reset) → L/R/C (manos) → A (listo) → ' ' (corriendo) → S (detenido) → I
  *
+ * Capturado en un Stackmat Gen 4 real: al parar no llega `S`; el estado pasa de ' ' directamente a `I` con el
+ * tiempo final y se queda en `I` mostrándolo hasta el reset (`I` con 0). Por eso un `I` con tiempo > 0 justo
+ * tras correr es la parada, y solo `I` con 0 es el reset. `S` se sigue aceptando para otros modelos.
+ *
  * Eventos (`onEvent`):
  *   connection {connected}      hands {status}      ready      reset
  *   running {ms, first}         stopped {ms}        (una sola vez por solve)
@@ -33,6 +37,7 @@ export function createStackmatMachine({ now, onEvent, inspection = false }) {
     let lastMs = 0;
     let lastPacketAt = 0;
     let connected = false;
+    let atZero = false; // el último paquete fue un reset (I con 0)
     // "idle" | "inspecting" (primer ciclo, se ignora) | "armed" (reset visto, el próximo disparo es la solve)
     // | "solving" (la solve real tras la inspección está corriendo)
     let phase = "idle";
@@ -59,12 +64,20 @@ export function createStackmatMachine({ now, onEvent, inspection = false }) {
         const { status, ms } = packet;
         const first = prev === null;
         const changed = status !== prev;
+        const wasAtZero = atZero;
+        atZero = status === S.RESET && ms === 0;
 
         if (status === S.RESET) {
-            committed = false;
-            if (phase === "inspecting") phase = "armed";
-            else if (phase === "solving") phase = "idle";
-            if (changed) emit({ type: "reset" });
+            if (ms > 0) {
+                // El timer muestra un tiempo: tras correr es la parada; al conectar, no es una solve vista.
+                if (prev === S.RUNNING && !committed && ms >= lastMs) stop(ms);
+                else if (first) committed = true;
+            } else {
+                committed = false;
+                if (phase === "inspecting") phase = "armed";
+                else if (phase === "solving") phase = "idle";
+                if (!wasAtZero) emit({ type: "reset" });
+            }
         } else if (status === S.READY) {
             if (changed) emit({ type: "ready" });
         } else if (status === S.RUNNING) {
