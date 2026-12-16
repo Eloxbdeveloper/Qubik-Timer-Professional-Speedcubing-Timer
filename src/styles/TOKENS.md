@@ -48,7 +48,7 @@ El usuario no escribe CSS: elige valores y la app los guarda en `config.theme = 
 | Ajuste | Variables | Tipo |
 |---|---|---|
 | Colores | `--text-1`, `--bg-mid`, `--panel`, `--accent`, `--accent-ink`, `--pb`, `--success`, `--danger`, `--danger-strong`, `--danger-ink`, `--state-hold/-ready/-error/-penalty` | `#rrggbb` |
-| Estilo | `--panel-solid` (0–1), `--panel-blur` (0–30), `--radius-scale` (0–1.6) | número |
+| Estilo | `--panel-solid` (0–1), `--panel-blur` (0–30), `--radius-scale` (0–1.6), `--shadow-scale` (0–2), `--border-scale` (0–3) | número |
 | Timer | `--timer-font` (3 pilas locales), `--timer-scale` (0.6–1.4), `--timer-decimals-scale` (0.4–0.9) | enum / número |
 | Fondo | `--bg-image-opacity` (0–1). La imagen vive en IndexedDB, no en la configuración | número |
 | Pegatinas | `--sticker-<grupo>-<cara>` (30 variables, ver `src/domain/stickers.js`) | `#rrggbb` |
@@ -69,7 +69,9 @@ datos no incluye la imagen de fondo.
 | Intención | `--accent`, `--accent-ink`, `--accent-soft/-line`, `--danger*`, `--success*`, `--pb`, `--warn*`, `--medal-gold/-silver/-bronze` | Acento, peligro, éxito, mejor tiempo y podio. Los `soft/line` se derivan. |
 | Señales del timer | `--state-hold`, `--state-ready`, `--state-error`, `--state-penalty` | Convención del speedcubing; las usa también el JS del cronómetro. |
 | Vidrio | `--glass-1-bg`, `--panel`, `--glass-2-bg`, `--glass-solid`, `--glass-border`, `--glass-blur`, `--glass-shadow`, `--scrim`, `--scrim-blur`, `--panel-blur`, `--panel-solid` | Paneles de pantalla y diálogos. |
-| Controles | `--fill-1/2/3`, `--line-1/2`, `--select-arrow` | Relleno y borde de botones en reposo, hover y pulsado; flecha de los selects. |
+| Sombras | `--shadow-scale` (entrada), `--shadow-panel/-nav/-cube/-glow/-glow-soft/-sticker/-pill`, `--glass-shadow` | Cada sombra decorativa es un token que multiplica tamaño y opacidad por `--shadow-scale` (0 = sin sombra). Un tema cambia el nivel base reescribiendo la opacidad dentro del token (el claro usa 0.18 en `--glass-shadow`). Nunca se escribe un `box-shadow` con `--shade-rgb` fuera de `tokens.css`/`themes.css`: un test lo impide. Anillos de foco y de estado no escalan. |
+| Bordes | `--border-scale` (entrada), `--edge-alpha`, `--edge-faint-alpha`, `--edge-hover-alpha`, `--edge`, `--edge-faint`, `--edge-hover` | Bordes neutros de contenedores (paneles, diálogos, tarjetas, navbar) y sus separadores. Un tema fija las tres alfas base (`--edge-alpha` .08 oscuro, .12 claro); el usuario las multiplica con `--border-scale`. Los bordes de controles usan `--line-1/2` y no escalan. |
+| Controles | `--fill-1/2/3`, `--line-1/2`, `--select-arrow` | Relleno y borde de botones, inputs y selects en reposo, hover y pulsado; flecha de los selects. Su borde no se puede quitar (accesibilidad). |
 | Forma | `--radius-scale`, `--radius-btn`, `--radius-dialog`, `--radius-panel`, `--radius-pill`, `--hit-min` | Un radio por rol; los tres primeros escalan con `--radius-scale`. |
 | Timer | `--timer-font`, `--timer-scale`, `--timer-decimals-scale` | Fuente, zoom y tamaño de los decimales. |
 | Tipografía | `--font-display`, `--font-body`, `--font-mono` | Oxanium (títulos y tiempos), sistema (cuerpo), monoespaciada (scramble). |
