@@ -54,7 +54,7 @@ test("synthesize: longitud y polaridad de la señal", () => {
     assert.equal(normal.length, (100 + 60 + 120) * 40);
 });
 
-test("parsePacket: acepta el final LF CR de un timer Moyu real (captura)", () => {
+test("parsePacket: acepta el final LF CR de un timer QY Toys real (captura)", () => {
     // Bytes capturados: I 000000, checksum 0x40, 0x0a 0x0d
     const real = [0x49, 0x30, 0x30, 0x30, 0x30, 0x30, 0x30, 0x40, 0x0a, 0x0d];
     assert.deepEqual(parsePacket(real), { status: "I", ms: 0, digits: 6 });

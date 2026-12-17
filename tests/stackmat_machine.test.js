@@ -138,7 +138,7 @@ test("sin inspección el primer disparo es la solve", () => {
     assert.equal(types().at(-1), "stopped");
 });
 
-test("Moyu real: al parar pasa de ' ' a I con el tiempo final y se guarda una vez", () => {
+test("QY Toys real: al parar pasa de ' ' a I con el tiempo final y se guarda una vez", () => {
     // Secuencia tomada del registro de un timer real (1.761 s)
     const { feed, events, types } = setup();
     feed("I", 2510); // conecta mostrando el tiempo anterior: no es una solve
@@ -157,7 +157,7 @@ test("Moyu real: al parar pasa de ' ' a I con el tiempo final y se guarda una ve
     assert.deepEqual(events.filter((e) => e.type === "stopped").map((e) => e.ms), [1761, 1752]);
 });
 
-test("Moyu real: conectar mostrando un tiempo no guarda y el reset se emite una vez", () => {
+test("QY Toys real: conectar mostrando un tiempo no guarda y el reset se emite una vez", () => {
     const { feed, types } = setup();
     feed("I", 1761);
     feed("I", 1761);
@@ -167,7 +167,7 @@ test("Moyu real: conectar mostrando un tiempo no guarda y el reset se emite una 
     assert.deepEqual(types().filter((x) => x === "reset"), ["reset"]);
 });
 
-test("Moyu real con inspección: el primer ciclo se ignora y el segundo se guarda", () => {
+test("QY Toys real con inspección: el primer ciclo se ignora y el segundo se guarda", () => {
     const { feed, types, events } = setup({ inspection: true });
     feed("I", 0);
     feed(" ", 50); // primer disparo: inspección

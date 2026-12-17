@@ -112,7 +112,7 @@ The time begins when the key is released and continues until the spacebar is pre
 
 ## 7.1 Stackmat input
 
-Qubik can take the time directly from a Stackmat-compatible timer (Speed Stacks, Moyu and similar). The Stackmat measures the solve itself and sends it through its data port as a 1200 baud serial signal; Qubik reads it from an audio input, decodes it in the browser and saves the time the timer reports, not the browser clock.
+Qubik can take the time directly from a Stackmat-compatible timer (Speed Stacks, QY Toys and similar). The Stackmat measures the solve itself and sends it through its data port as a 1200 baud serial signal; Qubik reads it from an audio input, decodes it in the browser and saves the time the timer reports, not the browser clock.
 
 **What you need**
 
@@ -143,7 +143,7 @@ Qubik can take the time directly from a Stackmat-compatible timer (Speed Stacks,
 
 If something fails, **Settings > Timer > Stackmat > Packet log > Copy** copies the last packets so the problem can be reproduced.
 
-**Notes.** The decoder handles both signal polarities, 9 or 10 byte packets and both `CR LF` and `LF CR` endings automatically, validated by checksum. It was written from the public protocol and tested with synthetic signals and with captures from a Moyu timer (6 digit packets; it stops by sending status `I` with the final time instead of `S`, and Qubik accepts both). Other models, such as Speed Stacks Gen 3, 4 and 5 (2-pad and 4-pad modes), are not yet validated on hardware. A solve in progress is cancelled if you press Escape or the timer disconnects.
+**Notes.** The decoder handles both signal polarities, 9 or 10 byte packets and both `CR LF` and `LF CR` endings automatically, validated by checksum. It was written from the public protocol and tested with synthetic signals and with captures from a QY Toys timer (6 digit packets; it stops by sending status `I` with the final time instead of `S`, and Qubik accepts both). Other models, such as Speed Stacks Gen 3, 4 and 5 (2-pad and 4-pad modes), are not yet validated on hardware. A solve in progress is cancelled if you press Escape or the timer disconnects.
 
 ---
 

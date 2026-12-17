@@ -112,7 +112,7 @@ test("onByte entrega cada byte recibido, también los de paquetes inválidos", (
     assert.deepEqual(bytes, bad);
 });
 
-test("decodifica paquetes con final LF CR (capturado en un timer Moyu real)", () => {
+test("decodifica paquetes con final LF CR (capturado en un timer QY Toys real)", () => {
     const flip = (p) => [...p.slice(0, -2), 10, 13];
     const seq = [flip(encodePacket("I", 0, 6)), flip(encodePacket(" ", 2500, 6)), flip(encodePacket("S", 8765, 6))];
     for (const inverted of [false, true]) {
