@@ -209,6 +209,23 @@ describe("Stackmat integrado en el timer", () => {
         assert.equal(cronometro.textContent, "13");
     });
 
+    it("inspección: el reset del timer físico cancela la cuenta y muestra la interfaz", async () => {
+        await setConfig({ inspection: true });
+        startInspectionWithSpace();
+        ocultarEl.classList.add("activo");
+        mock.timers.tick(4000);
+        emit("reset");
+        assert.equal(cronometro.textContent, "0.00");
+        assert.equal(cronometro.style.color, COLOR_IDLE);
+        assert.equal(ocultarEl.classList.contains("activo"), false);
+        mock.timers.tick(5000); // la cuenta ya no avanza
+        assert.equal(cronometro.textContent, "0.00");
+        assert.equal(addedSolves.length, 0);
+        // se puede volver a empezar la inspección
+        startInspectionWithSpace();
+        assert.equal(cronometro.textContent, "15");
+    });
+
     it("inspección: Escape cancela la cuenta y no guarda", async () => {
         await setConfig({ inspection: true });
         startInspectionWithSpace();

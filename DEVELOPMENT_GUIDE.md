@@ -128,7 +128,7 @@ Qubik can take the time directly from a Stackmat-compatible timer (Speed Stacks,
 4. Put your hands on the pads and lift them to start; press the pads to stop. The timer's hand and ready lights are not sent through the data port, so Qubik does not show red or green before the start: the interface hides when the time starts running.
 5. The time is saved once, with the scramble and penalties working as usual. Pressing the timer's reset button clears the screen to `0.00`; if you do it while the time is running, that solve is discarded. Space and touch are ignored in this mode.
 
-**Inspection.** With *Use the inspection* on, press **Space** (or touch the screen) to start Qubik's 15 second countdown, then place your hands on the Stackmat and start it as usual: the timer starting closes the inspection and begins the solve. Going over 15 s adds +2, over 17 s makes it a DNF. Escape cancels the countdown. If you start the Stackmat without pressing Space first, the solve is recorded without inspection.
+**Inspection.** With *Use the inspection* on, press **Space** (or touch the screen) to start Qubik's 15 second countdown, then place your hands on the Stackmat and start it as usual: the timer starting closes the inspection and begins the solve. Going over 15 s adds +2, over 17 s makes it a DNF. Escape, or pressing the timer's reset button, cancels the countdown. If you start the Stackmat without pressing Space first, the solve is recorded without inspection.
 
 **Messages under the timer**
 

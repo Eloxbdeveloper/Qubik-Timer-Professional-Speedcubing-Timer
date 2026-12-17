@@ -777,18 +777,14 @@ export function eventosTimer() {
                 return;
             case "reset":
                 stackmatDone = false;
-                // Reset con la solve corriendo: se descarta (no se guarda) y la pantalla vuelve a cero.
-                if (corriendo) abortarSolve();
+                // Reset con la solve corriendo o la inspección contando: se cancela (no se guarda).
+                if (corriendo || enInspeccion) abortarSolve();
                 stackmatAborted = false;
-                if (enInspeccion) {
-                    cronometro.style.color = "var(--state-hold)"; // la cuenta de inspección sigue visible
-                } else {
-                    // El reset del timer físico deja el cronómetro en 0.00, como con el teclado al armar.
-                    cronometro.style.color = "var(--text-1)";
-                    cronometro.textContent = "0.00";
-                    actualizarBotonesPenalizacionMobile(null);
-                    actualizarBotonDelete(null);
-                }
+                // El reset del timer físico deja el cronómetro en 0.00, como con el teclado al armar.
+                cronometro.style.color = "var(--text-1)";
+                cronometro.textContent = "0.00";
+                actualizarBotonesPenalizacionMobile(null);
+                actualizarBotonDelete(null);
                 if (ocultar_elementos) ocultar_elementos.classList.remove("activo");
                 return;
             case "running":
