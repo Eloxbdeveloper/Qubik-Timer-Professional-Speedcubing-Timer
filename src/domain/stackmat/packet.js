@@ -5,7 +5,7 @@
  *   9 bytes  (Gen 2 y clones): estado, m ss cc (5 dígitos), checksum, CR, LF
  *  10 bytes  (Gen 4/5):        estado, m ss mmm (6 dígitos), checksum, CR, LF
  * checksum = 64 + suma de los dígitos. El formato de Gen 3 no está confirmado: se aceptan ambos.
- * El final del paquete son CR y LF; un Stackmat real (capturado) los envía como LF CR, así que se acepta cualquier orden.
+ * El final del paquete son CR y LF; un timer Moyu real (capturado) los envía como LF CR, así que se acepta cualquier orden.
  */
 
 export const STACKMAT_STATUS = Object.freeze({

@@ -112,7 +112,7 @@ The time begins when the key is released and continues until the spacebar is pre
 
 ## 7.1 Stackmat input
 
-Qubik can take the time directly from a Stackmat timer (Speed Stacks Gen 2, 3, 4 and 5). The Stackmat measures the solve itself and sends it through its data port as a 1200 baud serial signal; Qubik reads it from an audio input, decodes it in the browser and saves the time the timer reports, not the browser clock.
+Qubik can take the time directly from a Stackmat-compatible timer (Speed Stacks, Moyu and similar). The Stackmat measures the solve itself and sends it through its data port as a 1200 baud serial signal; Qubik reads it from an audio input, decodes it in the browser and saves the time the timer reports, not the browser clock.
 
 **What you need**
 
@@ -125,10 +125,10 @@ Qubik can take the time directly from a Stackmat timer (Speed Stacks Gen 2, 3, 4
 1. Open **Settings > Timer** and set **How times are entered** to **Stackmat**. The browser asks for microphone permission.
 2. Pick the **Audio input** where the cable is plugged in. The level meter should move when the timer sends data.
 3. Wait for **Connected (3 decimals)**. The same line appears under the timer on the main screen.
-4. Put your hands on the pads: the timer turns red; when the Stackmat light is green it turns green. Lift your hands to start and press the pads to stop.
-5. The time is saved once, with the scramble and penalties working as usual. Space and touch are ignored in this mode.
+4. Put your hands on the pads and lift them to start; press the pads to stop. The timer's hand and ready lights are not sent through the data port, so Qubik does not show red or green before the start: the interface hides when the time starts running.
+5. The time is saved once, with the scramble and penalties working as usual. Pressing the timer's reset button clears the screen to `0.00`; if you do it while the time is running, that solve is discarded. Space and touch are ignored in this mode.
 
-**Inspection.** With *Use the inspection* on, the first time you trigger the Stackmat it only starts Qubik's 15 second countdown; reset the timer and trigger it again to start the solve. Going over 15 s adds +2, over 17 s makes it a DNF.
+**Inspection.** With *Use the inspection* on, the first time you trigger the Stackmat (hands off the pads) it starts Qubik's 15 second countdown and ignores that run: the physical timer does run, so stop it and reset it. Triggering it again starts the solve. Going over 15 s adds +2, over 17 s makes it a DNF.
 
 **Messages under the timer**
 
@@ -143,7 +143,7 @@ Qubik can take the time directly from a Stackmat timer (Speed Stacks Gen 2, 3, 4
 
 If something fails, **Settings > Timer > Stackmat > Packet log > Copy** copies the last packets so the problem can be reproduced.
 
-**Notes.** The decoder handles both signal polarities and 9 or 10 byte packets automatically, validated by checksum. It was written from the public protocol and tested with synthetic signals; real hardware validation is in progress, in this order: Gen 4, Gen 3, then Gen 5 (2-pad and 4-pad modes). A solve in progress is cancelled if you press Escape or the timer disconnects.
+**Notes.** The decoder handles both signal polarities, 9 or 10 byte packets and both `CR LF` and `LF CR` endings automatically, validated by checksum. It was written from the public protocol and tested with synthetic signals and with captures from a Moyu timer (6 digit packets; it stops by sending status `I` with the final time instead of `S`, and Qubik accepts both). Other models, such as Speed Stacks Gen 3, 4 and 5 (2-pad and 4-pad modes), are not yet validated on hardware. A solve in progress is cancelled if you press Escape or the timer disconnects.
 
 ---
 

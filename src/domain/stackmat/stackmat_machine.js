@@ -10,7 +10,7 @@ const HANDS = new Set([S.LEFT, S.RIGHT, S.BOTH]);
  *
  *   I (reset) → L/R/C (manos) → A (listo) → ' ' (corriendo) → S (detenido) → I
  *
- * Capturado en un Stackmat Gen 4 real: al parar no llega `S`; el estado pasa de ' ' directamente a `I` con el
+ * Capturado en un timer Moyu real (6 dígitos): al parar no llega `S`; el estado pasa de ' ' directamente a `I` con el
  * tiempo final y se queda en `I` mostrándolo hasta el reset (`I` con 0). Por eso un `I` con tiempo > 0 justo
  * tras correr es la parada, y solo `I` con 0 es el reset. `S` se sigue aceptando para otros modelos.
  *
