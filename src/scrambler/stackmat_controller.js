@@ -53,7 +53,6 @@ export function createStackmatController(deps = {}) {
 
     const listeners = new Set();
     let enabled = false;
-    let inspection = false;
     let audioState = AUDIO_STATE.STOPPED;
     let connected = false;
     let everConnected = false;
@@ -71,7 +70,6 @@ export function createStackmatController(deps = {}) {
 
     const machine = createStackmatMachine({
         now,
-        inspection: false,
         onEvent: (event) => {
             if (event.type === "connection") {
                 connected = event.connected;
@@ -185,11 +183,6 @@ export function createStackmatController(deps = {}) {
                 "ms,status,time_ms,digits,polarity",
                 ...log,
             ].join("\n"),
-        setInspection(value) {
-            inspection = value === true;
-            machine.setInspection(inspection);
-        },
-        cancelInspection: () => machine.cancelInspection(),
         /** Suscripción a eventos de la máquina y de estado. Devuelve la función para cancelar. */
         on(listener) {
             listeners.add(listener);

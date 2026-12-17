@@ -103,7 +103,6 @@ export async function refreshManualState() {
     hideTimeState = config.hideTime === true;
     useInspection = config.inspection === true;
     stackmatState = config.stackmat === true;
-    getStackmatController().setInspection(useInspection);
 
     /* =========================================================
     RESET VISUAL STATES
@@ -598,7 +597,6 @@ export function eventosTimer() {
         if (!corriendo && !enInspeccion) return;
         clearInterval(intervalo);
         clearInterval(intervaloInspeccion);
-        getStackmatController().cancelInspection();
         if (stackmatState) stackmatAborted = true;
         stackmatLive = null;
         corriendo = false;
@@ -793,15 +791,6 @@ export function eventosTimer() {
                 }
                 if (ocultar_elementos) ocultar_elementos.classList.remove("activo");
                 return;
-            case "inspection-start":
-                if (corriendo || enInspeccion || stackmatAborted) return;
-                iniciarInspeccion();
-                if (ocultar_elementos) ocultar_elementos.classList.remove("activo");
-                return;
-            case "inspection-end":
-                clearInterval(intervaloInspeccion);
-                enInspeccion = false;
-                return;
             case "running":
                 if (stackmatAborted || stackmatDone) return;
                 if (!corriendo) {
@@ -916,7 +905,8 @@ export function eventosTimer() {
     // Funcion compartida: logica de presion (teclado Space + touch)
     function handlePress(e) {
         if (e && e.preventDefault) e.preventDefault();
-        if (stackmatState) return; // con Stackmat el tiempo lo da el timer físico
+        // Con Stackmat el tiempo lo da el timer físico; Espacio/toque solo sirven para arrancar la inspección.
+        if (stackmatState && (!useInspection || corriendo || enInspeccion)) return;
 
         // CASO 1: El cronometro esta corriendo -> SE DETIENE EL SOLVE DE FORMA INMEDIATA Y SE ARCHIVA
         if (corriendo) {
@@ -1162,7 +1152,7 @@ export function eventosTimer() {
 
     // Funcion compartida: logica de liberacion (teclado Space + touch)
     function handleRelease() {
-        if (stackmatState) return;
+        if (stackmatState && !useInspection) return;
         // Consume la guarda de la interacción que detuvo el solve: su liberación
         // se descarta por completo y no puede iniciar un solve nuevo.
         if (ignoreNextRelease) {

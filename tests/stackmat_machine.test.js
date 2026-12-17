@@ -3,10 +3,10 @@ import assert from "node:assert/strict";
 
 import { createStackmatMachine, DISCONNECT_MS } from "../src/domain/stackmat/stackmat_machine.js";
 
-function setup(options = {}) {
+function setup() {
     let t = 0;
     const events = [];
-    const machine = createStackmatMachine({ now: () => t, onEvent: (e) => events.push(e), ...options });
+    const machine = createStackmatMachine({ now: () => t, onEvent: (e) => events.push(e) });
     const feed = (status, ms = 0) => machine.feed({ status, ms, digits: 6 });
     const types = () => events.map((e) => e.type);
     return { machine, events, feed, types, advance: (ms) => (t += ms) };
@@ -96,48 +96,6 @@ test("desconexión a más de 1 s y reconexión en S sin guardar", () => {
     assert.deepEqual(events.at(-1), { type: "connection", connected: true });
 });
 
-test("inspección: el primer disparo solo arranca la inspección; el segundo inicia la solve", () => {
-    const { machine, feed, types, events } = setup({ inspection: true });
-    feed("I");
-    feed("A");
-    feed(" ", 0); // primer disparo
-    feed(" ", 800);
-    feed("S", 900); // se detiene el timer del ciclo de inspección
-    feed("I");
-    feed("A");
-    feed(" ", 0); // segundo disparo: solve real
-    feed(" ", 1200);
-    feed("S", 5432);
-    assert.deepEqual(types().filter((x) => x.startsWith("inspection")), ["inspection-start", "inspection-end"]);
-    assert.deepEqual(events.filter((e) => e.type === "stopped"), [{ type: "stopped", ms: 5432 }]);
-    // Durante el ciclo de inspección no hay running ni stopped
-    const startIdx = types().indexOf("inspection-start");
-    const endIdx = types().indexOf("inspection-end");
-    assert.deepEqual(types().slice(startIdx, endIdx).filter((x) => x === "running" || x === "stopped"), []);
-    assert.equal(typeof machine.cancelInspection, "function");
-});
-
-test("inspección: cancelarla devuelve al primer disparo", () => {
-    const { machine, feed, types } = setup({ inspection: true });
-    feed("A");
-    feed(" ", 0);
-    feed("S", 300);
-    machine.cancelInspection();
-    feed("I");
-    feed("A");
-    feed(" ", 0);
-    assert.equal(types().filter((x) => x === "inspection-start").length, 2);
-});
-
-test("sin inspección el primer disparo es la solve", () => {
-    const { feed, types } = setup({ inspection: false });
-    feed("A");
-    feed(" ", 0);
-    feed("S", 4000);
-    assert.equal(types().includes("inspection-start"), false);
-    assert.equal(types().at(-1), "stopped");
-});
-
 test("QY Toys real: al parar pasa de ' ' a I con el tiempo final y se guarda una vez", () => {
     // Secuencia tomada del registro de un timer real (1.761 s)
     const { feed, events, types } = setup();
@@ -165,19 +123,6 @@ test("QY Toys real: conectar mostrando un tiempo no guarda y el reset se emite u
     feed("I", 0);
     feed("I", 0);
     assert.deepEqual(types().filter((x) => x === "reset"), ["reset"]);
-});
-
-test("QY Toys real con inspección: el primer ciclo se ignora y el segundo se guarda", () => {
-    const { feed, types, events } = setup({ inspection: true });
-    feed("I", 0);
-    feed(" ", 50); // primer disparo: inspección
-    feed("I", 900); // el timer se detiene
-    feed("I", 0); // reset
-    feed(" ", 50); // segundo disparo: solve
-    feed(" ", 2000);
-    feed("I", 3456);
-    assert.deepEqual(types().filter((x) => x.startsWith("inspection")), ["inspection-start", "inspection-end"]);
-    assert.deepEqual(events.filter((e) => e.type === "stopped"), [{ type: "stopped", ms: 3456 }]);
 });
 
 test("reset con el tiempo corriendo emite reset y no guarda; la siguiente solve sí", () => {

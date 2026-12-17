@@ -45,8 +45,6 @@ const containerStub = {
 let listener = null;
 const fakeController = {
     on: (fn) => ((listener = fn), () => {}),
-    setInspection() {},
-    cancelInspection() {},
 };
 const emit = (type, extra = {}) => listener({ type, ...extra });
 
@@ -170,30 +168,55 @@ describe("Stackmat integrado en el timer", () => {
         });
     });
 
-    it("inspección: cuenta regresiva, la solve real se guarda sin penalización a tiempo", async () => {
+    // Con inspección, Espacio/toque arrancan la cuenta; el primer paquete "corriendo" del timer la cierra.
+    const startInspectionWithSpace = () => {
+        keyEvent("keydown");
+        mock.timers.tick(MIN_HOLD_MS);
+        keyEvent("keyup");
+    };
+
+    it("inspección: Espacio arranca la cuenta y el timer físico inicia la solve", async () => {
         await setConfig({ inspection: true });
-        emit("inspection-start");
+        startInspectionWithSpace();
         assert.equal(cronometro.textContent, "15");
         mock.timers.tick(3000);
         assert.equal(cronometro.textContent, "12");
-        emit("inspection-end");
-        emit("running", { ms: 0, first: true });
+        emit("running", { ms: 20, first: true });
         mock.timers.tick(3000); // la cuenta de inspección ya no sigue
+        assert.notEqual(cronometro.textContent, "9");
         emit("running", { ms: 4000, first: false });
         emit("stopped", { ms: 4000 });
         assert.equal(addedSolves.length, 1);
         assert.equal(addedSolves[0].penalty, null);
+        assert.equal(addedSolves[0].timeMs, 4000);
     });
 
     it("inspección: pasar de 15 s deja +2 en la solve guardada", async () => {
         await setConfig({ inspection: true });
-        emit("inspection-start");
+        startInspectionWithSpace();
         mock.timers.tick(15000);
         assert.equal(cronometro.textContent, "+2");
-        emit("inspection-end");
-        emit("running", { ms: 0, first: true });
+        emit("running", { ms: 20, first: true });
         emit("stopped", { ms: 5000 });
         assert.equal(addedSolves[0].penalty, "+2");
+    });
+
+    it("inspección: un segundo Espacio durante la cuenta no hace nada", async () => {
+        await setConfig({ inspection: true });
+        startInspectionWithSpace();
+        mock.timers.tick(2000);
+        startInspectionWithSpace();
+        assert.equal(cronometro.textContent, "13");
+    });
+
+    it("inspección: Escape cancela la cuenta y no guarda", async () => {
+        await setConfig({ inspection: true });
+        startInspectionWithSpace();
+        keyEvent("keydown", "Escape");
+        assert.equal(cronometro.textContent, "0.00");
+        mock.timers.tick(5000);
+        assert.equal(cronometro.textContent, "0.00");
+        assert.equal(addedSolves.length, 0);
     });
 
     it("Escape aborta y los paquetes siguientes se ignoran hasta el reset", () => {

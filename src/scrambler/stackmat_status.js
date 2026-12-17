@@ -52,7 +52,6 @@ export function bindStackmatStatus(controller = getStackmatController(), root = 
  * se reanuda con el primer clic o tecla de la página.
  */
 export async function initStackmatFromConfig(config, controller = getStackmatController()) {
-    controller.setInspection(config.inspection === true);
     if (config.stackmat !== true) {
         await controller.disable();
         return;
