@@ -457,6 +457,13 @@
 }
 
 /* Fila con un control ancho (p. ej. un switch de 4 opciones): el control va en su propia línea */
+/* `hidden` pierde frente a display:flex: sin esto el bloque de Stackmat se ve en modo Teclado. */
+.config-item[hidden],
+.config-warn[hidden],
+.config-section-title[hidden] {
+    display: none;
+}
+
 .config-item--stack {
     flex-wrap: wrap;
     gap: 8px;
