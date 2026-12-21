@@ -8,6 +8,8 @@ export const DEFAULT_CONFIG = Object.freeze({
   inspection: false,
   hideTime: false,
   manualInput: false,
+  stackmat: false,
+  stackmatDevice: "",
   visualization: "2D",
   solvesLayout: "grid",
   theme: DEFAULT_THEME,
@@ -68,10 +70,16 @@ export class SettingsService {
       throw new ValidationError(`Invalid solvesLayout: "${config.solvesLayout}"`);
     }
     if (typeof config.theme !== "undefined") validateTheme(config.theme, "theme");
-    for (const key of ["inspection", "hideTime", "manualInput"]) {
+    for (const key of ["inspection", "hideTime", "manualInput", "stackmat"]) {
       if (typeof config[key] !== "undefined" && typeof config[key] !== "boolean") {
         throw new ValidationError(`${key} must be a boolean`);
       }
+    }
+    if (typeof config.stackmatDevice !== "undefined" && typeof config.stackmatDevice !== "string") {
+      throw new ValidationError("stackmatDevice must be a string");
+    }
+    if (config.stackmat === true && config.manualInput === true) {
+      throw new ValidationError("stackmat and manualInput cannot both be enabled");
     }
     await this.#repository.set(this.#keys.CONFIG, config);
   }

@@ -110,6 +110,43 @@ The time begins when the key is released and continues until the spacebar is pre
 
 ---
 
+## 7.1 Stackmat input
+
+Qubik can take the time directly from a Stackmat-compatible timer (Speed Stacks, QY Toys and similar). The Stackmat measures the solve itself and sends it through its data port as a 1200 baud serial signal; Qubik reads it from an audio input, decodes it in the browser and saves the time the timer reports, not the browser clock.
+
+**What you need**
+
+- A 2.5 mm to 3.5 mm cable from the timer's data port to the computer (Gen 4 and 5 use the right-angle "G4/G5" cable).
+- A dedicated **microphone input** or a USB sound card. A laptop's combined headset jack (TRRS) does not work.
+- The page served over HTTPS or from `localhost`; browsers do not allow microphone access otherwise.
+
+**How to use it**
+
+1. Open **Settings > Timer** and set **How times are entered** to **Stackmat**. The browser asks for microphone permission.
+2. Pick the **Audio input** where the cable is plugged in. The level meter should move when the timer sends data.
+3. Wait for **Connected (3 decimals)**. The same line appears under the timer on the main screen.
+4. Put your hands on the pads and lift them to start; press the pads to stop. The timer's hand and ready lights are not sent through the data port, so Qubik does not show red or green before the start: the interface hides when the time starts running.
+5. The time is saved once, with the scramble and penalties working as usual. Pressing the timer's reset button clears the screen to `0.00`; if you do it while the time is running, that solve is discarded. Space and touch are ignored in this mode.
+
+**Inspection.** With *Use the inspection* on, press **Space** (or touch the screen) to start Qubik's 15 second countdown, then place your hands on the Stackmat and start it as usual: the timer starting closes the inspection and begins the solve. Going over 15 s adds +2, over 17 s makes it a DNF. Escape, or pressing the timer's reset button, cancels the countdown. If you start the Stackmat without pressing Space first, the solve is recorded without inspection.
+
+**Messages under the timer**
+
+| Message | Meaning |
+|---|---|
+| Click to activate Stackmat | The browser suspended audio after a reload; click anywhere. |
+| Listening… | Audio is on but no valid data has arrived yet. |
+| Signal unreadable | There is sound but it is not Stackmat data: check the cable, the input and the timer's volume. |
+| Connected (2 or 3 decimals) | Data is arriving; 3 decimals means a 10-byte timer (Gen 4/5). |
+| Timer disconnected | No valid data for more than 1 second. |
+| Microphone blocked / Input not found | Allow the microphone in the browser or choose another input. |
+
+If something fails, **Settings > Timer > Stackmat > Packet log > Copy** copies the last packets so the problem can be reproduced.
+
+**Notes.** The decoder handles both signal polarities, 9 or 10 byte packets and both `CR LF` and `LF CR` endings automatically, validated by checksum. It was written from the public protocol and tested with synthetic signals and with captures from a QY Toys timer (6 digit packets; it stops by sending status `I` with the final time instead of `S`, and Qubik accepts both). Other models, such as Speed Stacks Gen 3, 4 and 5 (2-pad and 4-pad modes), are not yet validated on hardware. A solve in progress is cancelled if you press Escape or the timer disconnects.
+
+---
+
 ## 8. Structured recording of each solve
 
 Each time the timer stops, a data structure is created that formally represents the performed solve. This structure includes the recorded time, the scramble used, the date in en-US format, the cube type, and two possible penalty states: **+2** and **DNF**.

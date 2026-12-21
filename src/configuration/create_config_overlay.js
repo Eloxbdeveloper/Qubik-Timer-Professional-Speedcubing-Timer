@@ -12,6 +12,8 @@ import { createTimerEditor } from "./timer_editor.js";
 import { createStyleEditor } from "./style_editor.js";
 import { createBackgroundEditor } from "./background_editor.js";
 import { createStickersEditor } from "./stickers_editor.js";
+import { createStackmatPanel } from "./stackmat_panel.js";
+import { getStackmatController } from "../scrambler/stackmat_controller.js";
 import { createThemeFileEditor } from "./theme_file_editor.js";
 import { DEFAULT_THEME } from "../domain/theme.js";
 import { createThemesGallery } from "./themes_gallery.js";
@@ -73,6 +75,9 @@ export function createConfigOverlay() {
     body.append(nav, scroll);
     card.appendChild(body);
 
+    // Libera la suscripción del panel Stackmat al cerrar el modal
+    let destroyStackmatPanel = () => {};
+
     // Filas de cada categoria; se montan en `scroll` al elegirla
     const sections = { general: [], themes: [], colors: [], style: [], timer: [], stickers: [], visual: [] };
 
@@ -85,10 +90,6 @@ export function createConfigOverlay() {
         {
             text: "The time is not displayed during the solution.",
             configuration: "ocultarTiempo",
-        },
-        {
-            text: "Enter the times manually (for stackmat)",
-            configuration: "ingresoManual",
         },
         {
             text: "Report errors or inconsistencies",
@@ -262,7 +263,61 @@ export function createConfigOverlay() {
     sections.themes.push(...gallery.nodes, resetItem, ...themeFileEditor.nodes);
     sections.colors.push(...colorEditor.nodes);
     sections.style.push(...styleEditor.nodes, ...sections.visual, ...backgroundEditor.nodes);
-    sections.timer.push(...timerEditor.nodes);
+    // Entrada de tiempos: teclado/toque, Stackmat o manual (excluyentes). Cambiar el modo es un gesto del
+    // usuario, así que aquí se puede pedir el micrófono.
+    const stackmat = getStackmatController();
+    const INPUT_MODES = { Keyboard: "keyboard", Stackmat: "stackmat", Manual: "manual" };
+    let stackmatDevice = "";
+    const inputTitle = document.createElement("div");
+    inputTitle.classList.add("config-section-title");
+    inputTitle.textContent = "Input";
+    const inputSeg = createSegmented(Object.keys(INPUT_MODES), { label: "Time input" });
+    const inputRow = document.createElement("div");
+    inputRow.classList.add("config-item", "config-item--stack");
+    const inputText = document.createElement("span");
+    inputText.classList.add("config-text");
+    inputText.textContent = "How times are entered";
+    inputRow.append(inputText, inputSeg);
+    const stackmatPanel = createStackmatPanel({
+        controller: stackmat,
+        getDevice: () => stackmatDevice,
+        onDeviceChange: async (deviceId) => {
+            stackmatDevice = deviceId;
+            const config = await getContainer().settingsService.getConfig();
+            await getContainer().settingsService.setConfig({ ...config, stackmatDevice: deviceId });
+            await stackmat.enable(deviceId);
+            stackmatPanel.refresh();
+        },
+    });
+    stackmatPanel.setVisible(false);
+    destroyStackmatPanel = stackmatPanel.destroy;
+    configPromise.then((config) => {
+        stackmatDevice = config.stackmatDevice ?? "";
+        const mode = config.stackmat ? "Stackmat" : config.manualInput ? "Manual" : "Keyboard";
+        inputSeg.value = mode;
+        stackmatPanel.setVisible(mode === "Stackmat");
+        if (mode === "Stackmat") stackmatPanel.refresh();
+    });
+    inputSeg.addEventListener("change", async () => {
+        const mode = INPUT_MODES[inputSeg.value];
+        const config = await getContainer().settingsService.getConfig();
+        await getContainer().settingsService.setConfig({
+            ...config,
+            manualInput: mode === "manual",
+            stackmat: mode === "stackmat",
+        });
+        toggleManualUI(mode === "manual");
+        if (mode === "manual") notifyManualActive();
+        stackmatPanel.setVisible(mode === "stackmat");
+        if (mode === "stackmat") {
+            await stackmat.enable(stackmatDevice);
+            stackmatPanel.refresh();
+        } else {
+            await stackmat.disable();
+        }
+        await refreshManualState();
+    });
+    sections.timer.push(inputTitle, inputRow, ...stackmatPanel.nodes, ...timerEditor.nodes);
     sections.stickers.push(...stickersEditor.nodes);
 
     const categories = [
@@ -312,6 +367,7 @@ export function createConfigOverlay() {
 
     overlay.addEventListener("click", (e) => {
         if (e.target === overlay) {
+            destroyStackmatPanel();
             overlay.remove();
             refocusManualInput();
         }
@@ -319,6 +375,7 @@ export function createConfigOverlay() {
     });
     // Destructor del modal: Remueve el árbol de nodos completo para evitar fugas de memoria (Memory Leaks)
     btnClose.addEventListener("click", () => {
+        destroyStackmatPanel();
         overlay.remove();
         refocusManualInput();
     });

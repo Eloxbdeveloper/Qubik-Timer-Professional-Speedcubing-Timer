@@ -29,6 +29,43 @@
     z-index: 2; 
 }
 
+/**
+ * Estado del Stackmat bajo el cronómetro. Posición absoluta dentro de .scramble-menu: no mueve el layout.
+ * Es un botón solo cuando el audio está suspendido (clic para activar).
+ */
+.stackmat-status {
+    position: absolute;
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: min(90vw, 360px);
+    z-index: 2;
+
+    margin: 0;
+    padding: 2px 10px;
+    border: 0;
+    background: none;
+
+    font-family: var(--font-display);
+    font-size: 14px;
+    letter-spacing: 0.03em;
+    text-align: center;
+    color: var(--text-3);
+    cursor: default;
+}
+
+.stackmat-status[hidden] {
+    display: none;
+}
+
+.stackmat-status:not(:disabled) {
+    cursor: pointer;
+    text-decoration: underline;
+}
+
+.stackmat-status[data-tone="ok"] { color: var(--success); }
+.stackmat-status[data-tone="warn"] { color: var(--state-hold); }
+.stackmat-status[data-tone="error"] { color: var(--danger); }
+
 /* Decimales en fuente pequeña (los envuelve src/utils/timer_decimals.js cuando el usuario lo activa) */
 .time__dec {
     font-size: calc(1em * var(--timer-decimals-scale));

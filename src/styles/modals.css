@@ -457,6 +457,13 @@
 }
 
 /* Fila con un control ancho (p. ej. un switch de 4 opciones): el control va en su propia línea */
+/* `hidden` pierde frente a display:flex: sin esto el bloque de Stackmat se ve en modo Teclado. */
+.config-item[hidden],
+.config-warn[hidden],
+.config-section-title[hidden] {
+    display: none;
+}
+
 .config-item--stack {
     flex-wrap: wrap;
     gap: 8px;
@@ -736,6 +743,32 @@
     min-width: 3.5ch;
     text-align: right;
 }
+
+/* Panel Stackmat de ajustes: nivel de entrada y estado */
+.stackmat-signal {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.stackmat-meter {
+    width: 90px;
+    height: 8px;
+    border-radius: var(--radius-pill);
+    background: var(--surface-control);
+    overflow: hidden;
+}
+
+.stackmat-meter__fill {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: var(--accent);
+}
+
+.stackmat-state[data-tone="ok"] { color: var(--success); }
+.stackmat-state[data-tone="warn"] { color: var(--state-hold); }
+.stackmat-state[data-tone="error"] { color: var(--danger); }
 
 .config-warn {
     padding: 0 8px 8px;

@@ -236,7 +236,8 @@
  */
 .select_evento,
 .select_modalidad,
-.select_sesiones {
+.select_sesiones,
+.stackmat-select {
     appearance: none;
     -webkit-appearance: none;
     -moz-appearance: none;
@@ -291,7 +292,8 @@
  */
 .select_evento:hover,
 .select_modalidad:hover:not(:disabled),
-.select_sesiones:hover {
+.select_sesiones:hover,
+.stackmat-select:hover {
     border-color: var(--line-2);
 }
 
@@ -301,7 +303,8 @@
  */
 .select_evento option,
 .select_modalidad option,
-.select_sesiones option {
+.select_sesiones option,
+.stackmat-select option {
     background-color: var(--surface-control);
     color: var(--text-1);
 
