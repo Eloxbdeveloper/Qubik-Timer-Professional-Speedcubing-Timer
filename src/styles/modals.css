@@ -453,7 +453,259 @@
     align-items: center;
 
     padding: 12px 8px;
-    border-bottom: 1px solid rgb(var(--ink-rgb) / 0.04);
+    border-bottom: 1px solid var(--edge-faint);
+}
+
+/* Fila con un control ancho (p. ej. un switch de 4 opciones): el control va en su propia línea */
+/* `hidden` pierde frente a display:flex: sin esto el bloque de Stackmat se ve en modo Teclado. */
+.config-item[hidden],
+.config-warn[hidden],
+.config-section-title[hidden] {
+    display: none;
+}
+
+.config-item--stack {
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.config-item--stack > .seg {
+    max-width: 100%;
+}
+
+/* Ajustes con categorias: panel lateral + filas de la categoria activa.
+   Tamano fijo para que cambiar de categoria no mueva el modal. */
+.config-card.config-card--settings {
+    width: min(780px, 100%) !important;
+    height: min(580px, 100%) !important;
+}
+
+.config-body {
+    display: flex;
+    gap: 20px;
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+.config-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 0 0 160px;
+}
+
+.config-nav-item {
+    padding: 9px 12px;
+    border: none;
+    border-radius: var(--radius-btn);
+    background: transparent;
+    color: var(--text-3);
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+    transition: color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
+}
+
+.config-nav-item:hover:not([aria-current]) {
+    color: var(--text-2);
+    background: var(--fill-1);
+}
+
+.config-nav-item[aria-current] {
+    color: var(--text-1);
+    background: var(--fill-2);
+    font-weight: 600;
+}
+
+/* El titulo de la primera seccion repite el nombre de la categoria */
+.config-scroll > .config-section-title:first-child {
+    display: none;
+}
+
+@media (max-width: 599px) {
+    .config-body {
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .config-nav {
+        flex: 0 0 auto;
+        flex-direction: row;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    .config-nav-item {
+        flex: none;
+        white-space: nowrap;
+    }
+}
+
+/* Galeria de temas: miniaturas con los colores propios de cada tema (--pv-*, puestos desde JS) */
+.theme-gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px;
+    padding: 4px 8px 12px;
+}
+
+.theme-card[hidden],
+.theme-gallery-title[hidden] {
+    display: none;
+}
+
+.theme-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    padding: 4px 8px 0;
+}
+
+.theme-filters .seg {
+    flex-wrap: wrap;
+}
+
+.theme-gallery-title {
+    grid-column: 1 / -1;
+    padding: 14px 0 0;
+}
+
+.theme-card {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 8px;
+    border: 1px solid var(--line-1);
+    border-radius: var(--radius-btn);
+    background: var(--fill-1);
+    color: var(--text-1);
+    font-family: var(--font-body);
+    text-align: left;
+    cursor: pointer;
+    transition: background var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+}
+
+.theme-card:hover {
+    background: var(--fill-2);
+}
+
+.theme-card[aria-checked="true"] {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+}
+
+.theme-card:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.theme-preview {
+    display: block;
+    padding: 8px;
+    border-radius: calc(var(--radius-btn) - 2px);
+    background: var(--pv-bg-mid);
+}
+
+.theme-preview-panel {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 8px;
+    border: 1px solid color-mix(in srgb, var(--pv-text-1) 18%, transparent);
+    border-radius: 7px;
+    background: var(--pv-panel);
+}
+
+.theme-preview-time {
+    color: var(--pv-text-1);
+    font-size: 15px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.theme-preview-pill {
+    width: 22px;
+    height: 10px;
+    border-radius: 5px;
+    background: var(--pv-accent);
+}
+
+.theme-card-name {
+    margin-top: 4px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.theme-card-summary {
+    color: var(--text-3);
+    font-size: 11px;
+    line-height: 1.35;
+}
+
+/* Selector de estilo de panel: la miniatura enseña el estilo con los colores del tema que está activo */
+.panel-styles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 10px;
+    padding: 4px 8px 12px;
+}
+
+.panel-card-preview {
+    display: block;
+    padding: 8px;
+    border-radius: calc(var(--radius-btn) - 2px);
+    background: var(--bg-mid);
+}
+
+.panel-card-sample {
+    display: block;
+    padding: 9px 8px;
+    border-radius: 7px;
+    color: var(--text-1);
+    font-size: 15px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    background: color-mix(in srgb, var(--text-1) 6%, transparent);
+    border: 1px solid color-mix(in srgb, var(--text-1) 14%, transparent);
+}
+
+.panel-card[data-look="tone"] .panel-card-sample {
+    background: var(--panel);
+    border-color: transparent;
+}
+
+.panel-card[data-look="soft"] .panel-card-sample {
+    background: var(--panel);
+    border-color: transparent;
+    box-shadow: 0 6px 14px var(--scrim);
+}
+
+.panel-card[data-look="rows"] .panel-card-sample {
+    background: color-mix(in srgb, var(--panel) 45%, transparent);
+    border-color: transparent;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text-1) 22%, transparent);
+}
+
+.panel-card[data-look="framed"] .panel-card-preview {
+    background: color-mix(in srgb, var(--text-1) 14%, var(--bg-mid));
+}
+
+.panel-card[data-look="framed"] .panel-card-sample {
+    background: var(--panel);
+    border-color: transparent;
+}
+
+.panel-card[data-look="outline"] .panel-card-sample {
+    background: transparent;
+    border-color: color-mix(in srgb, var(--text-1) 40%, transparent);
+}
+
+@media (max-width: 599px) {
+    .theme-gallery {
+        grid-template-columns: repeat(2, 1fr);
+    }
 }
 
 .config-section-title {
@@ -464,6 +716,64 @@
     letter-spacing: 0.04em;
     text-transform: uppercase;
     color: var(--text-3);
+}
+
+.config-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.color-input {
+    width: 36px;
+    height: 26px;
+    padding: 0;
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius-btn);
+    background: none;
+    cursor: pointer;
+}
+
+.range-input {
+    width: 120px;
+    accent-color: var(--accent);
+}
+
+.range-value {
+    min-width: 3.5ch;
+    text-align: right;
+}
+
+/* Panel Stackmat de ajustes: nivel de entrada y estado */
+.stackmat-signal {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.stackmat-meter {
+    width: 90px;
+    height: 8px;
+    border-radius: var(--radius-pill);
+    background: var(--surface-control);
+    overflow: hidden;
+}
+
+.stackmat-meter__fill {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: var(--accent);
+}
+
+.stackmat-state[data-tone="ok"] { color: var(--success); }
+.stackmat-state[data-tone="warn"] { color: var(--state-hold); }
+.stackmat-state[data-tone="error"] { color: var(--danger); }
+
+.config-warn {
+    padding: 0 8px 8px;
+    font-size: 12px;
+    color: var(--warn);
 }
 
 .config-text {
@@ -572,7 +882,7 @@
     flex-direction: column;
     gap: 10px;
     padding: 16px 0;
-    border-bottom: 1px solid rgb(var(--ink-rgb) / 0.06);
+    border-bottom: 1px solid var(--edge-faint);
 }
 
 .data-section:last-of-type {
@@ -681,7 +991,7 @@
 
     background: url("../images/banner.png") center center no-repeat;
     background-size: contain;
-    border-bottom: 1px solid rgb(var(--ink-rgb) / 0.06);
+    border-bottom: 1px solid var(--edge-faint);
 }
 
 /**
@@ -689,7 +999,7 @@
  */
 .donate-title {
     margin: 25px auto 15px;
-    color: white;
+    color: var(--text-1);
 
     font-family: var(--font-display);
     font-size: 32px;

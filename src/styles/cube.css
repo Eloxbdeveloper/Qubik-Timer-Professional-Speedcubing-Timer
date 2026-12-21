@@ -32,19 +32,12 @@
 
     padding: 54px 10px 10px;
     box-sizing: border-box;
-    border-radius: 28px;
+    border-radius: var(--radius-panel);
 
-    background: rgba(255, 255, 255, 0.03);
-    backdrop-filter: blur(12px);
-
-    border: 1px solid rgba(255, 255, 255, 0.06);
-
-    /* Sombreado perimetral y resplandor interno de profundidad */
-    box-shadow:
-        0 0 25px rgba(0, 0, 0, .4),
-        inset 0 0 20px rgba(255, 255, 255, .02);
-
-
+    background: var(--screen-panel-bg);
+    backdrop-filter: var(--screen-panel-blur);
+    box-shadow: var(--screen-panel-shadow);
+    border: 1px solid var(--screen-panel-edge);
 }
 
 .select_visualization {
@@ -58,8 +51,8 @@
 }
 
 .option_select {
-    background-color: rgba(0, 0, 0, 0.8);
-    color: white;
+    background-color: var(--glass-solid);
+    color: var(--text-1);
 }
 
 .aviso-visor {
@@ -68,9 +61,9 @@
     border-radius: 8px;
     text-align: center;
     font-size: 12px;
-    color: rgba(255, 255, 255, 0.8);
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: var(--text-2);
+    background: var(--fill-1);
+    border: 1px solid var(--line-2);
 }
 
 .aviso-local {
@@ -79,9 +72,9 @@
     border-radius: 8px;
     text-align: center;
     font-size: 12px;
-    color: rgba(255, 183, 77, 0.95);
-    background: rgba(255, 152, 0, 0.08);
-    border: 1px solid rgba(255, 183, 77, 0.35);
+    color: var(--warn);
+    background: var(--warn-soft);
+    border: 1px solid var(--warn-line);
 }
 
 .aviso-local-link {
@@ -91,7 +84,7 @@
 }
 
 .aviso-local-link:hover {
-    color: #ffb74d;
+    color: var(--warn);
 }
 
 
@@ -199,42 +192,8 @@
     border-radius: 1px;
 
     box-shadow:
-        inset 0 0 5px rgba(255, 255, 255, .15),
-        0 0 4px rgba(0, 0, 0, .4);
-}
-
-/* --------------------------------------------------------------------------
-   PALETA DE COLORES OFICIALES (COLOR SCHEME REGISTRY)
-   -------------------------------------------------------------------------- */
-
-.white {
-    background-color: white;
-    border: 1px solid #f5f5f5;
-}
-
-.blue {
-    background-color: blue;
-    border: 1px solid blue;
-}
-
-.green {
-    background-color: green;
-    border: 1px solid green;
-}
-
-.yellow {
-    background-color: yellow;
-    border: 1px solid yellow;
-}
-
-.red {
-    background-color: red;
-    border: 1px solid red;
-}
-
-.orange {
-    background-color: orange;
-    border: 1px solid orange;
+        inset 0 0 5px rgb(var(--ink-rgb) / .15),
+        var(--shadow-sticker);
 }
 
 /* ==========================================================================
@@ -254,10 +213,10 @@
     margin: 0;
     padding: 0;
     border-radius: 0;
-    background: #0f0f0f;
+    background: var(--viewer-bg);
 }
 
 /* Fondo del top layer durante la transición de entrada/salida */
 .cubo .cube_image::backdrop {
-    background: #0f0f0f;
+    background: var(--viewer-bg);
 }

@@ -24,10 +24,12 @@
 
     padding: 13px 8px;
 
-    background: var(--nav-bg);
+    background: color-mix(in oklch, var(--frame-bg) calc(var(--frame-on) * 100%), var(--glass-2-bg)); /* con Framed comparte el tono del marco */
+    -webkit-backdrop-filter: blur(var(--glass-blur));
+    backdrop-filter: blur(var(--glass-blur));
 
-    border-right: 1px solid rgb(var(--ink-rgb) / 0.05);
-    box-shadow: 5px 0 20px rgb(var(--shade-rgb) / 0.35);
+    border-right: 1px solid color-mix(in oklch, transparent calc(var(--frame-on) * 100%), var(--edge-faint));
+    box-shadow: var(--shadow-nav);
 
     z-index: 1;
 
@@ -206,7 +208,7 @@
  * Resaltado tipográfico individual al pasar el cursor sobre la opción activa.
  */
 .navbar__item:hover .navbar__label {
-    color: white;
+    color: var(--text-1);
 }
 
 /* ==========================================================================
@@ -234,7 +236,8 @@
  */
 .select_evento,
 .select_modalidad,
-.select_sesiones {
+.select_sesiones,
+.stackmat-select {
     appearance: none;
     -webkit-appearance: none;
     -moz-appearance: none;
@@ -251,7 +254,7 @@
 
     /* Background dual: Imagen SVG + Color sólido de fondo */
     background:
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23eaeaea' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+        var(--select-arrow)
             no-repeat,
         var(--surface-control);
 
@@ -289,7 +292,8 @@
  */
 .select_evento:hover,
 .select_modalidad:hover:not(:disabled),
-.select_sesiones:hover {
+.select_sesiones:hover,
+.stackmat-select:hover {
     border-color: var(--line-2);
 }
 
@@ -299,7 +303,8 @@
  */
 .select_evento option,
 .select_modalidad option,
-.select_sesiones option {
+.select_sesiones option,
+.stackmat-select option {
     background-color: var(--surface-control);
     color: var(--text-1);
 
@@ -308,16 +313,6 @@
     font-weight: 500;
     padding: 8px 10px;
     text-align: left;
-}
-
-/**
- * Optimización de renderizado para navegadores modernos (Chromium / Webkit).
- * Fuerza al motor del navegador a adoptar un esquema de color oscuro nativo para barras de scroll e interfaces internas del tag select.
- */
-.select_evento,
-.select_modalidad,
-.select_sesiones {
-    color-scheme: dark;
 }
 
 /**

@@ -1,14 +1,18 @@
 import { isValidCombo } from "../../domain/constants.js";
 import { ValidationError } from "../../domain/errors.js";
 import { isValidUuid } from "../../utils/uuid.js";
+import { DEFAULT_THEME, validateTheme } from "../../domain/theme.js";
 
 /** Valores por defecto de la configuración de usuario. */
 export const DEFAULT_CONFIG = Object.freeze({
   inspection: false,
   hideTime: false,
   manualInput: false,
+  stackmat: false,
+  stackmatDevice: "",
   visualization: "2D",
   solvesLayout: "grid",
+  theme: DEFAULT_THEME,
 });
 
 /** Valores por defecto de las preferencias de promedios. */
@@ -65,10 +69,17 @@ export class SettingsService {
     if (typeof config.solvesLayout !== "undefined" && !SOLVES_LAYOUT_VALUES.includes(config.solvesLayout)) {
       throw new ValidationError(`Invalid solvesLayout: "${config.solvesLayout}"`);
     }
-    for (const key of ["inspection", "hideTime", "manualInput"]) {
+    if (typeof config.theme !== "undefined") validateTheme(config.theme, "theme");
+    for (const key of ["inspection", "hideTime", "manualInput", "stackmat"]) {
       if (typeof config[key] !== "undefined" && typeof config[key] !== "boolean") {
         throw new ValidationError(`${key} must be a boolean`);
       }
+    }
+    if (typeof config.stackmatDevice !== "undefined" && typeof config.stackmatDevice !== "string") {
+      throw new ValidationError("stackmatDevice must be a string");
+    }
+    if (config.stackmat === true && config.manualInput === true) {
+      throw new ValidationError("stackmat and manualInput cannot both be enabled");
     }
     await this.#repository.set(this.#keys.CONFIG, config);
   }

@@ -63,12 +63,12 @@
 }
 
 .btn--primary:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--accent) 86%, white);
+    background: color-mix(in oklch, var(--accent) 86%, rgb(var(--ink-rgb)));
     border-color: transparent;
 }
 
 .btn--primary:active:not(:disabled) {
-    background: color-mix(in srgb, var(--accent) 78%, black);
+    background: color-mix(in oklch, var(--accent) 78%, rgb(var(--shade-rgb)));
 }
 
 /* Destructivo: relleno sólido, solo para confirmar un borrado. */
@@ -80,7 +80,7 @@
 }
 
 .btn--danger:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--danger-strong) 86%, black);
+    background: color-mix(in oklch, var(--danger-strong) 86%, rgb(var(--shade-rgb)));
     border-color: transparent;
 }
 
@@ -135,7 +135,7 @@
 /* Penalizaciones: el estado activo se tiñe con la señal del cronómetro. */
 .btn--penalty-plus2.is-active {
     color: var(--state-hold);
-    background: color-mix(in srgb, var(--state-hold) 16%, transparent);
+    background: color-mix(in srgb, var(--state-hold) 9%, transparent);
     border-color: color-mix(in srgb, var(--state-hold) 50%, transparent);
 }
 
@@ -219,6 +219,6 @@
 .seg__item.active {
     color: var(--text-1);
     background: rgb(var(--ink-rgb) / 0.12);
-    box-shadow: 0 2px 8px rgb(var(--shade-rgb) / 0.35);
+    box-shadow: var(--shadow-pill);
     font-weight: 600;
 }

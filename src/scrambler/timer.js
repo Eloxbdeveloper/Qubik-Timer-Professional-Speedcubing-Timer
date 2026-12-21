@@ -16,6 +16,7 @@ import { promedios_front } from "../averages/average_render.js";
 import { notacion, scramblePendiente } from "./scrambler_engine.js";
 import { getActiveCombo, getActiveSessionId } from "../sessions/active.js";
 import { getContainer } from "../core/container.js";
+import { getStackmatController } from "./stackmat_controller.js";
 import {
     deleteManualDigitAtCaret,
     formatManualMask,
@@ -50,6 +51,7 @@ let elapsedMs = 0;
 let manualState = false;
 let hideTimeState = false;
 let useInspection = false;
+let stackmatState = false;
 
 // Penalización única de la solve en curso (null | "+2" | "DNF")
 let penalizacion = PENALTY.NONE;
@@ -95,10 +97,12 @@ export async function refreshManualState() {
     // Preserva estados previos para evaluar mutaciones visuales reactivas
     const prevManual = manualState;
     const prevHide = hideTimeState;
+    const prevStackmat = stackmatState;
 
     manualState = config.manualInput === true;
     hideTimeState = config.hideTime === true;
     useInspection = config.inspection === true;
+    stackmatState = config.stackmat === true;
 
     /* =========================================================
     RESET VISUAL STATES
@@ -122,9 +126,12 @@ export async function refreshManualState() {
         }
     }
 
-    // El modo manual se activó en plena solve/inspección: la aborta limpiamente
+    // El modo manual o el Stackmat se activó en plena solve/inspección: la aborta limpiamente
     // (Espacio/touch quedan bloqueados y no habría forma de detenerla).
-    if (prevManual === false && manualState === true && alActivarManual) {
+    const modeChanged =
+        (prevManual === false && manualState === true) ||
+        (prevStackmat === false && stackmatState === true);
+    if (modeChanged && alActivarManual) {
         alActivarManual();
     }
 }
@@ -354,6 +361,10 @@ export function eventosTimer() {
     // pulsaciones válidas (reemplaza al antiguo cerrojo temporal de 950 ms).
     let ignoreNextRelease = false;
     let isArmed = false;
+    // Stackmat: la solve ya terminó / se abortó hasta el próximo reset; último paquete de tiempo en vivo.
+    let stackmatDone = false;
+    let stackmatAborted = false;
+    let stackmatLive = null;
 
     // CONTROL DE DUPLICADOS: Evita la fuga de memoria y la sobreposición destructiva de listeners globales
     if (window.__timerInitialized) {
@@ -586,6 +597,8 @@ export function eventosTimer() {
         if (!corriendo && !enInspeccion) return;
         clearInterval(intervalo);
         clearInterval(intervaloInspeccion);
+        if (stackmatState) stackmatAborted = true;
+        stackmatLive = null;
         corriendo = false;
         enInspeccion = false;
         timerActivo = false;
@@ -605,7 +618,7 @@ export function eventosTimer() {
     alActivarManual = () => {
         if (corriendo || enInspeccion) {
             abortarSolve();
-            showToast("Solve cancelled (manual mode)");
+            showToast("Solve cancelled (input mode changed)");
         }
     };
 
@@ -736,6 +749,73 @@ export function eventosTimer() {
     actualizarBotonesPenalizacionMobile(null);
     actualizarBotonDelete(null);
 
+    /* -------------------------------------------------------
+     STACKMAT: eventos del timer físico → misma UI y mismo guardado que el teclado.
+     El tiempo oficial es el del paquete S; el contador en vivo solo interpola entre paquetes.
+  ------------------------------------------------------- */
+    function pintarStackmatEnVivo() {
+        if (!stackmatLive) return;
+        if (hideTimeState) {
+            cronometro.textContent = "solving";
+            return;
+        }
+        const extra = Math.min(performance.now() - stackmatLive.at, 250);
+        cronometro.textContent = formatMsToTime(stackmatLive.ms + extra);
+    }
+
+    getStackmatController().on((event) => {
+        if (!stackmatState) return;
+        switch (event.type) {
+            case "hands":
+            case "ready":
+                if (stackmatDone || stackmatAborted || corriendo) return;
+                cronometro.style.color =
+                    event.type === "ready" ? "var(--state-ready)" : "var(--danger)";
+                if (event.type === "hands" && !enInspeccion && ocultar_elementos) {
+                    ocultar_elementos.classList.add("activo");
+                }
+                return;
+            case "reset":
+                stackmatDone = false;
+                // Reset con la solve corriendo o la inspección contando: se cancela (no se guarda).
+                if (corriendo || enInspeccion) abortarSolve();
+                stackmatAborted = false;
+                // El reset del timer físico deja el cronómetro en 0.00, como con el teclado al armar.
+                cronometro.style.color = "var(--text-1)";
+                cronometro.textContent = "0.00";
+                actualizarBotonesPenalizacionMobile(null);
+                actualizarBotonDelete(null);
+                if (ocultar_elementos) ocultar_elementos.classList.remove("activo");
+                return;
+            case "running":
+                if (stackmatAborted || stackmatDone) return;
+                if (!corriendo) {
+                    clearInterval(intervaloInspeccion);
+                    enInspeccion = false;
+                    corriendo = true;
+                    timerActivo = true;
+                    cronometro.style.color = "var(--text-1)";
+                    if (ocultar_elementos) ocultar_elementos.classList.add("activo");
+                    intervalo = setInterval(pintarStackmatEnVivo, 30);
+                }
+                stackmatLive = { ms: event.ms, at: performance.now() };
+                pintarStackmatEnVivo();
+                return;
+            case "stopped":
+                if (!corriendo) return;
+                stackmatLive = null;
+                stackmatDone = true;
+                finishSolve(event.ms);
+                return;
+            case "connection":
+                if (!event.connected && (corriendo || enInspeccion)) {
+                    abortarSolve();
+                    showToast("Stackmat disconnected", "error");
+                }
+                return;
+        }
+    });
+
     // Intercepta de raíz el comportamiento nativo de desplazamiento en la pantalla al pulsar la barra espaciadora
     document.addEventListener(
         "keydown",
@@ -761,35 +841,75 @@ export function eventosTimer() {
      MANEJO DEL KEYDOWN (Captura de presiones / Detención e Inspección)
   ------------------------------------------------------- */
 
+    // Cierra la solve en curso con el tiempo dado y la archiva. Lo comparten el teclado/touch
+    // (reloj del navegador) y el Stackmat (tiempo oficial del paquete S).
+    function finishSolve(ms) {
+        clearInterval(intervalo);
+        corriendo = false;
+        timerActivo = false;
+        elapsedMs = ms;
+        inicio = null;
+        cronometro.textContent = formatMsToTime(elapsedMs);
+
+        // Re-despliega de vuelta los elementos difuminados de la UI
+        if (ocultar_elementos) ocultar_elementos.classList.remove("activo");
+
+        // Empaqueta el solve con el shape nuevo y lo persiste (adapter legacy temporal).
+        // Si el scramble aún se está generando, no guardamos para evitar datos corruptos.
+        if (scramblePendiente()) {
+            showToast("Scramble not ready, try again.", "error");
+        } else {
+            guardarSolve(elapsedMs, penalizacion, notacion.value);
+        }
+
+        resetPenalties();
+        menuScramble[0].click(); // Genera automáticamente el nuevo scramble consecutivo
+    }
+
+    // Cuenta regresiva de inspección WCA de 15 s (+2 hasta 17 s, DNF después).
+    function iniciarInspeccion() {
+        enInspeccion = true;
+        timerActivo = true;
+        resetPenalties();
+        let transcurrido = 0;
+        cronometro.textContent = "15";
+        cronometro.style.color = "var(--state-hold)"; // Naranja corporativo de inspección activa
+
+        intervaloInspeccion = setInterval(() => {
+            transcurrido++;
+            let restante = 15 - transcurrido;
+
+            if (restante > 0) {
+                cronometro.textContent = restante;
+            } else if (restante === 0) {
+                // Ventana crítica: Excedió los 15 segundos -> Aplica penalización reglamentaria +2 segundos
+                penalizacion = PENALTY.PLUS_TWO;
+                cronometro.textContent = "+2";
+                cronometro.style.color = "var(--state-penalty)";
+            } else if (restante === -1) {
+                cronometro.textContent = "+2";
+            } else {
+                // Superó el umbral límite de la ventana de inspección de 17s total -> El solve se declara DNF
+                clearInterval(intervaloInspeccion);
+                penalizacion = PENALTY.DNF;
+                cronometro.textContent = "DNF";
+                cronometro.style.color = "var(--danger)";
+            }
+        }, 1000);
+    }
+
     // Funcion compartida: logica de presion (teclado Space + touch)
     function handlePress(e) {
         if (e && e.preventDefault) e.preventDefault();
+        // Con Stackmat el tiempo lo da el timer físico; Espacio/toque solo sirven para arrancar la inspección.
+        if (stackmatState && (!useInspection || corriendo || enInspeccion)) return;
 
         // CASO 1: El cronometro esta corriendo -> SE DETIENE EL SOLVE DE FORMA INMEDIATA Y SE ARCHIVA
         if (corriendo) {
-            clearInterval(intervalo);
-            corriendo = false;
-            timerActivo = false;
             presionado = false;
 
             // Captura matemática de precisión temporal absoluta (ms nativos)
-            elapsedMs = Date.now() - inicio;
-            inicio = null;
-            cronometro.textContent = formatMsToTime(elapsedMs);
-
-            // Re-despliega de vuelta los elementos difuminados de la UI
-            if (ocultar_elementos) ocultar_elementos.classList.remove("activo");
-
-            // Empaqueta el solve con el shape nuevo y lo persiste (adapter legacy temporal).
-            // Si el scramble aún se está generando, no guardamos para evitar datos corruptos.
-            if (scramblePendiente()) {
-                showToast("Scramble not ready, try again.", "error");
-            } else {
-                guardarSolve(elapsedMs, penalizacion, notacion.value);
-            }
-
-            resetPenalties();
-            menuScramble[0].click(); // Genera automáticamente el nuevo scramble consecutivo
+            finishSolve(Date.now() - inicio);
 
             // Marca la liberación de ESTA pulsación como la única a descartar:
             // evita que su keyup/touchend lance el siguiente solve, sin castigar
@@ -1028,6 +1148,7 @@ export function eventosTimer() {
 
     // Funcion compartida: logica de liberacion (teclado Space + touch)
     function handleRelease() {
+        if (stackmatState && !useInspection) return;
         // Consume la guarda de la interacción que detuvo el solve: su liberación
         // se descarta por completo y no puede iniciar un solve nuevo.
         if (ignoreNextRelease) {
@@ -1072,34 +1193,7 @@ export function eventosTimer() {
 
             // Opción A: Inicializa la cuenta regresiva estricta de 15 segundos de la WCA
             if (useInspection) {
-                enInspeccion = true;
-                timerActivo = true;
-                resetPenalties();
-                let transcurrido = 0;
-                cronometro.textContent = "15";
-                cronometro.style.color = "var(--state-hold)"; // Naranja corporativo de inspección activa
-
-                intervaloInspeccion = setInterval(() => {
-                    transcurrido++;
-                    let restante = 15 - transcurrido;
-
-                    if (restante > 0) {
-                        cronometro.textContent = restante;
-                    } else if (restante === 0) {
-                        // Ventana crítica: Excedió los 15 segundos -> Aplica penalización reglamentaria +2 segundos
-                        penalizacion = PENALTY.PLUS_TWO;
-                        cronometro.textContent = "+2";
-                        cronometro.style.color = "var(--state-penalty)";
-                    } else if (restante === -1) {
-                        cronometro.textContent = "+2";
-                    } else {
-                        // Superó el umbral límite de la ventana de inspección de 17s total -> El solve se declara DNF
-                        clearInterval(intervaloInspeccion);
-                        penalizacion = PENALTY.DNF;
-                        cronometro.textContent = "DNF";
-                        cronometro.style.color = "var(--danger)";
-                    }
-                }, 1000);
+                iniciarInspeccion();
 
                 // Opción B: Disparo limpio directo tradicional (Arranque instantáneo sin inspección previa)
             } else {

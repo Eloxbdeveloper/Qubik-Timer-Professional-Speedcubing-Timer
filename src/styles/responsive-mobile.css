@@ -4,6 +4,7 @@
 
 .hamburger-btn {
     display: none;
+    color: var(--text-2);
 }
 
 .stats-inline {
@@ -704,7 +705,7 @@
     .mobile-penalties .btn2.active-plus2 {
         color: var(--state-hold);
         border-color: color-mix(in srgb, var(--state-hold) 50%, transparent);
-        background: color-mix(in srgb, var(--state-hold) 16%, transparent);
+        background: color-mix(in srgb, var(--state-hold) 9%, transparent);
     }
 
     .mobile-penalties .btn2.active-dnf {
@@ -886,7 +887,7 @@
         font-family: var(--font-display);
         font-size: clamp(11px, 1.8vmin, 13px);
         font-weight: 600;
-        color: rgb(var(--ink-rgb) / 0.65);
+        color: rgb(var(--ink-rgb) / 0.78);
         text-transform: uppercase;
         text-align: center;
         letter-spacing: 0.6px;
@@ -979,8 +980,8 @@
         padding: 0;
         /* Fondo mucho mas oscuro y semiopaco: oculta el cubo de detras y
            mejora el contraste de los textos blancos del sheet */
-        background: var(--glass-2-bg);
-        border: 1px solid rgb(var(--ink-rgb) / 0.08);
+        background: color-mix(in oklch, var(--panel) calc(80% + 20% * var(--dialog-solid)), transparent);
+        border: 1px solid var(--edge);
     }
 
     /* Handle visual del sheet B */
@@ -1759,5 +1760,19 @@
     /* El botón de menú flotante no debe quedar encima de la hoja abierta */
     body:has(.fila_front.open) .hamburger-btn {
         display: none;
+    }
+}
+
+/* Estilo Framed en tablet y móvil: la barra es un cajón, así que la hoja ocupa toda la pantalla dentro del marco (más fino en teléfono) */
+@media screen and (max-width: 1000px) {
+    .contenedor::before {
+        left: calc(var(--frame-inset) * 1px);
+    }
+}
+
+@media screen and (max-width: 650px) {
+    .contenedor::before {
+        inset: calc(var(--frame-inset) * 0.75px);
+        border-radius: calc(12px * var(--radius-scale));
     }
 }

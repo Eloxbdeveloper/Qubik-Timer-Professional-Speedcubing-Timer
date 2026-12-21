@@ -22,12 +22,11 @@
     width: var(--panel-width, 94%);
     height: 70%;
 
-    border-radius: 28px;
-    background: rgb(var(--ink-rgb) / .04);
-    backdrop-filter: blur(14px);
-
-    border: 1px solid rgb(var(--ink-rgb) / .05);
-    box-shadow: 0 0 25px rgb(var(--shade-rgb) / .35);
+    border-radius: var(--radius-panel);
+    background: var(--screen-panel-bg);
+    backdrop-filter: var(--screen-panel-blur);
+    box-shadow: var(--screen-panel-shadow);
+    border: 1px solid var(--screen-panel-edge);
 }
 
 /* --------------------------------------------------------------------------
@@ -41,7 +40,7 @@
 
     padding-bottom: 8px;
     margin-bottom: 4px;
-    border-bottom: 1px solid rgb(var(--ink-rgb) / 0.05);
+    border-bottom: 1px solid var(--edge-faint);
     flex-shrink: 0;
 }
 
@@ -107,7 +106,7 @@
     margin-top: 4px;
     padding-top: 8px;
     padding-bottom: 2px;
-    border-top: 1px solid rgb(var(--ink-rgb) / 0.05);
+    border-top: 1px solid var(--edge-faint);
     flex-shrink: 0;
 
     font-family: "Oxanium", "Inter", sans-serif;
@@ -206,20 +205,20 @@
     min-height: 58px;
     box-sizing: border-box;
 
-    background: var(--fill-1);
-    border: 1px solid var(--line-1);
+    background: var(--row-bg);
+    border: 1px solid var(--edge);
     border-radius: 14px;
 
     transition: background var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
 }
 
 .data:hover {
-    background: var(--fill-2);
-    border-color: var(--line-2);
+    background: var(--row-bg-hover);
+    border-color: var(--edge-hover);
 }
 
 .data:has(.data__open:active) {
-    background: var(--fill-3);
+    background: var(--row-bg-active);
 }
 
 .data__open {
@@ -263,17 +262,17 @@
 
 /* Mejor single de la sesión: siempre en verde (el color de éxito de la app) */
 .data--best {
-    background: color-mix(in srgb, var(--success) 12%, transparent);
-    border-color: color-mix(in srgb, var(--success) 50%, transparent);
+    background: color-mix(in srgb, var(--pb) 12%, transparent);
+    border-color: color-mix(in srgb, var(--pb) 50%, transparent);
 }
 
 .data--best:hover {
-    background: color-mix(in srgb, var(--success) 18%, transparent);
-    border-color: color-mix(in srgb, var(--success) 65%, transparent);
+    background: color-mix(in srgb, var(--pb) 18%, transparent);
+    border-color: color-mix(in srgb, var(--pb) 65%, transparent);
 }
 
 .data--best .tiempo {
-    color: var(--success);
+    color: var(--pb);
 }
 
 /* Top 3 en "Best to Worst": oro, plata y bronce (el oro sustituye al verde del mejor) */
@@ -446,11 +445,12 @@
     width: var(--panel-width, 94%);
     height: 100%;
 
-    border-radius: 28px;
-    background: rgb(var(--ink-rgb) / .03);
-    border: 1px solid rgb(var(--ink-rgb) / .05);
+    border-radius: var(--radius-panel);
+    background: var(--screen-panel-bg);
+    border: 1px solid var(--screen-panel-edge);
 
-    backdrop-filter: blur(12px);
+    backdrop-filter: var(--screen-panel-blur);
+    box-shadow: var(--screen-panel-shadow);
     user-select: none;
     outline: none;
 }
@@ -495,7 +495,7 @@
     border-radius: 24px;
 
     background: rgb(var(--ink-rgb) / .035);
-    border: 1px solid rgb(var(--ink-rgb) / .05);
+    border: 1px solid var(--edge-faint);
 
     cursor: pointer;
     transition: .2s ease;
@@ -503,7 +503,7 @@
 
 .promedios_ao5:hover {
     background: rgb(var(--ink-rgb) / .06);
-    border-color: rgb(var(--ink-rgb) / .1);
+    border-color: var(--edge);
 }
 
 .promedios_ao5:active {

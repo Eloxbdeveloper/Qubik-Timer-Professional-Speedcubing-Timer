@@ -1,0 +1,55 @@
+/* ==========================================================================
+   PRESETS DE TEMA
+   Cada preset solo redefine variables de tokens.css; ningún otro CSS cambia
+   por tema. El tema oscuro es :root (tokens.css). Para añadir un tema, copiar
+   un bloque, cambiar el nombre y registrar el preset en src/domain/theme.js.
+   ========================================================================== */
+
+[data-theme="light"] {
+    color-scheme: light;
+
+    /* Neutros: tinta azulada oscura sobre papel ligeramente cálido (sin blanco ni negro puros) */
+    --ink-rgb: 21 24 29;
+    --shade-rgb: 21 24 29;
+
+    --bg-mid: #f3f3f0;
+    --bg-lift: 35%;
+    --bg-sink: 5%;
+
+    --text-1: #15181d;
+
+    --accent: #0b5fd6;
+    --accent-ink: #ffffff;
+
+    --danger: #c2332b;
+    --danger-strong: #c2332b;
+    --danger-ink: #ffffff;
+
+    --success: #0f622d; /* 4.5:1 como mejor tiempo sobre la tarjeta verde y como media sobre el degradado */
+    --medal-gold: #856300;
+    --medal-silver: #5f6975;
+    --medal-bronze: #9a5a26;
+
+    --state-hold: #964f00;
+    --state-penalty: #b83a0f;
+    --warn: #8a5300;
+
+    /* Vidrio: el panel claro es blanco; el desenfoque se mantiene */
+    --panel: #ffffff;
+    --edge-alpha: 0.12;
+    --edge-hover-alpha: 0.26;
+    --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%2315181d' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    --glass-shadow: 0 calc(24px * var(--shadow-scale)) calc(48px * var(--shadow-scale)) rgb(var(--shade-rgb) / calc(0.18 * var(--shadow-scale)));
+    --panel-elevation-alpha: 0.14;
+    --dialog-floor: 80%; /* el texto oscuro sobre vidrio claro necesita más cuerpo */
+    --scrim-glass: 0.2;
+    --scrim-solid: 0.45;
+
+    --line-1: rgb(var(--ink-rgb) / 0.12);
+    --line-2: rgb(var(--ink-rgb) / 0.26);
+    --fill-1: rgb(var(--ink-rgb) / 0.05);
+    --fill-2: rgb(var(--ink-rgb) / 0.09);
+    --fill-3: rgb(var(--ink-rgb) / 0.14);
+
+    --viewer-bg: var(--bg-mid);
+}

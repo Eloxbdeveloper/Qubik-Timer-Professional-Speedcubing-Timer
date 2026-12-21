@@ -20,12 +20,55 @@
     color: var(--text-1);
 
     font-size: 115px;
+    zoom: var(--timer-scale);
     font-weight: 200;
     
-    font-family: 'Oxanium', sans-serif;
+    font-family: var(--timer-font);
     
     position: relative;
     z-index: 2; 
+}
+
+/**
+ * Estado del Stackmat bajo el cronómetro. Posición absoluta dentro de .scramble-menu: no mueve el layout.
+ * Es un botón solo cuando el audio está suspendido (clic para activar).
+ */
+.stackmat-status {
+    position: absolute;
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: min(90vw, 360px);
+    z-index: 2;
+
+    margin: 0;
+    padding: 2px 10px;
+    border: 0;
+    background: none;
+
+    font-family: var(--font-display);
+    font-size: 14px;
+    letter-spacing: 0.03em;
+    text-align: center;
+    color: var(--text-3);
+    cursor: default;
+}
+
+.stackmat-status[hidden] {
+    display: none;
+}
+
+.stackmat-status:not(:disabled) {
+    cursor: pointer;
+    text-decoration: underline;
+}
+
+.stackmat-status[data-tone="ok"] { color: var(--success); }
+.stackmat-status[data-tone="warn"] { color: var(--state-hold); }
+.stackmat-status[data-tone="error"] { color: var(--danger); }
+
+/* Decimales en fuente pequeña (los envuelve src/utils/timer_decimals.js cuando el usuario lo activa) */
+.time__dec {
+    font-size: calc(1em * var(--timer-decimals-scale));
 }
 
 /* ==========================================================================
@@ -72,12 +115,12 @@
     text-align: center;
     outline: none;
 
-    backdrop-filter: blur(10px);
+    backdrop-filter: blur(var(--glass-blur));
 
     /* Sistema premium de sombreado multicapa */
     box-shadow:
-        0 0 25px rgb(var(--shade-rgb) / .55),
-        0 0 18px rgb(var(--ink-rgb) / 0.08),
+        var(--shadow-glow),
+        var(--shadow-glow-soft),
         inset 0 0 12px rgb(var(--ink-rgb) / 0.03);
 
     transition: 0.2s ease;
@@ -183,8 +226,8 @@
     font-weight: 500;
     letter-spacing: 0.04em;
 
-    backdrop-filter: blur(12px);
-    box-shadow: 0 0 25px rgb(var(--shade-rgb) / 0.55);
+    backdrop-filter: blur(var(--glass-blur));
+    box-shadow: var(--shadow-glow);
 
     opacity: 0;
     pointer-events: none;

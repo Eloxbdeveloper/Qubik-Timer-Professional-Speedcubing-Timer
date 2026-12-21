@@ -316,6 +316,15 @@ export async function scrambler(combo) {
     await flow.solicitar(combo);
 }
 
+// Los visores leen la paleta de pegatinas al crear el puzzle: al cambiarla se recrea el principal.
+document.addEventListener("qubik:stickers", () => {
+    globalThis.__qubikRecolor3D?.(globalThis.__qubikCube3D); // el cubo 3D ya cargado conserva sus materiales
+    const puzzle = twistyPlayer?.getAttribute("puzzle");
+    if (!puzzle) return;
+    twistyPlayer.puzzle = "auto"; // fuerza un puzzle distinto para que el modelo se reconstruya
+    setTimeout(() => (twistyPlayer.puzzle = puzzle), 0);
+});
+
 // ESCUCHADOR EN TIEMPO REAL: Solo actúa si el input NO está en readonly (es decir, cuando le diste a editar)
 if (notacion && twistyPlayer) {
     notacion.addEventListener("input", () => {

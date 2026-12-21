@@ -67,6 +67,7 @@
     />
 
     <link rel="icon" href="./src/images/icon.png" type="image/png" />
+    <script src="./src/theme-boot.js"></script>
     <link rel="stylesheet" href="./src/styles/main.css" />
     <link rel="manifest" href="manifest.json" />
 
@@ -106,7 +107,7 @@
             y1="20"
             x2="85"
             y2="20"
-            stroke="#d0d0d0"
+            stroke="currentColor"
             stroke-width="8"
             stroke-linecap="round"
           ></line>
@@ -116,7 +117,7 @@
             y1="40"
             x2="85"
             y2="40"
-            stroke="#d0d0d0"
+            stroke="currentColor"
             stroke-width="8"
             stroke-linecap="round"
           ></line>
@@ -126,7 +127,7 @@
             y1="60"
             x2="85"
             y2="60"
-            stroke="#d0d0d0"
+            stroke="currentColor"
             stroke-width="8"
             stroke-linecap="round"
           ></line>
@@ -336,6 +337,7 @@
         </div>
 
         <p class="time">0.00</p>
+        <button type="button" class="stackmat-status" role="status" hidden></button>
         <div class="manually-group">
           <input
             type="text"

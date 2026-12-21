@@ -6,6 +6,17 @@ import {
 } from "../scrambler/timer.js";
 import { getContainer } from "../core/container.js";
 import { createSegmented } from "../utils/segmented.js";
+import { applyTheme } from "../utils/theme.js";
+import { createColorEditor } from "./appearance_editor.js";
+import { createTimerEditor } from "./timer_editor.js";
+import { createStyleEditor } from "./style_editor.js";
+import { createBackgroundEditor } from "./background_editor.js";
+import { createStickersEditor } from "./stickers_editor.js";
+import { createStackmatPanel } from "./stackmat_panel.js";
+import { getStackmatController } from "../scrambler/stackmat_controller.js";
+import { createThemeFileEditor } from "./theme_file_editor.js";
+import { DEFAULT_THEME } from "../domain/theme.js";
+import { createThemesGallery } from "./themes_gallery.js";
 
 // Referencias a los contenedores interactivos globales del DOM para alternar interfaces
 const manually_times = document.querySelector(".manually_times");
@@ -37,7 +48,7 @@ export function createConfigOverlay() {
 
     // Tarjeta contenedora de las opciones
     const card = document.createElement("div");
-    card.classList.add("config-card");
+    card.classList.add("config-card", "config-card--settings");
 
     // Botón de cierre superior derecho del modal
     const btnClose = document.createElement("button");
@@ -52,11 +63,23 @@ export function createConfigOverlay() {
     card.appendChild(btnClose);
     card.appendChild(title);
 
-    // Zona con scroll propio: aloja las filas de configuracion sin deformar
-    // el modal y solo se desplaza cuando el contenido no cabe en el viewport
+    // Cuerpo en dos columnas: categorias a la izquierda, filas de la categoria activa
+    // a la derecha. La zona de filas tiene scroll propio y el modal mantiene su tamano.
+    const body = document.createElement("div");
+    body.classList.add("config-body");
+    const nav = document.createElement("nav");
+    nav.classList.add("config-nav");
+    nav.setAttribute("aria-label", "Settings sections");
     const scroll = document.createElement("div");
     scroll.classList.add("config-scroll");
-    card.appendChild(scroll);
+    body.append(nav, scroll);
+    card.appendChild(body);
+
+    // Libera la suscripción del panel Stackmat al cerrar el modal
+    let destroyStackmatPanel = () => {};
+
+    // Filas de cada categoria; se montan en `scroll` al elegirla
+    const sections = { general: [], themes: [], colors: [], style: [], timer: [], stickers: [], visual: [] };
 
     // Mapeo estructural de opciones vinculado directamente con las claves de configuración
     const items = [
@@ -67,10 +90,6 @@ export function createConfigOverlay() {
         {
             text: "The time is not displayed during the solution.",
             configuration: "ocultarTiempo",
-        },
-        {
-            text: "Enter the times manually (for stackmat)",
-            configuration: "ingresoManual",
         },
         {
             text: "Report errors or inconsistencies",
@@ -154,7 +173,7 @@ export function createConfigOverlay() {
             });
         }
 
-        scroll.appendChild(item);
+        sections.general.push(item);
     });
 
     // Sección Visual: vista del cubo (2D/3D). Delega en el switch principal, que
@@ -162,7 +181,7 @@ export function createConfigOverlay() {
     const visualTitle = document.createElement("div");
     visualTitle.classList.add("config-section-title");
     visualTitle.textContent = "Visual";
-    scroll.appendChild(visualTitle);
+    sections.visual.push(visualTitle);
 
     const viewItem = document.createElement("div");
     viewItem.classList.add("config-item");
@@ -171,7 +190,7 @@ export function createConfigOverlay() {
     viewText.textContent = "Cube view";
     const viewSeg = createSegmented(["2D", "3D"], { label: "Cube view" });
     viewItem.append(viewText, viewSeg);
-    scroll.appendChild(viewItem);
+    sections.visual.push(viewItem);
 
     const mainSwitch = document.querySelector(".select_visualization");
     configPromise.then((config) => {
@@ -191,7 +210,7 @@ export function createConfigOverlay() {
     layoutText.textContent = "Times layout";
     const layoutSeg = createSegmented(["Grid", "List"], { label: "Times layout" });
     layoutItem.append(layoutText, layoutSeg);
-    scroll.appendChild(layoutItem);
+    sections.visual.push(layoutItem);
 
     configPromise.then((config) => {
         layoutSeg.value = config.solvesLayout === "list" ? "List" : "Grid";
@@ -203,11 +222,152 @@ export function createConfigOverlay() {
         await getContainer().settingsService.setConfig({ ...config, solvesLayout });
     });
 
+    // Reset: vuelve al tema por defecto (Dark, sin ajustes)
+    const resetItem = document.createElement("div");
+    resetItem.classList.add("config-item");
+    const resetText = document.createElement("span");
+    resetText.classList.add("config-text");
+    resetText.textContent = "Reset appearance";
+    const resetBtn = document.createElement("button");
+    resetBtn.type = "button";
+    resetBtn.classList.add("btn", "btn--sm");
+    resetBtn.textContent = "Reset";
+    resetItem.append(resetText, resetBtn);
+
+    // Estado del tema en edición. `live` aplica sin guardar (mientras se arrastra un
+    // selector de color); `save` aplica y persiste.
+    let theme = { preset: DEFAULT_THEME.preset, overrides: {} };
+    const editorApi = {
+        getOverrides: () => theme.overrides,
+        getTheme: () => theme,
+        onReplace: (next) => save(next),
+        onLive: (vars) => {
+            theme = { ...theme, overrides: { ...theme.overrides, ...vars } };
+            applyTheme(theme);
+        },
+        onCommit: () => save(theme),
+        onReset: (names) => {
+            const overrides = { ...theme.overrides };
+            for (const name of names) delete overrides[name];
+            save({ ...theme, overrides });
+        },
+    };
+    const colorEditor = createColorEditor(editorApi);
+    const timerEditor = createTimerEditor(editorApi);
+    const styleEditor = createStyleEditor(editorApi);
+    const backgroundEditor = createBackgroundEditor(editorApi);
+    const stickersEditor = createStickersEditor(editorApi);
+    const themeFileEditor = createThemeFileEditor(editorApi);
+    const gallery = createThemesGallery(editorApi);
+    const editor = { refresh: () => { gallery.refresh(); colorEditor.refresh(); timerEditor.refresh(); styleEditor.refresh(); backgroundEditor.refresh(); stickersEditor.refresh(); } };
+    sections.themes.push(...gallery.nodes, resetItem, ...themeFileEditor.nodes);
+    sections.colors.push(...colorEditor.nodes);
+    sections.style.push(...styleEditor.nodes, ...sections.visual, ...backgroundEditor.nodes);
+    // Entrada de tiempos: teclado/toque, Stackmat o manual (excluyentes). Cambiar el modo es un gesto del
+    // usuario, así que aquí se puede pedir el micrófono.
+    const stackmat = getStackmatController();
+    const INPUT_MODES = { Keyboard: "keyboard", Stackmat: "stackmat", Manual: "manual" };
+    let stackmatDevice = "";
+    const inputTitle = document.createElement("div");
+    inputTitle.classList.add("config-section-title");
+    inputTitle.textContent = "Input";
+    const inputSeg = createSegmented(Object.keys(INPUT_MODES), { label: "Time input" });
+    const inputRow = document.createElement("div");
+    inputRow.classList.add("config-item", "config-item--stack");
+    const inputText = document.createElement("span");
+    inputText.classList.add("config-text");
+    inputText.textContent = "How times are entered";
+    inputRow.append(inputText, inputSeg);
+    const stackmatPanel = createStackmatPanel({
+        controller: stackmat,
+        getDevice: () => stackmatDevice,
+        onDeviceChange: async (deviceId) => {
+            stackmatDevice = deviceId;
+            const config = await getContainer().settingsService.getConfig();
+            await getContainer().settingsService.setConfig({ ...config, stackmatDevice: deviceId });
+            await stackmat.enable(deviceId);
+            stackmatPanel.refresh();
+        },
+    });
+    stackmatPanel.setVisible(false);
+    destroyStackmatPanel = stackmatPanel.destroy;
+    configPromise.then((config) => {
+        stackmatDevice = config.stackmatDevice ?? "";
+        const mode = config.stackmat ? "Stackmat" : config.manualInput ? "Manual" : "Keyboard";
+        inputSeg.value = mode;
+        stackmatPanel.setVisible(mode === "Stackmat");
+        if (mode === "Stackmat") stackmatPanel.refresh();
+    });
+    inputSeg.addEventListener("change", async () => {
+        const mode = INPUT_MODES[inputSeg.value];
+        const config = await getContainer().settingsService.getConfig();
+        await getContainer().settingsService.setConfig({
+            ...config,
+            manualInput: mode === "manual",
+            stackmat: mode === "stackmat",
+        });
+        toggleManualUI(mode === "manual");
+        if (mode === "manual") notifyManualActive();
+        stackmatPanel.setVisible(mode === "stackmat");
+        if (mode === "stackmat") {
+            await stackmat.enable(stackmatDevice);
+            stackmatPanel.refresh();
+        } else {
+            await stackmat.disable();
+        }
+        await refreshManualState();
+    });
+    sections.timer.push(inputTitle, inputRow, ...stackmatPanel.nodes, ...timerEditor.nodes);
+    sections.stickers.push(...stickersEditor.nodes);
+
+    const categories = [
+        ["general", "General"],
+        ["timer", "Timer"],
+        ["themes", "Themes"],
+        ["colors", "Colors"],
+        ["style", "Style"],
+        ["stickers", "Stickers"],
+    ];
+    const navButtons = categories.map(([id, label]) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.classList.add("config-nav-item");
+        btn.textContent = label;
+        btn.addEventListener("click", () => showSection(id));
+        nav.appendChild(btn);
+        return [id, btn];
+    });
+    function showSection(id) {
+        scroll.replaceChildren(...sections[id]);
+        scroll.scrollTop = 0;
+        for (const [key, btn] of navButtons) {
+            if (key === id) btn.setAttribute("aria-current", "true");
+            else btn.removeAttribute("aria-current");
+        }
+    }
+    showSection("general");
+
+    const save = async (next) => {
+        theme = next;
+        applyTheme(theme);
+        editor.refresh();
+        const config = await getContainer().settingsService.getConfig();
+        await getContainer().settingsService.setConfig({ ...config, theme });
+    };
+    configPromise.then((config) => {
+        theme = { preset: config.theme.preset, overrides: { ...config.theme.overrides } };
+        editor.refresh();
+    });
+    resetBtn.addEventListener("click", () => {
+        save({ preset: DEFAULT_THEME.preset, overrides: {} });
+    });
+
     overlay.appendChild(card);
     contenedor.appendChild(overlay);
 
     overlay.addEventListener("click", (e) => {
         if (e.target === overlay) {
+            destroyStackmatPanel();
             overlay.remove();
             refocusManualInput();
         }
@@ -215,6 +375,7 @@ export function createConfigOverlay() {
     });
     // Destructor del modal: Remueve el árbol de nodos completo para evitar fugas de memoria (Memory Leaks)
     btnClose.addEventListener("click", () => {
+        destroyStackmatPanel();
         overlay.remove();
         refocusManualInput();
     });
