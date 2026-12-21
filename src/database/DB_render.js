@@ -5,7 +5,6 @@ import { formatTime, formatAverageTime } from "../utils/solve_format.js";
 import { crearCard } from "./cards_render.js";
 import { promedios_front } from "../averages/average_render.js";
 import { getSessionStatsCache } from "../averages/session_stats_cache.js";
-import { mostrarModalConfirmacion } from "./confirm_modal.js";
 
 /*
   Referencias principales del DOM:
@@ -59,7 +58,7 @@ function initToolbarAndFooter() {
     // Botón para alternar ordenamiento (Normal / Mejor a Peor)
     sortToggleBtn = document.createElement("button");
     sortToggleBtn.type = "button";
-    sortToggleBtn.classList.add("solves_tool_btn", "btn_sort");
+    sortToggleBtn.classList.add("btn", "btn--sm", "solves_tool_btn", "btn_sort");
     sortToggleBtn.title = "Sort: Most Recent First";
     sortToggleBtn.setAttribute(
         "aria-label",
@@ -72,7 +71,10 @@ function initToolbarAndFooter() {
         <span class="sort_label">Most Recent</span>
     `;
 
-    sortToggleBtn.addEventListener("click", () => {
+    sortToggleBtn.addEventListener("click", (e) => {
+        // updateSortButtonUI reemplaza el contenido del botón: sin esto el clic llega
+        // al handler global con un target ya desconectado y cierra la hoja inferior.
+        e.stopPropagation();
         sortOrder = sortOrder === "default" ? "best" : "default";
         updateSortButtonUI();
         renderInitialWindow();
@@ -179,19 +181,13 @@ export function updateSolvesFooter() {
 
 /**
  * Obtiene y procesa los solves de la sesión aplicando el ordenamiento y el filtro de búsqueda activos.
- * Cada solve devuelto incluye su propiedad `_globalIdx` correspondiente a su número original en la sesión (1-based).
- * @returns {Array<{ solve: import("../domain/entities/solve.js").Solve, globalIdx: number }>}
+ * @returns {Array<{ solve: import("../domain/entities/solve.js").Solve }>}
  */
 function getProcessedSolves() {
     const cache = getSessionStatsCache();
     const rawSolves = cache.solvesNewestFirst; // newest-first
-    const totalCount = cache.count;
 
-    // Asignar el índice global (1-based, oldest=1) a cada solve
-    let list = rawSolves.map((solve, idx) => ({
-        solve,
-        globalIdx: totalCount - idx,
-    }));
+    let list = rawSolves.map((solve) => ({ solve }));
 
     // Filtrar por número principal si hay búsqueda
     if (searchQuery) {
@@ -236,158 +232,129 @@ function getProcessedSolves() {
   Crea los nodos HTML de una fila del historial y devuelve el elemento raíz.
   Registra un pintor para actualizar la fila tras cambios de penalización.
 */
-function createRow(globalIdx, solve) {
+function createRow(solve) {
     if (archivador) archivador.classList.remove("vacio");
 
+    // Cada solve es una celda del grid: el botón principal abre el modal del tiempo
+    // (+2, DNF y borrado también viven ahí). En desktop, al pasar el mouse aparecen
+    // atajos de +2 y DNF; son hermanos del botón principal, no hijos (no se anidan botones).
     const data = document.createElement("DIV");
-    const record = document.createElement("DIV");
-    const indice = document.createElement("SPAN");
+    const open = document.createElement("BUTTON");
     const time = document.createElement("SPAN");
-    const btns = document.createElement("DIV");
-    const btn1 = document.createElement("BUTTON"); // +2
-    const btn2 = document.createElement("BUTTON"); // DNF
-    const btn3 = document.createElement("BUTTON"); // Delete
+    const actions = document.createElement("DIV");
 
     data.classList.add("data");
     data.dataset.solveId = solve.id;
-    record.classList.add("record");
-    indice.classList.add("indice");
+    open.type = "button";
+    open.classList.add("data__open");
     time.classList.add("tiempo");
-    btns.classList.add("btns");
+    actions.classList.add("data__actions");
 
-    btn1.classList.add("mini_btn", "masdos");
-    btn2.classList.add("mini_btn", "dnf");
-    btn3.classList.add("mini_btn", "delete");
-
-    btns.appendChild(btn1);
-    btns.appendChild(btn2);
-    btns.appendChild(btn3);
-
-    record.appendChild(indice);
-    record.appendChild(time);
-
-    data.appendChild(record);
-    data.appendChild(btns);
-
-    btn1.textContent = "+2";
-    btn2.textContent = "DNF";
-    btn3.textContent = "X";
-
-    indice.textContent = globalIdx + ".  ";
+    open.append(time);
+    data.append(open, actions);
 
     let currentSolve = solve;
+
+    const quickButtons = [
+        [PENALTY.PLUS_TWO, "+2"],
+        [PENALTY.DNF, "DNF"],
+    ].map(([penalty, label]) => {
+        const btn = document.createElement("BUTTON");
+        btn.type = "button";
+        btn.classList.add("data__act");
+        btn.textContent = label;
+        btn.addEventListener("click", async () => {
+            const next =
+                currentSolve.penalty.value === penalty ? PENALTY.NONE : penalty;
+            await getContainer().solveService.updatePenalty(currentSolve.id, next);
+            getSessionStatsCache().updatePenalty(currentSolve.id, next);
+            // En orden "best" un cambio de penalización reordena la lista.
+            if (sortOrder === "best") renderInitialWindow();
+            else repaintSolveRow(currentSolve.id);
+            await promedios_front();
+        });
+        actions.append(btn);
+        return [penalty, btn];
+    });
 
     const pintar = () => {
         const fresh = getSessionStatsCache().getById(currentSolve.id);
         if (fresh) {
             currentSolve = fresh;
         }
-        const penaltyActual = currentSolve.penalty.value;
-        if (penaltyActual === PENALTY.DNF) {
-            time.textContent = "DNF";
-            time.style.color = "red";
-            btn2.style.color = "red";
-            btn1.style.color = "";
-        } else if (penaltyActual === PENALTY.PLUS_TWO) {
-            time.textContent = formatTime(currentSolve.timeMs + PLUS_TWO_MS);
-            time.style.color = "orange";
-            btn1.style.color = "orange";
-            btn2.style.color = "";
-        } else {
-            time.textContent = formatTime(currentSolve.timeMs);
-            time.style.color = "";
-            btn1.style.color = "";
-            btn2.style.color = "";
+        paintSolveTime(time, currentSolve);
+        for (const [penalty, btn] of quickButtons) {
+            const on = currentSolve.penalty.value === penalty;
+            btn.classList.toggle("is-on", on);
+            btn.setAttribute("aria-pressed", String(on));
         }
+        applyHighlights();
         updateSolvesFooter();
     };
     pintar();
 
     rowPainters.set(currentSolve.id, pintar);
 
-    btn3.addEventListener("click", (e) => {
-        e.stopPropagation();
-        mostrarModalConfirmacion({
-            detalle: time.textContent,
-            onConfirm: async () => {
-                const cache = getSessionStatsCache();
-                const wasLastSolve =
-                    cache.solvesNewestFirst[0]?.id === currentSolve.id;
-                await getContainer().solveService.deleteSolve(currentSolve.id);
-                await refreshSolveList();
-                if (wasLastSolve) {
-                    const crono = document.querySelector(".time");
-                    const btnDel = document.querySelector(
-                        ".btn-delete-current",
-                    );
-                    const btnPlus2 =
-                        document.querySelector(".btn-penalty-plus2");
-                    const btnDnf = document.querySelector(".btn-penalty-dnf");
-                    if (crono && crono.textContent !== "0.00") {
-                        crono.textContent = "0.00";
-                        crono.style.color = "#f5f5f5";
-                        if (btnDel) btnDel.disabled = true;
-                        if (btnPlus2) {
-                            btnPlus2.disabled = true;
-                            btnPlus2.classList.remove("active-plus2");
-                        }
-                        if (btnDnf) {
-                            btnDnf.disabled = true;
-                            btnDnf.classList.remove("active-dnf");
-                        }
-                    }
-                }
-            },
-        });
-    });
-
-    btn2.addEventListener("click", async () => {
-        const fresh =
-            getSessionStatsCache().getById(currentSolve.id) ?? currentSolve;
-        const nextPenalty =
-            fresh.penalty.value === PENALTY.DNF ? PENALTY.NONE : PENALTY.DNF;
-        await getContainer().solveService.updatePenalty(
-            currentSolve.id,
-            nextPenalty,
-        );
-        const updated = getSessionStatsCache().updatePenalty(
-            currentSolve.id,
-            nextPenalty,
-        );
-        if (updated) currentSolve = updated;
-        pintar();
-        await promedios_front();
-        updateSolvesFooter();
-    });
-
-    btn1.addEventListener("click", async () => {
-        const fresh =
-            getSessionStatsCache().getById(currentSolve.id) ?? currentSolve;
-        const nextPenalty =
-            fresh.penalty.value === PENALTY.PLUS_TWO
-                ? PENALTY.NONE
-                : PENALTY.PLUS_TWO;
-        await getContainer().solveService.updatePenalty(
-            currentSolve.id,
-            nextPenalty,
-        );
-        const updated = getSessionStatsCache().updatePenalty(
-            currentSolve.id,
-            nextPenalty,
-        );
-        if (updated) currentSolve = updated;
-        pintar();
-        await promedios_front();
-        updateSolvesFooter();
-    });
-
-    time.addEventListener("click", async () => {
+    open.addEventListener("click", async () => {
         const fresh =
             getSessionStatsCache().getById(currentSolve.id) ?? currentSolve;
         await crearCard(fresh, true);
     });
 
     return data;
+}
+
+/*
+  paintSolveTime(el, solve)
+  Escribe el tiempo efectivo de un solve y lo tiñe según su penalización
+  (DNF en rojo, +2 en ámbar con sufijo "+", sin penalización en el color base).
+*/
+function paintSolveTime(el, solve) {
+    const penalty = solve.penalty.value;
+    el.classList.toggle("tiempo--dnf", penalty === PENALTY.DNF);
+    el.classList.toggle("tiempo--plus2", penalty === PENALTY.PLUS_TWO);
+    if (penalty === PENALTY.DNF) {
+        el.textContent = "DNF";
+    } else if (penalty === PENALTY.PLUS_TWO) {
+        el.textContent = formatTime(solve.timeMs + PLUS_TWO_MS) + "+";
+    } else {
+        el.textContent = formatTime(solve.timeMs);
+    }
+}
+
+/*
+  setSolvesLayout(layout)
+  Cambia la vista del historial entre "grid" (rejilla de celdas) y "list" (una fila por tiempo).
+  El estilo vive en CSS, vía [data-layout] del archivador.
+*/
+export function setSolvesLayout(layout) {
+    if (archivador) archivador.dataset.layout = layout === "list" ? "list" : "grid";
+}
+
+/*
+  applyHighlights()
+  Marca en el grid el mejor single de la sesión (verde, siempre) y, en orden
+  "Best to Worst", el top 3 de la sesión en oro, plata y bronce.
+*/
+function applyHighlights() {
+    if (!archivador) return;
+    const cache = getSessionStatsCache();
+    const bestId = cache.getStats().bestSingle?.solve.id;
+    const podium =
+        sortOrder === "best"
+            ? cache.solvesNewestFirst
+                  .filter((s) => s.effectiveTimeMs !== null)
+                  .sort((a, b) => a.effectiveTimeMs - b.effectiveTimeMs)
+                  .slice(0, 3)
+                  .map((s) => s.id)
+            : [];
+    for (const el of archivador.querySelectorAll(".data")) {
+        const id = el.dataset.solveId;
+        el.classList.toggle("data--best", id === bestId);
+        const rank = podium.indexOf(id) + 1; // 1 oro, 2 plata, 3 bronce; 0 = fuera del podio
+        if (rank) el.dataset.rank = rank;
+        else delete el.dataset.rank;
+    }
 }
 
 /*
@@ -431,32 +398,18 @@ function updateLoadMoreButton(totalItems = null) {
 }
 
 /*
-  renumberVisibleRows()
-  Actualiza el índice numérico de todas las filas visibles tras añadir/borrar (solo en modo default y sin búsqueda).
-*/
-function renumberVisibleRows() {
-    if (sortOrder !== "default" || searchQuery) return;
-    const cache = getSessionStatsCache();
-    const rows = archivador.querySelectorAll(".data");
-    rows.forEach((row, position) => {
-        const globalIdx = cache.count - position;
-        const indice = row.querySelector(".indice");
-        if (indice) indice.textContent = globalIdx + ".  ";
-    });
-}
-
-/*
   renderRows(items)
-  Renderiza un bloque de items contiguos `{ solve, globalIdx }`.
+  Renderiza un bloque de items contiguos `{ solve }`.
 */
 function renderRows(items) {
     const fragment = document.createDocumentFragment();
     for (let i = 0; i < items.length; i++) {
-        const row = createRow(items[i].globalIdx, items[i].solve);
+        const row = createRow(items[i].solve);
         fragment.appendChild(row);
     }
     archivador.appendChild(fragment);
     renderedCount += items.length;
+    applyHighlights();
 }
 
 /*
@@ -466,6 +419,7 @@ function renderRows(items) {
 function renderInitialWindow() {
     if (!archivador) return;
     archivador.innerHTML = "";
+    archivador.dataset.sort = sortOrder; // el CSS distingue el orden (p. ej. atajos del primer tiempo)
     rowPainters.clear();
     renderedCount = 0;
     loadMoreButton = null;
@@ -547,12 +501,12 @@ export function appendNewSolve(solve) {
     }
 
     const cache = getSessionStatsCache();
-    const row = createRow(cache.count, solve);
+    const row = createRow(solve);
     archivador.prepend(row);
     renderedCount++;
 
     archivador.scrollTop = 0;
-    renumberVisibleRows();
+    applyHighlights();
     updateLoadMoreButton();
     verificarEstadoVacio();
     updateSolvesFooter();
@@ -575,7 +529,7 @@ export function removeSolveRow(id) {
         row.remove();
         renderedCount--;
         rowPainters.delete(id);
-        renumberVisibleRows();
+        applyHighlights();
         updateLoadMoreButton();
         verificarEstadoVacio();
         updateSolvesFooter();
@@ -592,35 +546,9 @@ export function repaintSolveRow(id) {
         painter();
     } else if (archivador) {
         const row = archivador.querySelector(`.data[data-solve-id="${id}"]`);
-        if (row) {
-            const solve = getSessionStatsCache().getById(id);
-            if (solve) {
-                const timeEl = row.querySelector(".tiempo");
-                const btn1 = row.querySelector(".masdos");
-                const btn2 = row.querySelector(".dnf");
-                if (timeEl) {
-                    const penalty = solve.penalty.value;
-                    if (penalty === PENALTY.DNF) {
-                        timeEl.textContent = "DNF";
-                        timeEl.style.color = "red";
-                        if (btn2) btn2.style.color = "red";
-                        if (btn1) btn1.style.color = "";
-                    } else if (penalty === PENALTY.PLUS_TWO) {
-                        timeEl.textContent = formatTime(
-                            solve.timeMs + PLUS_TWO_MS,
-                        );
-                        timeEl.style.color = "orange";
-                        if (btn1) btn1.style.color = "orange";
-                        if (btn2) btn2.style.color = "";
-                    } else {
-                        timeEl.textContent = formatTime(solve.timeMs);
-                        timeEl.style.color = "";
-                        if (btn1) btn1.style.color = "";
-                        if (btn2) btn2.style.color = "";
-                    }
-                }
-            }
-        }
+        const solve = getSessionStatsCache().getById(id);
+        const timeEl = row?.querySelector(".tiempo");
+        if (solve && timeEl) paintSolveTime(timeEl, solve);
     }
     updateSolvesFooter();
 }

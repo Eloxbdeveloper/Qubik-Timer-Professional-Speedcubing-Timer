@@ -143,3 +143,38 @@ test("actualizaciones consecutivas sobre claves distintas acumulan correctamente
     Ao100: "best",
   });
 });
+
+test("getConfig devuelve el tema oscuro por defecto y rechaza un tema inválido", async () => {
+  const { settingsService } = createServices();
+  const config = await settingsService.getConfig();
+  assert.deepEqual(config.theme, { preset: "dark", overrides: {} });
+
+  await settingsService.setConfig({ ...config, theme: { preset: "light", overrides: { "--accent": "#ff8800" } } });
+  assert.equal((await settingsService.getConfig()).theme.preset, "light");
+
+  await assert.rejects(
+    () => settingsService.setConfig({ theme: { preset: "dark", overrides: { "--accent": "x" } } }),
+    /#rrggbb/,
+  );
+});
+
+test("stackmat: defaults, tipos y exclusión con manualInput", async () => {
+  const { settingsService } = createServices();
+
+  const config = await settingsService.getConfig();
+  assert.equal(config.stackmat, false);
+  assert.equal(config.stackmatDevice, "");
+
+  await settingsService.setConfig({ stackmat: true, stackmatDevice: "mic-1" });
+  assert.deepEqual(
+    [(await settingsService.getConfig()).stackmat, (await settingsService.getConfig()).stackmatDevice],
+    [true, "mic-1"],
+  );
+
+  await assert.rejects(() => settingsService.setConfig({ stackmat: "yes" }), /stackmat must be a boolean/);
+  await assert.rejects(() => settingsService.setConfig({ stackmatDevice: 5 }), /stackmatDevice must be a string/);
+  await assert.rejects(
+    () => settingsService.setConfig({ stackmat: true, manualInput: true }),
+    /cannot both be enabled/,
+  );
+});

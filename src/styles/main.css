@@ -11,6 +11,8 @@
  * diseño de tipografías raíz y propiedades estructurales del body.
  * - Debe ser el primer archivo cargado para establecer los cimientos del árbol CSS.
  */
+@import url('tokens.css');
+@import url('themes.css');
 @import url('base.css');
 
 /**
@@ -53,6 +55,7 @@
  * - Centraliza los modales de auditoría de tiempos individuales, configuraciones 
  * del sistema y la pasarela interactiva de donaciones.
  */
+@import url('buttons.css');
 @import url('modals.css');
 
 /**

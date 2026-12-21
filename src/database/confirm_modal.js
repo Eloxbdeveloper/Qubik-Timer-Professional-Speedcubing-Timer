@@ -12,7 +12,7 @@ export function mostrarModalConfirmacion({
     mensaje = "This action cannot be undone.",
     detalle = "",
     textoConfirmar = "Delete",
-    textoCancelar = "Cancel",
+    textoCancelar = "Keep",
     onConfirm,
     onCancel,
 } = {}) {
@@ -33,15 +33,6 @@ export function mostrarModalConfirmacion({
     // Tarjeta central
     const card = document.createElement("div");
     card.className = "confirm-card";
-
-    // Ícono de advertencia / eliminación
-    const iconContainer = document.createElement("div");
-    iconContainer.className = "confirm-icon";
-    iconContainer.innerHTML = `
-    <svg class="icon" viewBox="0 -960 960 960" fill="currentColor">
-      <path d="M280-120q-33 0-56.5-23.5T200-200v-520h-40v-80h200v-40h240v40h200v80h-40v520q0 33-23.5 56.5T680-120H280Zm400-600H280v520h400v-520ZM360-280h80v-360h-80v360Zm160 0h80v-360h-80v360ZM280-720v520-520Z"/>
-    </svg>
-  `;
 
     // Título
     const titleEl = document.createElement("h3");
@@ -68,18 +59,17 @@ export function mostrarModalConfirmacion({
 
     const btnCancel = document.createElement("button");
     btnCancel.type = "button";
-    btnCancel.className = "btn_confirm btn_confirm_cancel";
-    btnCancel.innerHTML = `${textoCancelar} <span class="confirm-key-hint">Esc</span>`;
+    btnCancel.className = "btn btn_confirm btn_confirm_cancel";
+    btnCancel.textContent = textoCancelar;
 
     const btnConfirm = document.createElement("button");
     btnConfirm.type = "button";
-    btnConfirm.className = "btn_confirm btn_confirm_delete";
-    btnConfirm.innerHTML = `${textoConfirmar} <span class="confirm-key-hint">Enter</span>`;
+    btnConfirm.className = "btn btn--danger btn_confirm btn_confirm_delete";
+    btnConfirm.textContent = textoConfirmar;
 
     actionsEl.appendChild(btnCancel);
     actionsEl.appendChild(btnConfirm);
 
-    card.appendChild(iconContainer);
     card.appendChild(titleEl);
     if (detailEl) card.appendChild(detailEl);
     card.appendChild(msgEl);

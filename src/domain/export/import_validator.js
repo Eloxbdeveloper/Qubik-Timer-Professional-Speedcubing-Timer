@@ -4,6 +4,7 @@ import { isValidUuid, randomUuid } from "../../utils/uuid.js";
 import { createSessionDto } from "../../infrastructure/database/dto/session_dto.js";
 import { validateSessionName } from "../validators.js";
 import { EXPORT_VERSION } from "./export_builder.js";
+import { validateTheme } from "../theme.js";
 
 /**
  * @typedef {object} ImportPayload
@@ -34,10 +35,11 @@ const VALID_ROOT_KEYS = Object.freeze(["version", "exportedAt", "sessions", "sol
 const VALID_SESSION_KEYS = Object.freeze(["id", "event", "modality", "name", "createdAt", "updatedAt", "isDeleted", "deletedAt", "isDefault"]);
 const VALID_SOLVE_KEYS = Object.freeze(["id", "sessionId", "event", "modality", "sessionName", "timeMs", "scramble", "penalty", "createdAt", "updatedAt", "isDeleted", "deletedAt"]);
 const VALID_SETTING_KEYS = Object.freeze(["config", "averagePrefs"]);
-const CONFIG_KEYS = Object.freeze(["inspection", "hideTime", "manualInput", "visualization"]);
+const CONFIG_KEYS = Object.freeze(["inspection", "hideTime", "manualInput", "stackmat", "stackmatDevice", "visualization", "solvesLayout", "theme"]);
 const AVERAGE_KEYS = Object.freeze(["Mo3", "Ao5", "Ao12", "Ao25", "Ao50", "Ao100"]);
 const AVERAGE_MODES = Object.freeze(["current", "best"]);
 const VISUALIZATION_VALUES = Object.freeze(["2D", "3D"]);
+const SOLVES_LAYOUT_VALUES = Object.freeze(["grid", "list"]);
 
 /**
  * Valida y normaliza un payload de importacion.
@@ -239,14 +241,24 @@ function validateConfig(config) {
       throw new ValidationError(`Unknown config key: "${key}"`);
     }
   }
-  for (const key of ["inspection", "hideTime", "manualInput"]) {
+  for (const key of ["inspection", "hideTime", "manualInput", "stackmat"]) {
     if (config[key] !== undefined && typeof config[key] !== "boolean") {
       throw new ValidationError(`config.${key} must be a boolean`);
     }
   }
+  if (config.stackmatDevice !== undefined && typeof config.stackmatDevice !== "string") {
+    throw new ValidationError("config.stackmatDevice must be a string");
+  }
+  if (config.stackmat === true && config.manualInput === true) {
+    throw new ValidationError("config.stackmat and config.manualInput cannot both be enabled");
+  }
   if (config.visualization !== undefined && !VISUALIZATION_VALUES.includes(config.visualization)) {
     throw new ValidationError(`config.visualization must be "2D" or "3D"`);
   }
+  if (config.solvesLayout !== undefined && !SOLVES_LAYOUT_VALUES.includes(config.solvesLayout)) {
+    throw new ValidationError(`config.solvesLayout must be "grid" or "list"`);
+  }
+  if (config.theme !== undefined) validateTheme(config.theme, "config.theme");
 }
 
 function validateAveragePrefs(prefs) {

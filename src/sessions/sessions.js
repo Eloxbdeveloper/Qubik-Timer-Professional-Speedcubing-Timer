@@ -1,4 +1,6 @@
-import { refreshSolveList } from "../database/DB_render.js";
+import { refreshSolveList, setSolvesLayout } from "../database/DB_render.js";
+import { applyTheme } from "../utils/theme.js";
+import { BACKGROUND_KEY, showBackground } from "../utils/background_image.js";
 import { scrambler } from "../scrambler/scrambler_engine.js";
 import { eventLabel } from "./combo.js";
 import {
@@ -17,6 +19,7 @@ import {
     saveActive,
 } from "./active.js";
 import { sortSessionsByName } from "../utils/session_sort.js";
+import { initSegmented } from "../utils/segmented.js";
 
 // Captura de selectores HTML de evento, modalidad y sesiones
 export const select_evento = document.querySelector(".select_evento");
@@ -26,6 +29,7 @@ const btn_renombrar = document.querySelector(".btn-session-rename");
 const btn_eliminar = document.querySelector(".btn-session-delete");
 
 const select_visualization = document.querySelector(".select_visualization");
+if (select_visualization) initSegmented(select_visualization);
 const cube_image = document.querySelector(".cube_image");
 
 // Eventos que cubing.js fuerza a visualización 2D (el selector 3D/2D no tiene efecto)
@@ -86,7 +90,7 @@ if (select_visualization && cube_image) {
         const es3D =
             select_visualization.value === "3D" ||
             select_visualization.value === "true";
-        cube_image.visualization = es3D ? "3D" : "2D";
+        cube_image.setAttribute("visualization", es3D ? "3D" : "2D");
         guardarVisualizacion(es3D ? "3D" : "2D");
     });
 }
@@ -358,8 +362,14 @@ export async function syncSelects(opts = {}) {
         cube_image
     ) {
         select_visualization.value = config.visualization;
-        cube_image.visualization = config.visualization;
+        // Atributo y no propiedad: si twisty-player aún no se registró (móviles lentos),
+        // una propiedad asignada antes del upgrade se perdía y el cubo quedaba en 2D.
+        cube_image.setAttribute("visualization", config.visualization);
     }
+
+    setSolvesLayout(config.solvesLayout);
+    applyTheme(config.theme);
+    getContainer().settingsRepository.get(BACKGROUND_KEY).then(showBackground);
 
     const event = select_evento.value;
     const modality = select_modalidad.value || MODALITY.STANDARD;

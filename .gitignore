@@ -7,3 +7,11 @@
 /AGENTS.md
 /.graphifyignore
 /output/
+
+# Planes, notas de trabajo y utilidades locales
+/tasks/
+/.claude/
+/opencode.json
+/start.bat
+/CHANGELOG-UX.md
+/plan-*.md

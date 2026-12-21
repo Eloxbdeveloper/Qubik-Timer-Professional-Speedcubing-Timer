@@ -64,7 +64,7 @@ function renderModalRows(listStats, newestFirst, times, startIndex, count, befor
         textList.append(indexStats, timeStats);
 
         const btnView = document.createElement("button");
-        btnView.classList.add("btn_card_end");
+        btnView.classList.add("btn", "btn--sm");
         btnView.textContent = "View Solve";
 
         solveStats.append(textList, btnView);
@@ -72,13 +72,13 @@ function renderModalRows(listStats, newestFirst, times, startIndex, count, befor
 
         if (solve.isDnf) {
             timeStats.textContent = "DNF";
-            timeStats.style.color = "red";
+            timeStats.style.color = "var(--danger)";
         } else if (solve.penalty.value === PENALTY.PLUS_TWO) {
             timeStats.textContent = formatTime(solve.effectiveTimeMs);
-            timeStats.style.color = "orange";
+            timeStats.style.color = "var(--state-hold)";
         } else {
             timeStats.textContent = formatTime(solve.effectiveTimeMs);
-            timeStats.style.color = "#00b85c";
+            timeStats.style.color = "var(--success)";
         }
 
         btnView.addEventListener("click", async () => {
@@ -156,8 +156,9 @@ export async function crearCardStats(stats, actual) {
 
     // Botón de cierre de la ventana modal
     const btnClose = document.createElement("button");
-    btnClose.classList.add("close_stats");
-    btnClose.textContent = "x";
+    btnClose.classList.add("btn", "btn--ghost", "btn--icon", "btn-close");
+    btnClose.textContent = "×";
+    btnClose.setAttribute("aria-label", "Close");
     card.appendChild(btnClose);
 
     // Bloque de texto principal que describe el tipo de estadística
@@ -191,8 +192,8 @@ export async function crearCardStats(stats, actual) {
     card.appendChild(dateStats);
 
     // Botón informativo del tipo de cubo/evento seleccionado
-    const btnCube = document.createElement("button");
-    btnCube.classList.add("btn_card_end", "typecube_stats");
+    const btnCube = document.createElement("span");
+    btnCube.classList.add("chip", "typecube_stats");
     const { event: eventoCubo, modality: modalidadCubo } = getCombo();
     btnCube.textContent = comboLabel(eventoCubo, modalidadCubo);
     card.appendChild(btnCube);
@@ -221,7 +222,7 @@ export async function crearCardStats(stats, actual) {
         // Media de sesión: ventana con "Ver más" para no renderizar miles de filas.
         let rendered = 0;
         const loadMore = document.createElement("button");
-        loadMore.classList.add("btn_card_end", "media-load-more");
+        loadMore.classList.add("btn", "btn--sm", "media-load-more");
         loadMore.type = "button";
 
         const updateLoadMore = () => {

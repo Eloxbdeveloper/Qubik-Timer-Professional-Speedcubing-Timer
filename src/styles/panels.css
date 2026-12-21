@@ -22,12 +22,11 @@
     width: var(--panel-width, 94%);
     height: 70%;
 
-    border-radius: 28px;
-    background: rgba(255, 255, 255, .04);
-    backdrop-filter: blur(14px);
-
-    border: 1px solid rgba(255, 255, 255, .05);
-    box-shadow: 0 0 25px rgba(0, 0, 0, .35);
+    border-radius: var(--radius-panel);
+    background: var(--screen-panel-bg);
+    backdrop-filter: var(--screen-panel-blur);
+    box-shadow: var(--screen-panel-shadow);
+    border: 1px solid var(--screen-panel-edge);
 }
 
 /* --------------------------------------------------------------------------
@@ -41,41 +40,12 @@
 
     padding-bottom: 8px;
     margin-bottom: 4px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    border-bottom: 1px solid var(--edge-faint);
     flex-shrink: 0;
 }
 
 .solves_tool_btn {
-    display: flex;
-    align-items: center;
     gap: 5px;
-
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 8px;
-    color: #999;
-
-    padding: 5px 9px;
-    font-size: 11px;
-    font-family: "Inter", sans-serif;
-    font-weight: 500;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    user-select: none;
-    outline: none;
-    white-space: nowrap;
-}
-
-.solves_tool_btn:hover {
-    color: #fff;
-    background: rgba(255, 255, 255, 0.08);
-    border-color: rgba(255, 255, 255, 0.15);
-}
-
-.solves_tool_btn.active {
-    color: #00e676;
-    background: rgba(0, 230, 118, 0.1);
-    border-color: rgba(0, 230, 118, 0.3);
 }
 
 .solves_tool_btn .icon_sort {
@@ -87,8 +57,8 @@
     align-items: center;
     gap: 6px;
 
-    background: rgba(0, 0, 0, 0.25);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgb(var(--shade-rgb) / 0.25);
+    border: 1px solid rgb(var(--ink-rgb) / 0.08);
     border-radius: 8px;
     padding: 3px 8px;
     flex: 1;
@@ -97,14 +67,14 @@
 }
 
 .solves_search_wrapper:focus-within {
-    border-color: rgba(255, 255, 255, 0.25);
-    background: rgba(0, 0, 0, 0.4);
+    border-color: rgb(var(--ink-rgb) / 0.25);
+    background: rgb(var(--shade-rgb) / 0.4);
 }
 
 .search_icon {
     display: flex;
     align-items: center;
-    color: #777;
+    color: var(--text-3);
     flex-shrink: 0;
 }
 
@@ -112,15 +82,15 @@
     background: transparent;
     border: none;
     outline: none;
-    color: #eaeaea;
+    color: var(--text-1);
 
-    font-family: "Inter", sans-serif;
+    font-family: var(--font-body);
     font-size: 12px;
     width: 100%;
 }
 
 .solves_search_input::placeholder {
-    color: #666;
+    color: var(--text-3);
     font-size: 11px;
 }
 
@@ -136,7 +106,7 @@
     margin-top: 4px;
     padding-top: 8px;
     padding-bottom: 2px;
-    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    border-top: 1px solid var(--edge-faint);
     flex-shrink: 0;
 
     font-family: "Oxanium", "Inter", sans-serif;
@@ -146,12 +116,12 @@
 }
 
 .solves_footer_count {
-    color: #999;
+    color: var(--text-3);
     font-weight: 500;
 }
 
 .solves_footer_mean {
-    color: #00e676;
+    color: var(--success);
     font-weight: 600;
 }
 
@@ -161,14 +131,19 @@
  */
 .archivador {
     user-select: none;
-    display: flex;
-    flex-direction: column;
+    /* Rejilla de celdas: tantas columnas como quepan, todas del mismo ancho */
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+    grid-auto-rows: max-content;
+    align-content: start;
 
     flex: 1;
     width: 100%;
     height: 100%;
     min-height: 0;
     gap: 8px;
+    padding: 6px;
+    box-sizing: border-box;
 
     overflow-y: scroll;
     
@@ -189,6 +164,7 @@
     background-size: 240px; 
     
     /* Centrado absoluto del espacio de trabajo alternativo */
+    display: flex;
     justify-content: center; 
     align-items: center;
     
@@ -208,114 +184,247 @@
 }
 
 .archivador::-webkit-scrollbar-thumb {
-    background: #3b3b3b;
+    background: rgb(var(--ink-rgb) / 0.16);
     border-radius: 999px;
 }
 
 .archivador::-webkit-scrollbar-thumb:hover {
-    background: #555;
+    background: rgb(var(--ink-rgb) / 0.28);
 }
 
 /* ==========================================================================
-   SECCIÓN: FILAS DE RESOLUCIONES HISTÓRICAS (SOLVE ITEMS)
+   SECCIÓN: CELDAS DE RESOLUCIONES (SOLVE TILES)
    ========================================================================== */
 
 /**
- * Fila individual de datos. Mapea un tiempo específico del archivador.
- * Distribuye los componentes en los extremos (Métricas izquierda / Botones derecha).
+ * Celda de un solve. El botón .data__open (a celda completa) abre el modal del
+ * tiempo; en desktop, .data__actions ofrece +2 y DNF al pasar el mouse.
  */
 .data {
-    user-select: none;
-    width: 100%;
+    position: relative;
+    min-height: 58px;
+    box-sizing: border-box;
 
-    display: flex;
-    justify-content: space-between;
-    padding: 4px 0;
+    background: var(--row-bg);
+    border: 1px solid var(--edge);
+    border-radius: 14px;
 
-    border-bottom: 1px solid rgba(255, 255, 255, .03);
+    transition: background var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
 }
 
-/**
- * Envoltura horizontal del identificador y el tiempo.
- */
-.record {
+.data:hover {
+    background: var(--row-bg-hover);
+    border-color: var(--edge-hover);
+}
+
+.data:has(.data__open:active) {
+    background: var(--row-bg-active);
+}
+
+.data__open {
+    appearance: none;
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    border-radius: inherit;
+    user-select: none;
+    cursor: pointer;
+
     display: flex;
-    flex-direction: row;
     align-items: center;
     justify-content: center;
+    width: 100%;
+    height: 100%;
+    min-height: inherit;
+    padding: 8px 6px;
+    box-sizing: border-box;
+}
+
+/* Tiempo del solve; DNF y +2 lo tiñen con var(--danger) / var(--state-hold) */
+.tiempo {
+    color: var(--text-1);
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+    transition: transform var(--dur-fast) var(--ease);
+}
+
+.tiempo--dnf {
+    color: var(--danger);
+}
+
+.tiempo--plus2 {
+    color: var(--state-hold);
+}
+
+/* Mejor single de la sesión: siempre en verde (el color de éxito de la app) */
+.data--best {
+    background: color-mix(in srgb, var(--pb) 12%, transparent);
+    border-color: color-mix(in srgb, var(--pb) 50%, transparent);
+}
+
+.data--best:hover {
+    background: color-mix(in srgb, var(--pb) 18%, transparent);
+    border-color: color-mix(in srgb, var(--pb) 65%, transparent);
+}
+
+.data--best .tiempo {
+    color: var(--pb);
+}
+
+/* Top 3 en "Best to Worst": oro, plata y bronce (el oro sustituye al verde del mejor) */
+.data[data-rank] .tiempo {
+    font-weight: 700;
+}
+
+.data[data-rank="1"] {
+    --medal: var(--medal-gold);
+}
+
+.data[data-rank="2"] {
+    --medal: var(--medal-silver);
+}
+
+.data[data-rank="3"] {
+    --medal: var(--medal-bronze);
+}
+
+.data[data-rank] {
+    background: color-mix(in srgb, var(--medal) 13%, transparent);
+    border-color: color-mix(in srgb, var(--medal) 55%, transparent);
+}
+
+.data[data-rank]:hover {
+    background: color-mix(in srgb, var(--medal) 20%, transparent);
+    border-color: color-mix(in srgb, var(--medal) 70%, transparent);
+}
+
+.data[data-rank] .tiempo {
+    color: var(--medal);
+}
+
+/* Atajos +2 / DNF: solo con mouse y pantalla ancha; en táctil se usa el modal */
+.data__actions {
+    display: none;
+}
+
+@media (hover: hover) and (pointer: fine) and (min-width: 1001px) {
+    .data__actions {
+        display: flex;
+        gap: 4px;
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 5px;
+        justify-content: center;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity var(--dur-fast) var(--ease);
+    }
+
+    /* El primer tiempo (solo en orden por recientes) muestra siempre los atajos, como si
+       tuviera el hover activo: le dice al usuario que puede aplicar penalizaciones. */
+    .data:hover .data__actions,
+    .data:focus-within .data__actions,
+    .archivador:not([data-sort="best"]) .data:first-child .data__actions {
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    .data:hover .tiempo,
+    .data:focus-within .tiempo,
+    .archivador:not([data-sort="best"]) .data:first-child .tiempo {
+        transform: translateY(-8px);
+    }
+
+    .data__act {
+        appearance: none;
+        font: inherit;
+        font-size: 10px;
+        font-weight: 700;
+        line-height: 1;
+        padding: 4px 7px;
+        color: var(--text-2);
+        background: var(--fill-2);
+        border: 1px solid var(--line-1);
+        border-radius: 8px;
+        cursor: pointer;
+        transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+    }
+
+    .data__act:hover {
+        color: var(--text-1);
+        background: var(--fill-3);
+    }
+
+    .data__act.is-on {
+        color: var(--state-hold);
+        border-color: color-mix(in srgb, var(--state-hold) 55%, transparent);
+    }
+
+    .data__act[aria-pressed="true"]:last-child {
+        color: var(--danger);
+        border-color: color-mix(in srgb, var(--danger) 55%, transparent);
+    }
+}
+
+/* Vista en lista (Settings > Visual > Times layout): una fila por tiempo.
+   Más específico que las columnas de cada breakpoint, así vale en todos los tamaños. */
+.archivador[data-layout="list"] {
+    grid-template-columns: 1fr;
     gap: 6px;
 }
 
-.indice,
-.tiempo {
-    font-family: sans-serif;
-    font-size: 19px;
-    padding: 3px 0;
+.archivador[data-layout="list"] .data {
+    min-height: 44px;
+    border-radius: 12px;
 }
 
-/* Enumeración correlativa del solve (ej: 1, 2, 3...) */
-.indice {
-    color: #7d7d7d;
-    font-weight: bold;
+.archivador[data-layout="list"] .data__open {
+    justify-content: flex-start;
+    padding: 6px 16px;
 }
 
-/**
- * Cronómetro de resolución individual.
- * - Color verde esmeralda para connotar éxito de cronometraje.
- * - Hover reactivo que invita a interactuar para abrir detalles del modal.
- */
-.tiempo {
-    color: #00b85c;
-    font-weight: 300;
-    transition: .15s ease;
+.archivador[data-layout="list"] .tiempo {
+    font-size: 18px;
 }
 
-.tiempo:hover {
-    text-decoration: underline;
+@media (hover: hover) and (pointer: fine) and (min-width: 1001px) {
+    /* +2 / DNF a la derecha de la fila, sin desplazar el tiempo */
+    .archivador[data-layout="list"] .data__actions {
+        left: auto;
+        right: 10px;
+        bottom: auto;
+        top: 50%;
+        transform: translateY(-50%);
+    }
+
+    .archivador[data-layout="list"] .data:hover .tiempo,
+    .archivador[data-layout="list"] .data:focus-within .tiempo,
+    .archivador[data-layout="list"]:not([data-sort="best"]) .data:first-child .tiempo {
+        transform: none;
+    }
+}
+
+/* "Ver más" ocupa la fila completa de la rejilla */
+.archivador-load-more {
+    grid-column: 1 / -1;
+    justify-self: center;
+    padding: 6px 14px;
+    color: var(--text-2);
+    background: var(--fill-1);
+    border: 1px solid var(--line-1);
+    border-radius: var(--radius-btn);
+    font: inherit;
+    font-size: 12px;
     cursor: pointer;
-    color: white;
 }
 
-/* --------------------------------------------------------------------------
-   MICRO-CONTROLES DE MODIFICACIÓN (MINI BUTTONS)
-   -------------------------------------------------------------------------- */
-
-/**
- * Bloque contenedor de herramientas de edición rápida por cada solve (Ej: +2, DNF, Borrar).
- */
-.btns {
-    display: flex;
-    flex-direction: row;
-    justify-content: center;
-    align-items: center;
-}
-
-/**
- * Botones compactos integrados en la fila.
- */
-.mini_btn {
-    background-color: transparent;
-    border: none;
-    color: #6f6f6f;
-
-    font-family: sans-serif;
-    font-size: 16px;
-    font-weight: 600;
-
-    padding: 7px 9px;
-    transition: .15s ease;
-    user-select: none;
-    outline: none;
-}
-
-/* Resaltado del tercer botón de la serie (Generalmente asignado a la acción de eliminación o flag principal) */
-.mini_btn:nth-child(3) {
-    color: #f1f1f1;
-}
-
-.mini_btn:hover {
-    cursor: pointer;
-    color: white;
+.archivador-load-more:hover {
+    background: var(--fill-2);
 }
 
 /* ==========================================================================
@@ -336,11 +445,12 @@
     width: var(--panel-width, 94%);
     height: 100%;
 
-    border-radius: 28px;
-    background: rgba(255, 255, 255, .03);
-    border: 1px solid rgba(255, 255, 255, .05);
+    border-radius: var(--radius-panel);
+    background: var(--screen-panel-bg);
+    border: 1px solid var(--screen-panel-edge);
 
-    backdrop-filter: blur(12px);
+    backdrop-filter: var(--screen-panel-blur);
+    box-shadow: var(--screen-panel-shadow);
     user-select: none;
     outline: none;
 }
@@ -365,54 +475,9 @@
     padding: var(--panel-padding, 8px);
 }
 
-/* --------------------------------------------------------------------------
-   PESTAÑAS GLOBALES DE PROMEDIOS (CURRENT VS BEST TABS)
-   -------------------------------------------------------------------------- */
-
+/* Las pestañas Current/Best usan el switch compartido `.seg` (buttons.css). */
 .promedios_tabs {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 6px;
-
     margin: 2px auto 8px;
-    padding: 3px 4px;
-
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.06);
-    border-radius: 12px;
-    width: fit-content;
-}
-
-.promedios_tab {
-    background: transparent;
-    border: none;
-    outline: none;
-
-    color: #888;
-    font-family: "Inter", sans-serif;
-    font-size: 12px;
-    font-weight: 500;
-    letter-spacing: 0.02em;
-
-    padding: 5px 16px;
-    border-radius: 9px;
-    cursor: pointer;
-
-    transition: all 0.2s ease;
-    user-select: none;
-}
-
-.promedios_tab:hover:not(.active) {
-    color: #ccc;
-    background: rgba(255, 255, 255, 0.04);
-}
-
-.promedios_tab.active {
-    color: #ffffff;
-    background: rgba(255, 255, 255, 0.12);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
-    font-weight: 600;
 }
 
 /**
@@ -429,17 +494,16 @@
     position: relative;
     border-radius: 24px;
 
-    background: rgba(255, 255, 255, .035);
-    border: 1px solid rgba(255, 255, 255, .05);
+    background: rgb(var(--ink-rgb) / .035);
+    border: 1px solid var(--edge-faint);
 
     cursor: pointer;
     transition: .2s ease;
 }
 
 .promedios_ao5:hover {
-    transform: translateY(-2px);
-    background: rgba(255, 255, 255, .06);
-    border-color: rgba(255, 255, 255, .1);
+    background: rgb(var(--ink-rgb) / .06);
+    border-color: var(--edge);
 }
 
 .promedios_ao5:active {
@@ -460,10 +524,12 @@
  */
 .label_promedio {
     margin: 10px 14px 2px;
+    align-self: center;
+    text-align: center;
     font-size: 13px;
-    font-weight: 600;
-    font-family: "Inter", sans-serif;
-    color: #a0a0a0;
+    font-weight: 700;
+    font-family: var(--font-body);
+    color: var(--text-3);
     letter-spacing: 0.03em;
     user-select: none;
 }
@@ -471,7 +537,7 @@
 .promedios_ao5:nth-child(2) .label_promedio {
     font-size: 15px;
     margin: 14px 18px 4px;
-    color: #bbb;
+    color: var(--text-3);
 }
 
 /**
@@ -493,13 +559,13 @@
     font-size: 12px;
     font-weight: bold;
 
-    color: #ddd;
+    color: var(--text-2);
     background-color: transparent;
     cursor: pointer;
 }
 
 .promedios_ao5 option {
-    background-color: #222;
+    background-color: var(--surface-control);
 }
 
 /* --------------------------------------------------------------------------
@@ -516,9 +582,10 @@
     margin-bottom: 12px;
 
     font-size: 24px;
-    font-family: sans-serif;
-    font-weight: 300;
-    color: #f5f5f5;
+    font-family: var(--font-body);
+    font-weight: 700;
+    text-align: center;
+    color: var(--text-1);
 }
 
 /**
@@ -528,7 +595,7 @@
 .promedios_ao5:nth-child(2) .time_promedio {
     margin-bottom: 40px;
     font-size: 36px;
-    color: #f5f5f5;
+    color: var(--text-1);
 }
 
 /* --------------------------------------------------------------------------
@@ -537,7 +604,6 @@
 
 /* El valor es un tiempo válido y clickeable para auditoría */
 .valido:hover {
-    text-decoration: underline;
     cursor: pointer;
 }
 
@@ -552,23 +618,23 @@
    ========================================================================== */
 
 .dates {
-    display: flex;
+    /* Dos mitades iguales: cada valor queda centrado en la suya, sea cual sea su ancho */
+    display: grid;
+    grid-template-columns: 1fr 1fr;
     padding: 6px var(--panel-padding, 8px);
 }
 
 .dates h2 {
     padding: 5px;
-    margin: auto;
+    margin: 0;
+    text-align: center;
     
-    color: #f1f1f1;
+    color: var(--text-1);
     font-size: 20px;
     font-weight: 600;
-    font-family: sans-serif;
+    font-family: var(--font-body);
     
     cursor: pointer;
     transition: .15s ease;
 }
 
-.dates h2:hover {
-    text-decoration: underline;
-}

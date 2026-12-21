@@ -4,6 +4,7 @@
 
 .hamburger-btn {
     display: none;
+    color: var(--text-2);
 }
 
 .stats-inline {
@@ -54,8 +55,8 @@
         flex-direction: column;
         justify-content: center;
         align-items: center;
-        background: rgba(255, 255, 255, 0.05);
-        border: 1px solid rgba(255, 255, 255, 0.1);
+        background: rgb(var(--ink-rgb) / 0.05);
+        border: 1px solid rgb(var(--ink-rgb) / 0.1);
         border-radius: 12px;
         cursor: pointer;
         padding: 0;
@@ -153,7 +154,7 @@
     .nav-overlay {
         position: fixed;
         inset: 0;
-        background: rgba(0, 0, 0, 0.6);
+        background: rgb(var(--shade-rgb) / 0.6);
         z-index: 50;
     }
 
@@ -279,10 +280,9 @@
         padding: 0;
     }
 
+    /* En móvil y tablet el switch 2D/3D vive en Settings > Visual */
     .select_visualization {
-        position: absolute;
-        top: 25px;
-        right: 0;
+        display: none !important;
     }
 
     .cube-stats-row .cubo twisty-player {
@@ -315,16 +315,16 @@
         font-size: clamp(10px, 1.6vw, 12px);
         text-transform: uppercase;
         letter-spacing: 0.5px;
-        color: #8f8f8f;
-        font-family: "Oxanium", sans-serif;
+        color: var(--text-3);
+        font-family: var(--font-display);
         flex-shrink: 0;
     }
 
     .quick-stat-value {
-        font-family: "Oxanium", sans-serif;
+        font-family: var(--font-display);
         font-size: clamp(15px, 2.6vw, 22px);
         font-weight: 600;
-        color: #f5f5f5;
+        color: var(--text-1);
         text-align: right;
     }
 
@@ -357,21 +357,21 @@
 
     .archivador {
         gap: 6px;
+        grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
     }
 
     .archivador::-webkit-scrollbar {
         width: 6px;
     }
 
-    /* Filas de tiempos */
-    .indice,
-    .tiempo {
-        font-size: 15px;
+    /* Celdas de tiempos */
+    .data {
+        min-height: 50px;
+        border-radius: 12px;
     }
 
-    .mini_btn {
-        font-size: 13px;
-        padding: 5px 6px;
+    .tiempo {
+        font-size: 17px;
     }
 
     /* Panel de promedios */
@@ -615,7 +615,7 @@
         padding: clamp(4px, 0.7vmin, 8px);
         overflow-y: auto;
         scrollbar-width: thin;
-        scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
+        scrollbar-color: rgb(var(--ink-rgb) / 0.3) transparent;
     }
 
     .time {
@@ -703,26 +703,24 @@
     }
 
     .mobile-penalties .btn2.active-plus2 {
-        color: #ffa500;
-        border-color: rgba(255, 165, 0, 0.5);
-        background: rgba(255, 165, 0, 0.16);
-        box-shadow: 0 0 10px rgba(255, 165, 0, 0.25);
+        color: var(--state-hold);
+        border-color: color-mix(in srgb, var(--state-hold) 50%, transparent);
+        background: color-mix(in srgb, var(--state-hold) 9%, transparent);
     }
 
     .mobile-penalties .btn2.active-dnf {
-        color: #ff4d4d;
-        border-color: rgba(255, 77, 77, 0.5);
-        background: rgba(255, 77, 77, 0.16);
-        box-shadow: 0 0 10px rgba(255, 77, 77, 0.25);
+        color: var(--danger);
+        border-color: color-mix(in srgb, var(--danger) 50%, transparent);
+        background: color-mix(in srgb, var(--danger) 16%, transparent);
     }
 
     .mobile-penalties .btn2:disabled {
         opacity: 0.25;
         cursor: not-allowed;
         pointer-events: none;
-        border-color: rgba(255, 255, 255, 0.04);
-        background: rgba(255, 255, 255, 0.01);
-        color: #555;
+        border-color: rgb(var(--ink-rgb) / 0.04);
+        background: rgb(var(--ink-rgb) / 0.01);
+        color: var(--text-3);
         box-shadow: none;
     }
 
@@ -805,16 +803,16 @@
         font-size: clamp(10px, 1.9vmin, 15px);
         text-transform: uppercase;
         letter-spacing: 0.5px;
-        color: #8f8f8f;
-        font-family: "Oxanium", sans-serif;
+        color: var(--text-3);
+        font-family: var(--font-display);
         flex-shrink: 0;
     }
 
     .quick-stat-value {
-        font-family: "Oxanium", sans-serif;
+        font-family: var(--font-display);
         font-size: clamp(16px, 3.6vmin, 28px);
         font-weight: 600;
-        color: #f5f5f5;
+        color: var(--text-1);
         text-align: right;
     }
 
@@ -880,16 +878,16 @@
     .sheet-handle__bar {
         width: 8em;
         height: 4px;
-        background: rgba(255, 255, 255, 0.3);
+        background: rgb(var(--ink-rgb) / 0.3);
         border-radius: 2px;
         flex-shrink: 0;
     }
 
     .sheet-handle__label {
-        font-family: "Oxanium", sans-serif;
+        font-family: var(--font-display);
         font-size: clamp(11px, 1.8vmin, 13px);
         font-weight: 600;
-        color: rgba(255, 255, 255, 0.65);
+        color: rgb(var(--ink-rgb) / 0.78);
         text-transform: uppercase;
         text-align: center;
         letter-spacing: 0.6px;
@@ -901,11 +899,11 @@
     }
 
     .fila_front.open .sheet-handle__label {
-        color: rgba(255, 255, 255, 0.92);
+        color: rgb(var(--ink-rgb) / 0.92);
     }
 
     .sheet-handle:hover .sheet-handle__label {
-        color: rgba(255, 255, 255, 0.85);
+        color: rgb(var(--ink-rgb) / 0.85);
     }
 
     .contenedor_data {
@@ -950,14 +948,12 @@
         gap: clamp(5px, 0.8vmin, 10px);
     }
 
-    .indice,
     .tiempo {
-        font-size: clamp(14px, 2.2vmin, 22px);
+        font-size: clamp(17px, 2.8vmin, 26px);
     }
 
-    .mini_btn {
-        font-size: clamp(12px, 1.9vmin, 18px);
-        padding: clamp(4px, 0.7vmin, 8px) clamp(5px, 0.8vmin, 10px);
+    .data {
+        min-height: clamp(50px, 7vmin, 72px);
     }
 
     /* ----------------------------------------------------------------------
@@ -984,8 +980,8 @@
         padding: 0;
         /* Fondo mucho mas oscuro y semiopaco: oculta el cubo de detras y
            mejora el contraste de los textos blancos del sheet */
-        background: rgba(12, 12, 14, 0.94);
-        border: 1px solid rgba(255, 255, 255, 0.08);
+        background: color-mix(in oklch, var(--panel) calc(80% + 20% * var(--dialog-solid)), transparent);
+        border: 1px solid var(--edge);
     }
 
     /* Handle visual del sheet B */
@@ -994,7 +990,7 @@
         display: block;
         width: 40px;
         height: 4px;
-        background: rgba(255, 255, 255, 0.28);
+        background: rgb(var(--ink-rgb) / 0.28);
         border-radius: 2px;
         align-self: center;
         margin: 8px auto;
@@ -1032,11 +1028,13 @@
 
     .promedios.expanded .time_promedio {
         font-size: clamp(14px, 2.4vmin, 26px) !important;
+        /* Valor centrado en el espacio que deja la etiqueta */
+        margin: auto;
     }
 
     .promedios.expanded .promedios_ao5:nth-child(2) .time_promedio {
         font-size: clamp(26px, 4.8vmin, 48px) !important;
-        margin-bottom: 10px;
+        margin: auto;
     }
 
     .promedios.expanded .promedios_tabs {
@@ -1141,16 +1139,6 @@
         padding: clamp(4px, 1vmin, 8px) clamp(8px, 2vmin, 14px) !important;
     }
 
-    .btn_card_start {
-        font-size: clamp(13px, 2.6vmin, 16px);
-        padding: clamp(4px, 1vmin, 8px) clamp(8px, 1.6vmin, 12px);
-    }
-
-    .btn_card_end {
-        font-size: clamp(13px, 2.6vmin, 16px);
-        padding: clamp(4px, 1vmin, 8px) clamp(10px, 2vmin, 14px);
-    }
-
     /* --- Modal de estadisticas --- */
 
     .card_stats {
@@ -1252,17 +1240,6 @@
 
     .config-item {
         padding: clamp(11px, 2.4vmin, 15px) clamp(6px, 1.4vmin, 10px);
-    }
-
-    .config-close {
-        width: clamp(36px, 8vmin, 40px);
-        height: clamp(36px, 8vmin, 40px);
-        font-size: clamp(22px, 5vmin, 26px);
-    }
-
-    .config-report-btn {
-        font-size: clamp(13px, 2.6vmin, 16px);
-        padding: clamp(6px, 1.4vmin, 9px) clamp(10px, 2vmin, 14px);
     }
 
     /* --- Modal de donaciones --- */
@@ -1501,11 +1478,6 @@
         padding: clamp(5px, 1.2vmin, 8px) clamp(10px, 2.4vmin, 16px) !important;
     }
 
-    .btn_card_start,
-    .btn_card_end {
-        font-size: clamp(14px, 2.8vmin, 16px);
-    }
-
     /* --- Modal de estadisticas --- */
 
     .card_stats {
@@ -1663,5 +1635,144 @@
        barra ni bajo la interfaz del navegador */
     .navbar__item:last-child {
         margin-bottom: clamp(8px, 1.5vh, 16px);
+    }
+}
+
+/* ==========================================================================
+   TABLETS — PANEL DE ESTADÍSTICAS (.promedios.expanded)
+   Con más pantalla disponible la hoja crece en alto y su contenido escala,
+   en lugar de conservar la altura fija (40vh) y los tamaños de teléfono.
+   ========================================================================== */
+@media screen and (min-width: 651px) and (max-width: 1000px) and (min-height: 600px) {
+    .promedios.expanded {
+        height: clamp(400px, 62vh, 760px) !important;
+    }
+
+    /* Celdas de la lista de solves: más anchas y legibles que en teléfono */
+    .archivador {
+        grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+    }
+
+    .tiempo {
+        font-size: clamp(20px, 3vmin, 28px);
+    }
+
+    .promedios.expanded .dates h2 {
+        font-size: clamp(22px, 3.4vmin, 32px);
+    }
+
+    .promedios.expanded .promedios_tab {
+        font-size: clamp(13px, 2vmin, 16px);
+        padding: 6px 20px;
+    }
+
+    .promedios.expanded .label_promedio {
+        font-size: clamp(13px, 2.2vmin, 18px);
+    }
+
+    .promedios.expanded .promedios_ao5:nth-child(2) .label_promedio {
+        font-size: clamp(15px, 2.6vmin, 22px);
+    }
+
+    .promedios.expanded .time_promedio {
+        font-size: clamp(22px, 3.8vmin, 38px) !important;
+    }
+
+    .promedios.expanded .promedios_ao5:nth-child(2) .time_promedio {
+        font-size: clamp(40px, 7vmin, 72px) !important;
+    }
+}
+
+/* ==========================================================================
+   TELÉFONO — LISTA DE SOLVES: 3 columnas
+   ========================================================================== */
+@media screen and (max-width: 650px) {
+    .archivador {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .data {
+        min-height: 48px;
+    }
+
+    .tiempo {
+        font-size: 19px;
+    }
+}
+
+/* ==========================================================================
+   TELÉFONO EN HORIZONTAL (poca altura)
+   La app es de pantalla única y reparte la altura del viewport; en horizontal
+   no cabe y todo se encimaba. Aquí la altura de la vista es la de un teléfono
+   en vertical y la página se desplaza; la hoja de tiempos sigue fija abajo.
+   ========================================================================== */
+@media screen and (orientation: landscape) and (max-height: 520px) and (max-width: 1000px) {
+    html {
+        height: auto;
+        min-height: 100%;
+        overflow-y: auto;
+    }
+
+    html::after {
+        display: none;
+    }
+
+    /* El body deja de ser un lienzo fijo del tamaño del viewport: crece y se desplaza */
+    body {
+        position: static;
+        inset: auto;
+        height: auto;
+        min-height: 100%;
+        overflow-y: visible;
+    }
+
+    .contenedor {
+        height: auto;
+        min-height: 560px;
+        overflow: visible;
+        /* deja libre la manija de la hoja de tiempos, fija abajo */
+        padding-bottom: calc(48px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .scramble-menu {
+        flex: 0 0 auto;
+        padding-bottom: 0;
+    }
+
+    /* Cubo y estadísticas pasan a ocupar su lugar en el flujo, bajo el contador */
+    .cube-stats-row {
+        position: relative;
+        bottom: auto;
+        left: auto;
+        right: auto;
+        pointer-events: auto;
+        padding-top: 16px;
+        padding-bottom: 16px;
+    }
+
+    /* Al abrirse, la hoja de tiempos aprovecha casi toda la altura visible, pero deja
+       a la vista su manija (para cerrarla) aunque el navegador tape el borde superior */
+    .fila_front {
+        height: 78vh;
+        height: 78dvh;
+    }
+
+    /* El botón de menú flotante no debe quedar encima de la hoja abierta */
+    body:has(.fila_front.open) .hamburger-btn {
+        display: none;
+    }
+}
+
+/* Estilo Framed en tablet y móvil: la barra es un cajón, así que la hoja ocupa toda la pantalla dentro del marco (más fino en teléfono) */
+@media screen and (max-width: 1000px) {
+    .contenedor::before {
+        left: calc(var(--frame-inset) * 1px);
+    }
+}
+
+@media screen and (max-width: 650px) {
+    .contenedor::before {
+        inset: calc(var(--frame-inset) * 0.75px);
+        border-radius: calc(12px * var(--radius-scale));
     }
 }

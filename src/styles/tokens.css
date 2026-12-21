@@ -1,0 +1,156 @@
+/* ==========================================================================
+   TOKENS DE DISEÑO
+   Única fuente de valores visuales de la interfaz. Los temas futuros solo
+   deben redefinir estas variables (p. ej. bajo [data-theme="..."]), nunca
+   tocar los demás archivos. Los colores de las pegatinas del cubo (cube.css)
+   son colores de dominio y no forman parte de los temas.
+   ========================================================================== */
+
+:root {
+    /* Barras de scroll y listas nativas (select) siguen el tema; cada preset lo redefine */
+    color-scheme: dark;
+
+    /* --- Base neutra -------------------------------------------------------
+       Los neutrales se escriben como rgb(var(--ink-rgb) / alfa): un tema
+       claro solo invierte --ink-rgb y --shade-rgb. */
+    --ink-rgb: 255 255 255;
+    --shade-rgb: 0 0 0;
+
+    /* Fondo de la aplicación (degradado radial desde arriba). --bg-mid es la
+       entrada editable; arriba y abajo se derivan con la mezcla de cada preset. */
+    --bg-mid: #1a1a1a;
+    --bg-lift: 7%; /* cuánto se aclara --bg-top (hacia blanco) */
+    --bg-sink: 38%; /* cuánto se oscurece --bg-bottom (hacia negro) */
+    --bg-top: color-mix(in oklch, var(--bg-mid), white var(--bg-lift));
+    --bg-bottom: color-mix(in oklch, var(--bg-mid), black var(--bg-sink));
+    --bg-app: radial-gradient(
+        circle at top,
+        var(--bg-top) 0%,
+        var(--bg-mid) 35%,
+        var(--bg-bottom) 100%
+    );
+
+    --surface-control: color-mix(in oklch, var(--bg-mid), rgb(var(--ink-rgb)) 3.5%); /* selects y botones de sesión */
+
+    /* --- Texto ------------------------------------------------------------ */
+    --text-1: #f1f1f1; /* principal */
+    --text-2: color-mix(in oklch, var(--text-1) 85%, var(--bg-mid)); /* secundario */
+    --text-3: color-mix(in oklch, var(--text-1) 68%, var(--bg-mid)); /* atenuado (≥4.5:1 sobre --bg-mid) */
+
+    /* --- Acento e intención ----------------------------------------------- */
+    --accent: #4d9bff; /* azul de cubo, 6:1 sobre --bg-mid */
+    --accent-ink: #07111f; /* texto sobre relleno de acento */
+    /* Derivados en OKLCH: cambiar --accent recolorea también estos tonos */
+    --accent-soft: color-mix(in oklch, var(--accent) 14%, transparent);
+    --accent-line: color-mix(in oklch, var(--accent) 40%, transparent);
+
+    --danger: #e5534b;
+    --danger-strong: #c93c35; /* relleno del botón destructivo, blanco encima */
+    --danger-ink: #ffffff; /* texto sobre --danger-strong */
+    --danger-soft: color-mix(in oklch, var(--danger) 12%, transparent);
+    --danger-line: color-mix(in oklch, var(--danger) 35%, transparent);
+
+    --success: #2ecc71;
+    --medal-gold: #e8b931;
+    --medal-silver: #c4ccd6;
+    --medal-bronze: #d08a52;
+    --success-soft: color-mix(in oklch, var(--success) 12%, transparent);
+    --success-line: color-mix(in oklch, var(--success) 30%, transparent);
+    --pb: var(--success); /* mejor tiempo de la sesión */
+
+    /* Señales del cronómetro (convención del speedcubing, no decoración) */
+    --state-hold: #ffa500; /* manteniendo / inspección */
+    --state-ready: var(--success); /* listo para soltar */
+    --state-error: var(--danger);
+    --state-penalty: #ff6347; /* +2 por exceder la inspección */
+
+    /* Aviso del visor (puzzles sin vista 3D, notación local) */
+    --warn: #ffb74d;
+    --warn-soft: color-mix(in oklch, var(--warn) 10%, transparent);
+    --warn-line: color-mix(in oklch, var(--warn) 35%, transparent);
+
+    /* --- Vidrio ------------------------------------------------------------
+       Dos niveles: panel (superficie de la pantalla) y diálogo (modales). */
+    --glass-blur: calc(var(--panel-blur) * 1px); /* diálogos y barra lateral: mismo desenfoque que los paneles */
+    --bg-image-opacity: 0.25; /* opacidad de la imagen de fondo (si el usuario subió una) */
+    --panel-blur: 14; /* px; desenfoque de los paneles de pantalla (0 = sin vidrio) */
+    --panel-solid: 0; /* 0 = vidrio translúcido ... 1 = panel opaco del color de diálogos */
+    --dialog-floor: 60%; /* opacidad del diálogo con Glass; el tema claro la sube (themes.css) */
+    --panel-solid-pct: calc(var(--panel-solid) * 100%);
+    /* Paneles de pantalla (cubo, tiempos, estadisticas): una sola superficie, sin sombra */
+    --frame-inset: 0; /* px; 0 = sin marco ... 8 = estilo Framed: el contenido va sobre una hoja metida dentro de un marco tintado (escritorio) */
+    --frame-on: min(1, var(--frame-inset));
+    --frame-bg: color-mix(in oklch, var(--bg-mid), rgb(var(--ink-rgb)) 8%);
+    --frame-layer: color-mix(in oklch, var(--frame-bg) calc(var(--frame-on) * 100%), transparent);
+    --sheet-fill: color-mix(in oklch, var(--panel) calc(var(--frame-on) * 100%), transparent);
+    --panel-surface: 1; /* 1 = paneles de pantalla con su fondo y borde ... 0 = sin superficie (estilo Rows: solo las filas son tarjetas) */
+    --screen-panel-bg: color-mix(in oklch, color-mix(in oklch, var(--panel) var(--panel-solid-pct), rgb(var(--ink-rgb) / 0.03)) calc(var(--panel-surface) * 100%), transparent);
+    --screen-panel-edge: rgb(var(--ink-rgb) / calc(var(--edge-faint-alpha) * var(--border-scale) * var(--panel-surface)));
+    --row-lift: calc(1 - var(--panel-surface)); /* cuánto se parece cada solve a una tarjeta del color de panel */
+    --row-bg: color-mix(in oklch, var(--panel) calc(var(--row-lift) * 100%), var(--fill-1));
+    --row-bg-hover: color-mix(in oklch, var(--panel) calc(var(--row-lift) * 100%), var(--fill-2));
+    --row-bg-active: color-mix(in oklch, var(--panel) calc(var(--row-lift) * 100%), var(--fill-3));
+    --screen-panel-blur: blur(max(0px, calc(var(--panel-blur) * 1px - 2px)));
+    --panel-elevation: 0; /* 0 = paneles de pantalla sin sombra ... 1 = sombra difusa (estilo Soft); obedece --shadow-scale */
+    --panel-elevation-alpha: 0.35;
+    --screen-panel-shadow: 0 calc(12px * var(--shadow-scale) * var(--panel-elevation)) calc(28px * var(--shadow-scale) * var(--panel-elevation)) rgb(var(--shade-rgb) / calc(var(--panel-elevation-alpha) * var(--shadow-scale) * var(--panel-elevation)));
+    --panel: #18181c; /* fondo de diálogos y menús (entrada editable) */
+    --dialog-solid: max(var(--panel-solid), calc(1 - var(--panel-blur) / 14)); /* 0 = vidrio ... 1 = opaco; sin desenfoque el vidrio no tiene sentido y el diálogo se vuelve opaco */
+    --glass-2-bg: color-mix(in oklch, var(--panel) calc(var(--dialog-floor) + (100% - var(--dialog-floor)) * var(--dialog-solid)), transparent); /* Glass = suelo ... opaco 100 % */
+    --glass-solid: color-mix(in oklch, var(--panel) 98%, transparent); /* diálogo sin soporte de backdrop-filter */
+    --border-scale: 1; /* multiplica la opacidad de los bordes de contenedores (0 = sin bordes) */
+    --edge-alpha: 0.08; /* borde de paneles y tarjetas; los temas lo sobrescriben */
+    --edge-faint-alpha: 0.05; /* separadores internos */
+    --edge-hover-alpha: 0.18; /* borde de tarjeta al pasar el cursor */
+    --edge: rgb(var(--ink-rgb) / calc(var(--edge-alpha) * var(--border-scale)));
+    --edge-faint: rgb(var(--ink-rgb) / calc(var(--edge-faint-alpha) * var(--border-scale)));
+    --edge-hover: rgb(var(--ink-rgb) / calc(var(--edge-hover-alpha) * var(--border-scale)));
+    --glass-border: var(--edge);
+    --shadow-scale: 1; /* multiplica tamano y opacidad de todas las sombras (0 = sin sombras) */
+    --glass-shadow: 0 calc(24px * var(--shadow-scale)) calc(48px * var(--shadow-scale)) rgb(var(--shade-rgb) / calc(0.55 * var(--shadow-scale)));
+    --shadow-nav: calc(5px * var(--shadow-scale)) 0 calc(20px * var(--shadow-scale)) rgb(var(--shade-rgb) / calc(0.35 * var(--shadow-scale)));
+    --shadow-glow: 0 0 calc(25px * var(--shadow-scale)) rgb(var(--shade-rgb) / calc(0.55 * var(--shadow-scale)));
+    --shadow-glow-soft: 0 0 calc(18px * var(--shadow-scale)) rgb(var(--ink-rgb) / calc(0.08 * var(--shadow-scale)));
+    --shadow-sticker: 0 0 calc(4px * var(--shadow-scale)) rgb(var(--shade-rgb) / calc(0.4 * var(--shadow-scale)));
+    --shadow-pill: 0 calc(2px * var(--shadow-scale)) calc(8px * var(--shadow-scale)) rgb(var(--shade-rgb) / calc(0.35 * var(--shadow-scale)));
+    --scrim-glass: 0.4; /* velo con Glass: deja ver la pantalla detrás del diálogo */
+    --scrim-solid: 0.75; /* velo con Solid */
+    --scrim: rgb(var(--shade-rgb) / calc(var(--scrim-glass) + (var(--scrim-solid) - var(--scrim-glass)) * var(--dialog-solid)));
+    --scrim-blur: 6px;
+    --viewer-bg: #0f0f0f; /* fondo opaco del visor del cubo en pantalla completa */
+
+    /* --- Controles -------------------------------------------------------- */
+    --fill-1: rgb(var(--ink-rgb) / 0.05); /* reposo */
+    --fill-2: rgb(var(--ink-rgb) / 0.09); /* hover */
+    --fill-3: rgb(var(--ink-rgb) / 0.14); /* pulsado */
+    --line-1: rgb(var(--ink-rgb) / 0.08); /* borde de reposo */
+    --line-2: rgb(var(--ink-rgb) / 0.18); /* borde de hover */
+    --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23eaeaea' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); /* flecha de los selects: el trazo es un color fijo, cada tema la redefine */
+
+    /* --- Forma ------------------------------------------------------------ */
+    --radius-scale: 1; /* multiplica los radios de paneles, diálogos y botones */
+    --radius-btn: calc(8px * var(--radius-scale));
+    --radius-dialog: calc(24px * var(--radius-scale));
+    --radius-panel: calc(28px * var(--radius-scale));
+    --radius-pill: 999px;
+    --hit-min: 40px; /* área táctil mínima de los controles de icono */
+
+    /* --- Tipografía ------------------------------------------------------- */
+    --font-display: "Oxanium", system-ui, sans-serif;
+    --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+
+    /* --- Cronómetro ------------------------------------------------------- */
+    --timer-font: "Oxanium", sans-serif;
+    --timer-scale: 1; /* multiplicador del tamaño (zoom): los tamaños responsive del timer se conservan */
+    --timer-decimals-scale: 1; /* tamaño relativo de los decimales; solo se aplica si el usuario lo activa */
+
+    /* --- Movimiento ------------------------------------------------------- */
+    --dur-fast: 0.15s;
+    --dur-med: 0.25s;
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+    /* --- Foco ------------------------------------------------------------- */
+    --focus-ring: 0 0 0 2px var(--bg-mid), 0 0 0 4px var(--accent);
+}
+

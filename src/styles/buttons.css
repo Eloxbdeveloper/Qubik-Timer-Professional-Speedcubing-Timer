@@ -1,0 +1,224 @@
+/* ==========================================================================
+   SISTEMA DE BOTONES
+   Un solo componente (.btn) con variantes. Solo consume tokens (tokens.css):
+   un tema nuevo cambia el aspecto de todos los botones sin tocar este archivo.
+   Las clases heredadas que usa el JS (.btn2, .masdos, .dnf...) se
+   conservan como enganches; el aspecto lo dan estas clases.
+   ========================================================================== */
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+
+    min-height: 36px;
+    padding: 8px 14px;
+    box-sizing: border-box;
+
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.2;
+    white-space: nowrap;
+
+    color: var(--text-1);
+    background: var(--fill-1);
+    border: 1px solid var(--line-1);
+    border-radius: var(--radius-btn);
+
+    cursor: pointer;
+    user-select: none;
+    transition:
+        background-color var(--dur-fast) var(--ease),
+        border-color var(--dur-fast) var(--ease),
+        color var(--dur-fast) var(--ease);
+}
+
+.btn:hover:not(:disabled) {
+    background: var(--fill-2);
+    border-color: var(--line-2);
+}
+
+.btn:active:not(:disabled) {
+    background: var(--fill-3);
+}
+
+.btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.btn:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+}
+
+/* Primario: la acción principal de la vista. Uno por vista. */
+.btn--primary {
+    color: var(--accent-ink);
+    background: var(--accent);
+    border-color: transparent;
+    font-weight: 600;
+}
+
+.btn--primary:hover:not(:disabled) {
+    background: color-mix(in oklch, var(--accent) 86%, rgb(var(--ink-rgb)));
+    border-color: transparent;
+}
+
+.btn--primary:active:not(:disabled) {
+    background: color-mix(in oklch, var(--accent) 78%, rgb(var(--shade-rgb)));
+}
+
+/* Destructivo: relleno sólido, solo para confirmar un borrado. */
+.btn--danger {
+    color: var(--danger-ink);
+    background: var(--danger-strong);
+    border-color: transparent;
+    font-weight: 600;
+}
+
+.btn--danger:hover:not(:disabled) {
+    background: color-mix(in oklch, var(--danger-strong) 86%, rgb(var(--shade-rgb)));
+    border-color: transparent;
+}
+
+/* Destructivo discreto: texto neutro que se tiñe de peligro al apuntarlo. */
+.btn--danger-ghost {
+    color: var(--text-2);
+    background: transparent;
+    border-color: transparent;
+}
+
+.btn--danger-ghost:hover:not(:disabled) {
+    color: var(--danger);
+    background: var(--danger-soft);
+    border-color: var(--danger-line);
+}
+
+/* Fantasma: sin fondo ni borde en reposo. */
+.btn--ghost {
+    color: var(--text-2);
+    background: transparent;
+    border-color: transparent;
+}
+
+.btn--ghost:hover:not(:disabled) {
+    color: var(--text-1);
+    background: var(--fill-2);
+    border-color: transparent;
+}
+
+/* Activo / seleccionado (filtros, conmutadores con estado). */
+.btn.is-active,
+.btn.active,
+.btn[aria-pressed="true"] {
+    color: var(--accent);
+    background: var(--accent-soft);
+    border-color: var(--accent-line);
+}
+
+.btn--sm {
+    min-height: 30px;
+    padding: 5px 10px;
+    font-size: 13px;
+}
+
+/* Solo icono: cuadrado con área táctil mínima. */
+.btn--icon {
+    width: var(--hit-min);
+    min-height: var(--hit-min);
+    padding: 0;
+}
+
+/* Penalizaciones: el estado activo se tiñe con la señal del cronómetro. */
+.btn--penalty-plus2.is-active {
+    color: var(--state-hold);
+    background: color-mix(in srgb, var(--state-hold) 9%, transparent);
+    border-color: color-mix(in srgb, var(--state-hold) 50%, transparent);
+}
+
+.btn--penalty-dnf.is-active {
+    color: var(--danger);
+    background: var(--danger-soft);
+    border-color: var(--danger-line);
+}
+
+/* Etiqueta informativa (no interactiva): texto atenuado, sin forma de botón. */
+.chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 6px;
+    box-sizing: border-box;
+
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 500;
+
+    color: var(--text-3);
+    user-select: none;
+}
+
+/* Botón de cerrar de los modales (único en toda la app): el modal lo coloca. */
+.btn-close {
+    z-index: 1;
+    font-size: 22px;
+    line-height: 1;
+}
+
+/* Red de seguridad de accesibilidad: cualquier control interactivo muestra foco
+   con teclado aunque su regla propia haya quitado el outline. */
+:where(button, select, a, summary, [role="tab"], [tabindex]):focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+}
+
+.config-switch input:focus-visible + .config-slider {
+    box-shadow: var(--focus-ring);
+}
+
+/* ==========================================================================
+   Switch segmentado (Current/Best, 2D/3D): una sola opción activa.
+   ========================================================================== */
+.seg {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    width: fit-content;
+    padding: 3px 4px;
+
+    background: var(--fill-1);
+    border: 1px solid var(--line-1);
+    border-radius: 12px;
+}
+
+.seg__item {
+    background: transparent;
+    border: none;
+    border-radius: 9px;
+    padding: 5px 16px;
+
+    color: var(--text-3);
+    font-family: var(--font-body);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+
+    cursor: pointer;
+    user-select: none;
+    transition: color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
+}
+
+.seg__item:hover:not(.active) {
+    color: var(--text-2);
+    background: var(--fill-1);
+}
+
+.seg__item.active {
+    color: var(--text-1);
+    background: rgb(var(--ink-rgb) / 0.12);
+    box-shadow: var(--shadow-pill);
+    font-weight: 600;
+}
