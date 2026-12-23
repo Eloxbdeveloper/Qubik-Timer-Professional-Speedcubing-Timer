@@ -124,8 +124,10 @@
     }
 
     .navbar .navbar__logo {
-        width: 80%;
-        height: 42px;
+        width: min(100%, 86px);
+        max-width: 100%;
+        height: auto;
+        padding-inline: 0;
         margin-top: 0;
         margin-bottom: 4vh;
     }
@@ -280,14 +282,13 @@
         padding: 0;
     }
 
-    /* En móvil y tablet el switch 2D/3D vive en Settings > Visual */
-    .select_visualization {
-        display: none !important;
-    }
-
     .cube-stats-row .cubo twisty-player {
         width: 100%;
-        height: clamp(180px, 30vh, 280px);
+        height: clamp(152px, calc(30vh - 28px), 252px);
+    }
+
+    .cube-stats-row .cubo {
+        padding-top: 28px;
     }
 
     .cube-stats-row .stats-inline {
@@ -1584,8 +1585,10 @@
     }
 
     .navbar .navbar__logo {
-        width: 80%;
-        height: clamp(48px, 7vh, 72px);
+        width: min(100%, 86px);
+        max-width: 100%;
+        height: auto;
+        padding-inline: 0;
         margin-top: 0;
         margin-bottom: clamp(24px, 6vh, 56px);
     }

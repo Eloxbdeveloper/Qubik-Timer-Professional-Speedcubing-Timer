@@ -55,24 +55,46 @@
  * - Utiliza márgenes basados en vh (viewport height) para aislarse en la zona superior.
  */
 .navbar__logo {
-    width: 95%;
-    height: 10%;
-
+    width: 100%;
+    max-width: 132px;
+    height: auto;
+    aspect-ratio: 1000 / 809;
+    box-sizing: border-box;
+    padding-inline: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     flex-shrink: 0;
     margin-top: 5vh;
     margin-bottom: 15vh;
-
-    background: url("../images/logo.png") center no-repeat;
-    background-size: contain;
-
     transition: transform 0.25s ease;
+}
+
+.navbar__logo-image {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    object-fit: contain;
+}
+
+.navbar__logo-image--light {
+    display: none;
+}
+
+:root[data-theme="light"] .navbar__logo-image--dark {
+    display: none;
+}
+
+:root[data-theme="light"] .navbar__logo-image--light {
+    display: block;
 }
 
 /**
  * Escalado dinámico del logo cuando la barra de navegación se expande.
  */
 .navbar:hover .navbar__logo {
-    transform: scale(2.2);
+    transform: scale(1.05);
 }
 
 /* ==========================================================================

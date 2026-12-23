@@ -41,12 +41,10 @@
 }
 
 .select_visualization {
-    /* Centrado sobre el cubo: el cubo 3D es más estrecho que la cruz 2D y,
-       con el switch pegado a un lado, parecía descentrado. */
+    /* Selector compacto en la esquina superior derecha del visor. */
     position: absolute;
     top: 10px;
-    left: 50%;
-    transform: translateX(-50%);
+    right: 10px;
     z-index: 2;
 }
 

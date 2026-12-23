@@ -5,7 +5,7 @@ const donationButton = document.querySelector(".js-open-donation-modal");
 
 /**
  * Crea e inyecta dinámicamente un modal/overlay interactivo en el DOM para la sección de donaciones.
- * Renderiza los contenedores visuales para los métodos de pago (Nacional e Internacional)
+ * Renderiza la opción de pago PayPal
  * y gestiona su propia destrucción al cerrar la interfaz.
  */
 export function createDonateOverlay() {
@@ -32,6 +32,17 @@ export function createDonateOverlay() {
     // Espacio visual superior destinado al banner estético de la marca
     const banner = document.createElement("div");
     banner.classList.add("banner");
+    const bannerDark = document.createElement("img");
+    bannerDark.classList.add("banner__logo", "banner__logo--dark");
+    bannerDark.src = new URL("../images/brand-banner-dark.svg", import.meta.url).href;
+    bannerDark.alt = "";
+    bannerDark.setAttribute("aria-hidden", "true");
+    const bannerLight = document.createElement("img");
+    bannerLight.classList.add("banner__logo", "banner__logo--light");
+    bannerLight.src = new URL("../images/brand-banner-light.svg", import.meta.url).href;
+    bannerLight.alt = "";
+    bannerLight.setAttribute("aria-hidden", "true");
+    banner.append(bannerDark, bannerLight);
 
     const title = document.createElement("h2");
     title.classList.add("donate-title");
@@ -43,41 +54,24 @@ export function createDonateOverlay() {
     text.textContent =
         "Qubik Timer is an independent project created for the speedcubing community. Therefore, donations help maintain development, add new features, and continue the growth of speedcubing in Latin America.";
 
-    // Contenedor principal flex/grid que agrupa las pasarelas de pago disponibles
+    // Contenedor central de la opción PayPal
     const qrContainer = document.createElement("div");
     qrContainer.classList.add("qr_container");
 
-    // BLOQUE METODO 1: Pasarela Internacional (PayPal)
     const paypalMethod = document.createElement("div");
     paypalMethod.classList.add("donate_method");
 
-    // Div vacío reservado para inyectar o renderizar el código QR de PayPal vía CSS o script
     const qrInternational = document.createElement("div");
     qrInternational.classList.add("qr_international");
 
     const paypalText = document.createElement("span");
-    paypalText.textContent = "International (PayPal)";
+    paypalText.textContent = "PayPal";
 
     paypalMethod.appendChild(qrInternational);
     paypalMethod.appendChild(paypalText);
 
-    // BLOQUE METODO 2: Pasarela Nacional - Colombia (Bre-B)
-    const brebMethod = document.createElement("div");
-    brebMethod.classList.add("donate_method");
-
-    // Div vacío reservado para inyectar o renderizar el código QR de la red interbancaria nacional (Bre-B / Nequi / Daviplata)
-    const qrNational = document.createElement("div");
-    qrNational.classList.add("qr_national");
-
-    const brebText = document.createElement("span");
-    brebText.textContent = "Colombia (Bre-B)";
-
-    brebMethod.appendChild(qrNational);
-    brebMethod.appendChild(brebText);
-
-    // Ensamble de la estructura interna de métodos de recaudo
+    // Ensamble de la opción de recaudo
     qrContainer.appendChild(paypalMethod);
-    qrContainer.appendChild(brebMethod);
 
     // Construcción jerárquica de la tarjeta informativa
     card.appendChild(btnClose);

@@ -66,7 +66,7 @@
       content="black-translucent"
     />
 
-    <link rel="icon" href="./src/images/icon.png" type="image/png" />
+    <link rel="icon" href="./src/images/brand-icon.svg" type="image/svg+xml" />
     <script src="./src/theme-boot.js"></script>
     <link rel="stylesheet" href="./src/styles/main.css" />
     <link rel="manifest" href="manifest.json" />
@@ -135,7 +135,19 @@
       </button>
 
       <nav class="navbar">
-        <div class="navbar__logo"></div>
+        <div class="navbar__logo" aria-label="Qubik Timer">
+          <img
+            class="navbar__logo-image navbar__logo-image--dark"
+            src="./src/images/brand-navbar-dark.svg"
+            alt="Qubik Timer"
+          />
+          <img
+            class="navbar__logo-image navbar__logo-image--light"
+            src="./src/images/brand-navbar-light.svg"
+            alt=""
+            aria-hidden="true"
+          />
+        </div>
         <ul class="navbar__list">
           <li class="navbar__item">
             <a

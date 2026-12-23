@@ -392,6 +392,57 @@
     font-size: 18px;
 }
 
+/* En Lista, los atajos forman parte de la fila y permanecen visibles también
+   en táctil. El espacio se reserva a la derecha para no cubrir el tiempo. */
+.archivador[data-layout="list"] .data__open {
+    padding-right: 96px;
+}
+
+.archivador[data-layout="list"] .data__actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    position: absolute;
+    left: auto;
+    right: 8px;
+    top: 50%;
+    bottom: auto;
+    gap: 4px;
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(-50%);
+}
+
+.archivador[data-layout="list"] .data__act {
+    appearance: none;
+    flex: 0 0 auto;
+    font: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+    padding: 5px 6px;
+    color: var(--text-2);
+    background: var(--fill-2);
+    border: 1px solid var(--line-1);
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.archivador[data-layout="list"] .data__act:hover {
+    color: var(--text-1);
+    background: var(--fill-3);
+}
+
+.archivador[data-layout="list"] .data__act.is-on {
+    color: var(--state-hold);
+    border-color: color-mix(in srgb, var(--state-hold) 55%, transparent);
+}
+
+.archivador[data-layout="list"] .data__act[aria-pressed="true"]:last-child {
+    color: var(--danger);
+    border-color: color-mix(in srgb, var(--danger) 55%, transparent);
+}
+
 @media (hover: hover) and (pointer: fine) and (min-width: 1001px) {
     /* +2 / DNF a la derecha de la fila, sin desplazar el tiempo */
     .archivador[data-layout="list"] .data__actions {
